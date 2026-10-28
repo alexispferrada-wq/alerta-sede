@@ -14,7 +14,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "alerta-sede-db"
-database_id = "REEMPLAZAR_CON_TU_DATABASE_ID"
+database_id = "a56f7ac4-0b01-4322-a9e8-de102183aff5"
 
 # Tarea programada: consulta el pronóstico cada hora (minuto 0)
 [triggers]
