@@ -1,0 +1,33 @@
+#:schema node_modules/wrangler/config-schema.json
+# Alerta Sede — configuración de Cloudflare Workers
+name = "alerta-sede"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+
+# La PWA (carpeta public) la entrega el mismo Worker
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Base de datos SQL (Cloudflare D1)
+# Reemplaza database_id con el que entrega: npx wrangler d1 create alerta-sede-db
+[[d1_databases]]
+binding = "DB"
+database_name = "alerta-sede-db"
+database_id = "REEMPLAZAR_CON_TU_DATABASE_ID"
+
+# Tarea programada: consulta el pronóstico cada hora (minuto 0)
+[triggers]
+crons = ["0 * * * *"]
+
+[vars]
+SEDE_NOMBRE = "INACAP Sede Maipú"
+SEDE_LAT = "-33.48043"
+SEDE_LON = "-70.755816"
+# "simulador" = bandeja de prueba; "inacap" = app oficial (cuando INACAP lo autorice)
+CANAL_NOTIFICACION = "simulador"
+
+# Inteligencia Artificial (Cloudflare Workers AI: visión y razonamiento)
+[ai]
+binding = "AI"
+
