@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Alerta Sede · Maipú</title>
+  <meta name="theme-color" content="#14213d">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="banda-prueba">Entorno de prueba · no oficial · Proyecto Integrado</div>
+
+  <header class="barra">
+    <div class="marca"><img src="/icon.svg" alt="" width="32" height="32"><div><strong>Alerta Sede</strong><span id="sede-nombre">Sede Maipú</span></div></div>
+    <div id="sesion" class="sesion" hidden><span id="usuario-nombre"></span><button id="btn-salir" class="btn-link">Salir</button></div>
+  </header>
+
+  <main>
+    <!-- Estado público -->
+    <section id="estado" class="tarjeta estado nivel-cargando">
+      <div class="estado-cabecera">
+        <span class="etiqueta">Riesgo próximas 48 h</span>
+        <span id="estado-origen" class="origen"></span>
+      </div>
+      <div id="estado-nivel" class="estado-nivel">Cargando…</div>
+      <p id="estado-motivo" class="estado-motivo"></p>
+      <p id="estado-hora" class="nota"></p>
+    </section>
+
+    <section id="ultimo-aviso" class="tarjeta aviso-destacado" hidden></section>
+
+    <!-- Ingreso -->
+    <section id="vista-ingreso" class="tarjeta">
+      <h2>Ingresar</h2>
+      <form id="form-login" class="formulario">
+        <label>Correo<input name="correo" type="email" required autocomplete="email"></label>
+        <label>Código de acceso<input name="codigo" inputmode="numeric" required></label>
+        <button class="btn">Entrar</button>
+        <p id="login-error" class="error" hidden></p>
+      </form>
+      <details class="demo">
+        <summary>Cuentas de prueba</summary>
+        <div class="demo-botones">
+          <button data-demo="admin.sede@prueba.cl|1111" class="btn-sec">Administrador de Sede</button>
+          <button data-demo="estudiante@prueba.cl|2222" class="btn-sec">Estudiante</button>
+          <button data-demo="docente@prueba.cl|4444" class="btn-sec">Docente</button>
+          <button data-demo="admin.ti@prueba.cl|3333" class="btn-sec">Administrador TI</button>
+        </div>
+      </details>
+      <details class="demo">
+        <summary>¿Eres estudiante o docente? Regístrate</summary>
+        <form id="form-registro" class="formulario">
+          <label>Nombre<input name="nombre" required></label>
+          <label>Correo institucional<input name="correo" type="email" placeholder="nombre.apellido@inacapmail.cl" required></label>
+          <button class="btn">Crear cuenta de prueba</button>
+          <p id="registro-msg" class="nota" hidden></p>
+        </form>
+      </details>
+    </section>
+
+    <!-- Estudiante / docente: simulador de la app de INACAP -->
+    <section id="vista-comunidad" hidden>
+      <div class="tarjeta">
+        <div class="titulo-fila"><h2>Bandeja de avisos</h2><span class="chip">Simulador App INACAP</span></div>
+        <button id="btn-notif" class="btn-sec">Activar notificaciones en este celular</button>
+        <ul id="lista-avisos" class="lista"></ul>
+      </div>
+      <div class="tarjeta">
+        <h2>Reportar lo que ves cerca de la sede</h2>
+        <form id="form-reporte" class="formulario">
+          <label>¿Qué pasa?
+            <select name="tipo" required>
+              <option value="calle_inundada">Calle inundada</option>
+              <option value="acceso_cortado">Acceso a la sede cortado</option>
+              <option value="sin_locomocion">Sin locomoción</option>
+              <option value="corte_luz">Corte de luz</option>
+              <option value="otro">Otro</option>
+            </select>
+          </label>
+          <label>Detalle (opcional)<input name="descripcion" maxlength="300" placeholder="Ej: Av. Américo Vespucio con Pajaritos"></label>
+          <label class="foto">Foto<input id="input-foto" type="file" accept="image/*" capture="environment"></label>
+          <img id="vista-foto" alt="Vista previa" hidden>
+          <label class="check"><input type="checkbox" name="consentimiento" required> Acepto que la foto se use solo para esta emergencia y se borre a los 30 días. No se guarda mi ubicación.</label>
+          <button class="btn">Enviar reporte</button>
+          <p id="reporte-msg" class="nota" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Administrador de Sede: decide -->
+    <section id="vista-admin-sede" hidden>
+      <div class="tarjeta">
+        <h2>Recomendación pendiente</h2>
+        <div id="recomendacion"></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Reportes de la comunidad</h2>
+        <ul id="lista-reportes" class="lista"></ul>
+      </div>
+    </section>
+
+    <!-- Administrador TI: configura -->
+    <section id="vista-admin-ti" hidden>
+      <div class="tarjeta">
+        <h2>Umbrales de riesgo de Maipú</h2>
+        <form id="form-umbrales" class="formulario"></form>
+        <p id="umbrales-msg" class="nota" hidden></p>
+      </div>
+    </section>
+
+    <!-- Pruebas (ambos administradores) -->
+    <section id="vista-pruebas" class="tarjeta" hidden>
+      <h2>Entorno de pruebas</h2>
+      <p class="nota">Simula un pronóstico para probar el flujo completo, o consulta el pronóstico real de Open-Meteo.</p>
+      <div class="demo-botones">
+        <button data-simulacro="tormenta" class="btn-sec">Simular tormenta</button>
+        <button data-simulacro="lluvia" class="btn-sec">Simular lluvia moderada</button>
+        <button data-simulacro="normal" class="btn-sec">Simular día normal</button>
+        <button id="btn-evaluar" class="btn-sec">Consultar pronóstico real</button>
+      </div>
+      <p id="pruebas-msg" class="nota" hidden></p>
+      <details class="demo"><summary>Historial (trazabilidad)</summary><ul id="lista-historial" class="lista compacta"></ul></details>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
