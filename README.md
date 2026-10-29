@@ -1,79 +1,39 @@
-# Alerta Sede · Prototipo (entorno de prueba)
+# Alerta Sede · Proyecto Integrado (TIHV43)
 
-Avisos por emergencias climáticas para **INACAP Sede Maipú**. Proyecto Integrado (TIHV43).
+**Institución:** INACAP Sede Maipú  
+**Área Académica:** Tecnologías de Información y Ciberseguridad  
+**Asignatura:** Proyecto Integrado (`TIHV43`)  
+**Metodología de Gestión:** Kanban (GitHub Issues & Projects)  
 
-## Qué hace
+---
 
-1. **Cada hora** (Cron Trigger) consulta el pronóstico de Open-Meteo para las coordenadas de la sede.
-2. Calcula el **nivel de riesgo** (verde, amarillo o rojo) comparando con los umbrales de Maipú.
-3. Si hay riesgo, crea una **recomendación** para el **Administrador de Sede** (decisión delegada por el Vicerrector).
-4. El Administrador de Sede **aprueba en 2 clics** (o edita o descarta con un motivo).
-5. El aviso llega a la **bandeja del simulador de la app de INACAP**, y se muestra como notificación en el celular.
-6. Estudiantes y docentes pueden **reportar con foto** lo que ven cerca de la sede.
+## 💡 La Idea Inicial
+Durante eventos climáticos adversos en la comuna de Maipú (lluvias intensas, anegamientos en ejes viales cercanos a la sede y ráfagas de viento), la comunidad de **INACAP Sede Maipú** (estudiantes, docentes y administrativos) enfrenta incertidumbre sobre la continuidad de las clases presenciales o el paso a modalidad online, debido a que las decisiones y avisos suelen emitirse de forma reactiva cuando muchos ya están en traslado.
 
-## Roles de prueba
+**Alerta Sede** nace como propuesta de solución tecnológica para anticipar el riesgo climático en torno a la sede, apoyar la toma de decisiones oportuna de la dirección y comunicar alertas claras a la comunidad estudiantil y docente.
 
-| Rol | Correo | Código |
-| --- | --- | --- |
-| Administrador de Sede (decide) | admin.sede@prueba.cl | 1111 |
-| Estudiante | estudiante@prueba.cl | 2222 |
-| Docente | docente@prueba.cl | 4444 |
-| Administrador TI (umbrales) | admin.ti@prueba.cl | 3333 |
+---
 
-Los estudiantes reales se pueden registrar con su correo `@inacapmail.cl`. En el entorno de prueba se les entrega un código de acceso; en producción se usaría el inicio de sesión institucional.
+## 📋 Estado Actual del Proyecto: Etapa I — Diagnóstico del Problema Informático
+El proyecto se desarrolla desde cero aplicando flujo **Kanban** en GitHub. En esta primera unidad no se construye código productivo aún, sino que se desgrana el problema y se diseña la ingeniería de requerimientos paso a paso:
 
-## Estructura
+| # | Tarjeta Kanban (Issue) | Actividad Guía ABPro U1 | Estado |
+|---|---|---|---|
+| **#1** | Problemática, Preguntas Orientadoras y Técnica de los 5 Porqués | Actividades Formativas | 🟡 **En Progreso** |
+| **#2** | Identificación de Antecedentes (Objetivos, Alcance, Stakeholders, Restricciones, Hitos) | Actividad 1 | ⚪ Por Hacer |
+| **#3** | Planificación del Levantamiento de Datos y Cronograma General | Actividad 2 | ⚪ Por Hacer |
+| **#4** | Especificación de Necesidades (Épicas, RF, RNF, Historias de Usuario en `HDU_Inacap.xlsx` y Priorización MoSCoW) | Actividad 3 | ⚪ Por Hacer |
+| **#5** | Determinación de Metodologías TI, Arquitectura Propuesta, Seguridad (Ley 21.663 / Decreto 7) y Ética | Actividad 4 | ⚪ Por Hacer |
 
+---
+
+## 📂 Estructura del Repositorio (Etapa I)
+```text
+alerta-sede/
+├── README.md                                  # Visión general y tablero Kanban de la Etapa I
+└── docs/                                      # Pautas oficiales de INACAP y avances del diagnóstico
+    ├── TIHV43_GUÍA_ABPRO_U1.docx              # Guía oficial Unidad 1 (Diagnóstico)
+    ├── Formato_propuesto_sumativa 01_2026.docx# Plantilla oficial del Informe Sumativa 01
+    ├── HDU_Inacap.xlsx                        # Planilla oficial para Historias de Usuario
+    └── TIHV43_GLOSARIO.pdf                    # Glosario técnico de la asignatura
 ```
-src/index.ts       Worker: API REST + tarea horaria
-src/riesgo.ts      Motor de riesgo (umbrales → nivel → recomendación)
-src/canal.ts       Canal de notificación (patrón Adaptador): simulador ↔ app INACAP
-schema.sql         Tablas de la base de datos D1 y datos de prueba
-public/            PWA (HTML, CSS, JS, service worker, manifiesto, íconos)
-test/              Emulador local para probar sin Cloudflare
-wrangler.toml      Configuración de Cloudflare
-```
-
-## Probar en tu computador (sin Cloudflare)
-
-Requiere Node 22 o superior.
-
-```bash
-npm run probar
-```
-
-Abre http://localhost:8787. La base de datos es temporal y se reinicia cada vez que lo ejecutas.
-
-## Publicar en Cloudflare (dirección fácil)
-
-En la Terminal, dentro de esta carpeta:
-
-```bash
-npm install                                  # instala Wrangler
-npx wrangler login                           # abre el navegador para entrar a tu cuenta Cloudflare
-npx wrangler d1 create alerta-sede-db        # crea la base de datos; copia el database_id que muestra
-```
-
-Pega el `database_id` en `wrangler.toml`, en lugar de `REEMPLAZAR_CON_TU_DATABASE_ID`. Luego:
-
-```bash
-npm run db:remoto                            # crea las tablas y los usuarios de prueba
-npm run deploy                               # publica el Worker y la PWA
-```
-
-Al final, Wrangler muestra la dirección: `https://alerta-sede.<tu-subdominio>.workers.dev`.
-El subdominio se elige en el panel de Cloudflare (Workers & Pages → tu subdominio). Si tienes un dominio propio, se puede asociar uno más corto en Settings → Domains & Routes.
-
-## Pasar a la app oficial de INACAP (futuro)
-
-Cuando INACAP entregue acceso a su servicio de notificaciones:
-
-1. En `wrangler.toml` cambia `CANAL_NOTIFICACION = "inacap"`.
-2. Guarda la URL y la credencial como secretos: `npx wrangler secret put INACAP_URL` y `npx wrangler secret put INACAP_TOKEN`.
-3. Publica de nuevo con `npm run deploy`. El resto del sistema no cambia.
-
-## Limitaciones conocidas del prototipo
-
-- Las notificaciones aparecen mientras la app está abierta o en segundo plano reciente (la PWA consulta cada 20 segundos). Las notificaciones con la app totalmente cerrada (Web Push) quedan para la siguiente iteración.
-- El ingreso con código es solo para el entorno de prueba; en producción se reemplaza por el login institucional.
-- Las fotos se guardan comprimidas en D1 y se borran a los 30 días. Para un uso masivo se moverían a Cloudflare R2.
