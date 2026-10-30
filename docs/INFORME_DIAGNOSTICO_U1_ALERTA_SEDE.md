@@ -13,11 +13,11 @@
 
 ## RESUMEN EJECUTIVO
 
-El presente informe corresponde a la **Etapa I (Unidad 1: Diagnóstico del Problema Informático)** de la asignatura **Proyecto Integrado (`TIHV43`)**. Su objetivo es levantar, analizar y estructurar desde cero la problemática que afecta a la comunidad educativa de **INACAP Sede Maipú** durante eventos climáticos adversos (lluvias intensas, anegamientos en el perímetro de la sede y ráfagas de viento), definiendo los requerimientos funcionales, no funcionales, historias de usuario, metodología de trabajo y lineamientos de seguridad TI para la solución propuesta: **"Alerta Sede"**.
+El presente informe corresponde a la **Etapa I (Unidad 1: Diagnóstico del Problema Informático)** de la asignatura **Proyecto Integrado (`TIHV43`)**. Su objetivo es levantar, analizar y estructurar desde cero la problemática que afecta a la comunidad educativa de **INACAP Sede Maipú** durante eventos climáticos adversos (lluvias intensas, anegamientos en el perímetro de la sede y ráfagas de viento), definiendo los requerimientos funcionales, no funcionales, historias de usuario, análisis de costos versus presupuesto, planificación a **9 semanas**, metodología de trabajo y lineamientos de seguridad TI para la solución propuesta: **"Alerta Sede"**.
 
 Actualmente, cuando ocurren precipitaciones intensas en la comuna de Maipú, las arterias principales que rodean la sede (Av. Pajaritos, Av. Américo Vespucio y Camino a Melipilla) sufren anegamientos que dificultan el acceso peatonal y el transporte público. Debido a que el análisis de estas contingencias se realiza de forma manual y reactiva, los avisos institucionales de suspensión de actividades o paso a clases online suelen emitirse cuando gran parte de los estudiantes y docentes ya van en camino hacia la sede.
 
-A partir del diagnóstico efectuado (aplicando la **Técnica de los 5 Porqués**, planificación de entrevistas, encuestas y observación en terreno), se propone diseñar **Alerta Sede**: un módulo pensado como extensión para la **App de INACAP** (que se construirá mediante un simulador funcional en las siguientes etapas del proyecto). Dado que el alumno o docente ya inicia sesión con su **propio usuario institucional en la App de INACAP**, el sistema reconoce automáticamente su perfil, su **RUT** y que pertenece a la **Sede Maipú**, enviándole notificaciones oportunas sobre el estado alrededor de la sede apenas el **Administrador de Sede** aprueba en dos clics la alerta sugerida por el monitoreo meteorológico. Todo el avance del proyecto se gestiona paso a paso mediante un tablero **Kanban en GitHub Projects (`Alerta Sede – Kanban`)**.
+A partir del diagnóstico efectuado (aplicando la **Técnica de los 5 Porqués**, planificación de entrevistas, encuestas y observación en terreno), se propone diseñar **Alerta Sede**: un módulo pensado como extensión para la **App de INACAP** (que se construirá mediante un simulador funcional en las siguientes etapas del proyecto). Dado que el alumno o docente ya inicia sesión con su **propio usuario institucional en la App de INACAP**, el sistema reconoce automáticamente su perfil, su **RUT** y que pertenece a la **Sede Maipú**, enviándole notificaciones oportunas sobre el estado alrededor de la sede apenas el **Administrador de Sede** aprueba en dos clics la alerta sugerida por el monitoreo meteorológico. Todo el proyecto se planifica y ejecuta en un horizonte exacto de **9 semanas** gestionadas paso a paso mediante un tablero **Kanban en GitHub Projects (`Alerta Sede – Kanban`)**.
 
 ---
 
@@ -44,7 +44,7 @@ Siguiendo la **Guía ABPro Unidad 1** de INACAP, antes de escribir código o dis
 #### a. Objetivo del Proyecto
 
 * **Objetivo General:**  
-  Diseñar y desarrollar un sistema de alerta temprana ante emergencias climáticas para **INACAP Sede Maipú**, integrado al flujo de la **App de INACAP** (mediante un simulador funcional), que aproveche la identificación institucional del propio usuario (asociada a su RUT y sede) para notificar oportunamente el estado del perímetro de la sede y los cambios a modalidad online aprobados por el Administrador de Sede.
+  Diseñar y desarrollar, en un plazo de **9 semanas**, un sistema de alerta temprana ante emergencias climáticas para **INACAP Sede Maipú**, integrado al flujo de la **App de INACAP** (mediante un simulador funcional), que aproveche la identificación institucional del propio usuario (asociada a su RUT y sede) para notificar oportunamente el estado del perímetro de la sede y los cambios a modalidad online aprobados por el Administrador de Sede.
 
 * **Objetivos Específicos:**
   1. **Aprovechar la sesión institucional de la App de INACAP:** Utilizar el mismo usuario autenticado de INACAP (que ya vincula el RUT, rol y pertenencia a **Sede Maipú**) para identificar automáticamente a los destinatarios de las alertas sin pedir validaciones adicionales.
@@ -74,31 +74,48 @@ Siguiendo la **Guía ABPro Unidad 1** de INACAP, antes de escribir código o dis
 |---|---|---|
 | **Cliente / Sponsor** | Administración de **INACAP Sede Maipú** | Autoridad encargada de decidir y comunicar alertas preventivas o cambios a modalidad online ante emergencias climáticas. |
 | **Docente Guía / Asesor** | **Manuel Esteban Rojas Villarroel** | Acompañamiento metodológico clase a clase y revisión de las tarjetas del tablero Kanban (`En prueba` → `Terminado`). |
-| **Equipo Responsable** | **Alexis Ferrada Pérez** | Diagnóstico, levantamiento de requerimientos, gestión del tablero Kanban en GitHub, diseño y futuro desarrollo del prototipo. |
+| **Equipo Responsable** | **Alexis Ferrada Pérez** | Diagnóstico, levantamiento de requerimientos, gestión del tablero Kanban en GitHub, diseño y desarrollo del prototipo en 9 semanas. |
 | **Usuario Final: Estudiante** | Estudiantes de **INACAP Sede Maipú** | Ingresan con su usuario de la App de INACAP (que ya identifica su RUT y su sede), reciben las alertas de Sede Maipú y reportan anegamientos del entorno. |
 | **Usuario Final: Docente** | Docentes de **INACAP Sede Maipú** | Reciben confirmación oportuna sobre la modalidad de sus clases (presencial u online) y el estado de los accesos a la sede. |
 | **Usuario Final: Admin TI** | Encargado TI de Sede | Configura los umbrales meteorológicos críticos de Maipú y ejecuta simulaciones de prueba. |
 
-#### d. Supuestos y Restricciones
+#### d. Supuestos, Restricciones y Análisis de Costos vs. Presupuesto (9 Semanas)
 
 * **Supuestos:**
   * El perfil de usuario de la App de INACAP ya contiene el RUT, el rol (Estudiante/Docente) y la sede asignada (**Sede Maipú**), datos que se emularán en la base de datos del simulador.
   * Los usuarios cuentan con teléfono móvil con acceso a Internet para visualizar la App.
-  * La API pública de Open-Meteo mantiene disponibilidad gratuita para consultar el pronóstico de Maipú.
+  * La API pública de Open-Meteo mantiene disponibilidad para consultar el pronóstico de Maipú.
 * **Restricciones:**
-  * **Presupuesto \$0:** Uso exclusivo de herramientas y planes gratuitos (GitHub, Open-Meteo, Cloudflare Free Tier).
-  * **Tiempo:** Plazo sujeto al calendario académico semestral de la asignatura Proyecto Integrado (`TIHV43`).
+  * **Duración Estricta de 9 Semanas:** El proyecto completo (Diagnóstico, Diseño/Construcción y Pruebas/Cierre) debe ejecutarse y cumplirse dentro de las **9 semanas** del calendario académico (del 22 de octubre al 24 de diciembre de 2026).
+  * **Restricción Financiera de Desembolso:** No se realizarán compras de licencias propietarias ni servidores de pago, utilizando capas gratuitas (*Free Tier*) y recursos propios aportados al proyecto.
   * **Privacidad y Normativa:** Cumplimiento de la Ley N° 19.628 (Protección de la Vida Privada) y Ley Marco de Ciberseguridad N° 21.663 en el resguardo de la identidad del estudiante.
 
-#### e. Hitos Principales
+#### Diferenciación Técnica entre Costo del Proyecto y Presupuesto del Proyecto
 
-| Hito | Descripción del Entregable | Etapa Académica | Fecha Estimada | Estado |
+En ingeniería de software, **Costo no es lo mismo que Presupuesto**, y ningún proyecto tiene costo cero:
+1. **Costo del Proyecto ($1.890.000 CLP):** Es la cuantificación económica real de **todos los recursos consumidos** para construir la solución durante las **9 semanas** (Horas-Hombre de ingeniería, depreciación de equipamiento computacional, conectividad y energía eléctrica), independientemente de quién los financie.
+2. **Presupuesto del Proyecto ($2.079.000 CLP):** Es la **asignación financiera total planificada** para el proyecto (que incluye la línea base de costos más una **Reserva de Contingencia del 10%** para imprevistos), especificando cómo se financia (en este caso, mediante **aporte valorizado de horas de ingeniería y equipamiento propio** más uso de infraestructura Cloud en capa gratuita, resultando en $0 de desembolso externo en licencias).
+
+| Ítem / Categoría de Recurso | Detalle del Cálculo (9 Semanas) | Costo Unitario | Costo Total (CLP) | Financiamiento en Presupuesto |
 |---|---|---|---|---|
-| **Hito 1** | Creación de repositorio virgen y tablero **Kanban en GitHub** (`Alerta Sede – Kanban`). | Etapa I (Unidad 1) | 28/10/2026 | Terminado |
-| **Hito 2** | Diagnóstico de Causa Raíz (5 Porqués) e Identificación de Antecedentes (Tarjetas #14 y #15). | Etapa I (Unidad 1) | 29/10/2026 | Terminado |
-| **Hito 3** | Planificación de Entrevistas/Encuestas, Historias de Usuario (`HDU_Inacap.xlsx`) y Entrega **Informe Sumativa 01**. | Etapa I (Unidad 1) | 05/11/2026 | En Revisión |
-| **Hito 4** | Diseño de Arquitectura, Base de Datos y Construcción Iterativa del Simulador de la App de INACAP. | Etapa II (Unidad 2) | Noviembre 2026 | Por Hacer |
-| **Hito 5** | Pruebas de Escenarios Climáticos, Validación y Defensa Final del Proyecto de Título. | Etapa III (Unidad 3) | Diciembre 2026 | Por Hacer |
+| **1. Recursos Humanos (HH Ingeniería)** | 12 horas/semana × 9 semanas = **108 HH** (Diagnóstico, Diseño, Desarrollo y Pruebas QA) | $16.000 / HH | **$1.728.000** | Aporte valorizado del equipo desarrollador |
+| **2. Equipamiento Computacional** | Uso y depreciación de MacBook Pro M1 durante las 9 semanas (2,25 meses) | $40.000 / mes | **$90.000** | Aporte propio (Hardware existente) |
+| **3. Conectividad y Suministros** | Proporcional de Internet fibra óptica + energía eléctrica (9 semanas) | $32.000 / mes | **$72.000** | Aporte operacional propio |
+| **4. Infraestructura Cloud y APIs** | Cloudflare Workers + Base de Datos D1 + API Open-Meteo + GitHub Projects | Plan Free Tier ($0) | **$0** | Cubierto por licencias gratuitas / Open Source |
+| **SUBTOTAL (COSTO REAL DEL PROYECTO)** | **Suma de recursos consumidos en las 9 semanas** | — | **$1.890.000** | **Costo Base de Ingeniería (Línea Base)** |
+| **5. Reserva de Contingencia (10%)** | Margen para mitigación de riesgos o retrabajo durante las 9 semanas | 10% del Costo Base | **$189.000** | Reserva en Horas-Hombre adicionales |
+| **PRESUPUESTO TOTAL DEL PROYECTO** | **Costo Real + Reserva de Contingencia (9 semanas)** | — | **$2.079.000** | **$2.079.000 valorizados ($0 desembolso en licencias)** |
+
+#### e. Hitos Principales (Planificados en 9 Semanas)
+
+| Hito | Semana | Descripción del Entregable | Fecha Comprometida | Estado Actual |
+|---|---|---|---|---|
+| **Hito 1** | **Semana 1** | Configuración de tablero **Kanban en GitHub** (`Alerta Sede – Kanban`), Diagnóstico (5 Porqués) y Antecedentes (Tarjetas #14 y #15). | 29/10/2026 | **Terminado** |
+| **Hito 2** | **Semana 2** | Levantamiento de Datos, Historias de Usuario (`HDU_Inacap.xlsx`), Costos vs. Presupuesto y Entrega **Evaluación Sumativa 01**. | 05/11/2026 | **En Revisión** |
+| **Hito 3** | **Semana 4** | Diseño de Arquitectura, Base de Datos SQL y Motor de Monitoreo Climático Hiperlocal (Etapa II · Parte A). | 19/11/2026 | **Por Hacer** |
+| **Hito 4** | **Semana 6** | Prototipo Funcional del Simulador App INACAP (Identificación por Sesión/RUT, Aprobación 2 Clics y Reportes con Foto) (Etapa II · Parte B). | 03/12/2026 | **Por Hacer** |
+| **Hito 5** | **Semana 8** | Pruebas de Integración, Simulacro de Temporal en Sede Maipú y Auditoría de Seguridad TI (Etapa III · Parte A). | 17/12/2026 | **Por Hacer** |
+| **Hito 6** | **Semana 9** | Cierre del Tablero Kanban, Informe Final y Defensa del Proyecto Integrado (Etapa III · Parte B). | 24/12/2026 | **Por Hacer** |
 
 ---
 
@@ -127,19 +144,21 @@ Para levantar requerimientos reales y alineados con la operación de **INACAP Se
 #### Instrumento 3: Observación en Terreno (Perímetro de INACAP Sede Maipú)
 * **Objetivo:** Identificar las zonas de acumulación de agua lluvia en los accesos peatonales y paraderos colindantes a la sede para contextualizar los reportes fotográficos.
 
-#### a. Cronograma General (Gestión en Tablero Kanban de GitHub)
+#### a. Cronograma General del Proyecto (9 Semanas Exactas en Tablero Kanban)
 
-El cronograma se gestiona en la herramienta ágil **GitHub Projects** mediante el tablero **`Alerta Sede – Kanban`**, compuesto por **5 columnas**: `Por hacer`, `En análisis`, `En desarrollo`, `En prueba` y `Terminado`:
+El proyecto tiene una duración total de **9 semanas (63 días corridos, desde el 22 de octubre hasta el 24 de diciembre de 2026)** y se controla en **GitHub Projects** mediante el tablero **`Alerta Sede – Kanban`** (`Por hacer`, `En análisis`, `En desarrollo`, `En prueba`, `Terminado`):
 
-| Tarea / Fase (Tarjeta Kanban) | Inicio | Fin | Duración | Dependencias | Columna Kanban |
-|---|---|---|---|---|---|
-| **Tarjeta #14:** Problemática, Preguntas Orientadoras y 5 Porqués | 25/10/2026 | 28/10/2026 | 4 días | Ninguna | **Terminado** |
-| **Tarjeta #15:** Actividad 1 — Identificación de Antecedentes | 28/10/2026 | 29/10/2026 | 2 días | Tarjeta #14 | **Terminado** |
-| **Tarjeta #16:** Actividad 2 — Planificación de Entrevistas, Encuestas y Cronograma | 29/10/2026 | 31/10/2026 | 3 días | Tarjeta #15 | **En prueba** |
-| **Tarjeta #17:** Actividad 3 — Especificación de Necesidades (`RF`, `RNF` y `HDU_Inacap.xlsx`) | 01/11/2026 | 03/11/2026 | 3 días | Tarjeta #16 | **En desarrollo** |
-| **Tarjeta #18:** Actividad 4 — Metodología Kanban, Seguridad TI y Entrega Informe U1 | 03/11/2026 | 05/11/2026 | 3 días | Tarjeta #17 | **En desarrollo** |
-| **Etapa II (Unidad 2):** Diseño Técnico, BD y Construcción del Simulador App INACAP | 06/11/2026 | 04/12/2026 | 4 semanas | Etapa I | **Por hacer** |
-| **Etapa III (Unidad 3):** Pruebas de Aceptación, Simulacros y Defensa Final | 05/12/2026 | 23/12/2026 | 3 semanas | Etapa II | **Por hacer** |
+| Semana | Tarea / Fase del Proyecto (Tarjetas Kanban) | Inicio | Fin | Duración | Dependencias | Estado Kanban |
+|---|---|---|---|---|---|---|
+| **Semana 1** | **Etapa I · Diagnóstico Inicial:** Problemática, 5 Porqués y Antecedentes (Tarjetas #14 y #15) | 22/10/2026 | 29/10/2026 | 7 días (1 sem) | Ninguna | **Terminado** |
+| **Semana 2** | **Etapa I · Especificación y Entrega U1:** Entrevistas, HDU, Costos vs. Presupuesto e Informe Sumativa 01 (Tarjetas #16, #17 y #18) | 30/10/2026 | 05/11/2026 | 7 días (1 sem) | Semana 1 | **En prueba / Entrega** |
+| **Semana 3** | **Etapa II · Diseño Técnico y Base de Datos:** Esquema relacional SQL (usuarios INACAP, umbrales, avisos, reportes) | 06/11/2026 | 12/11/2026 | 7 días (1 sem) | Semana 2 | **Por hacer** |
+| **Semana 4** | **Etapa II · Motor de Riesgo Climático:** Integración horaria con Open-Meteo y cálculo de semáforo para Sede Maipú | 13/11/2026 | 19/11/2026 | 7 días (1 sem) | Semana 3 | **Por hacer** |
+| **Semana 5** | **Etapa II · Simulador App INACAP y Sesión:** Reconocimiento automático de usuario/RUT de Sede Maipú y bandeja de alertas | 20/11/2026 | 26/11/2026 | 7 días (1 sem) | Semana 4 | **Por hacer** |
+| **Semana 6** | **Etapa II · Consola Directiva y Reportes:** Aprobación en 2 clics del Administrador de Sede y subida de fotos del perímetro | 27/11/2026 | 03/12/2026 | 7 días (1 sem) | Semana 5 | **Por hacer** |
+| **Semana 7** | **Etapa III · Pruebas Funcionales y Simulacro:** Ensayo de escenarios de tormenta, ajuste de umbrales TI y validación de roles | 04/12/2026 | 10/12/2026 | 7 días (1 sem) | Semana 6 | **Por hacer** |
+| **Semana 8** | **Etapa III · Auditoría de Seguridad y QA:** Verificación de privacidad de datos, logs de auditoría y corrección de defectos | 11/12/2026 | 17/12/2026 | 7 días (1 sem) | Semana 7 | **Por hacer** |
+| **Semana 9** | **Etapa III · Cierre y Defensa Final:** Documentación final, cierre del tablero Kanban y presentación ante comisión | 18/12/2026 | 24/12/2026 | 7 días (1 sem) | Semana 8 | **Por hacer** |
 
 ---
 
@@ -212,17 +231,17 @@ Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **3 Épicas** y las **
 | Dimensión | **Kanban (Seleccionada)** | **Scrum** | **Cascada (Waterfall)** |
 |---|---|---|---|
 | **Flujo de Trabajo** | Continuo a través de un tablero visual con 5 columnas (`Por hacer`, `En análisis`, `En desarrollo`, `En prueba`, `Terminado`). | Iteraciones cerradas (*Sprints* de 2 a 4 semanas) con eventos fijos. | Secuencial y rígido; no avanza a la siguiente fase hasta cerrar la anterior. |
-| **Idoneidad para Proyecto de Título** | **Alta:** Permite avanzar tarjeta por tarjeta desde cero al ritmo de las revisiones semanales con el docente. | **Media:** Exige roles separados (*Product Owner*, *Scrum Master*, *Developers*) que resultan sobrecargados en equipos pequeños. | **Baja:** Poca capacidad de respuesta ante ajustes solicitados por el profesor en clases. |
+| **Idoneidad para Plan de 9 Semanas** | **Alta:** Permite controlar semana a semana el avance de las 9 semanas y validar cada tarjeta con el docente. | **Media:** Exige roles separados (*Product Owner*, *Scrum Master*, *Developers*) que resultan sobrecargados en equipos pequeños. | **Baja:** Poca capacidad de respuesta ante ajustes solicitados por el profesor en clases. |
 | **Punto de Revisión Docente** | Columna dedicada **`En prueba`** donde cada entregable espera el visto bueno del docente antes de pasar a `Terminado`. | Solo al final del Sprint (*Sprint Review*). | Solo al término del semestre. |
 
 #### b. Selección y Justificación de la Metodología + Definición Tecnológica
 
 1. **Justificación de Kanban en GitHub:**  
-   Se selecciona **Kanban** apoyado en **GitHub Projects & Issues** (`Alerta Sede – Kanban`) porque transparenta todo el proceso desde cero: cada actividad del diagnóstico y cada futura funcionalidad del software es una tarjeta con su propio checklist, bitácora de comentarios y estado visible. El docente puede verificar en cualquier momento qué tarjetas están `Terminadas`, cuáles están `En prueba` (listas para su revisión en clases) y cuáles siguen `Por hacer`.
+   Se selecciona **Kanban** apoyado en **GitHub Projects & Issues** (`Alerta Sede – Kanban`) porque permite gestionar de forma visual y transparente las **9 semanas del proyecto** desde cero: cada actividad del diagnóstico y cada futura funcionalidad del software es una tarjeta con su propio checklist, bitácora de comentarios y estado visible.
 2. **Definición Tecnológica para las Siguientes Etapas (según Guía ABPro U1):**
    * **Lenguaje de Programación:** TypeScript / JavaScript para la lógica de negocio y HTML5 / CSS3 para la interfaz web progresiva (PWA) que simulará la App de INACAP.
    * **Tipo de Base de Datos:** Base de datos relacional **SQL** (SQLite / Cloudflare D1) para almacenar de forma estructurada los usuarios simulados de la sede, umbrales, evaluaciones climáticas, recomendaciones, avisos, reportes e historial de auditoría.
-   * **Tipo de Almacenamiento e Infraestructura:** Computación en la nube (*Serverless Edge* en Cloudflare Free Tier), garantizando costo \$0, alta disponibilidad y acceso desde cualquier celular o computador.
+   * **Tipo de Almacenamiento e Infraestructura:** Computación en la nube (*Serverless Edge* en Cloudflare Free Tier), optimizando el presupuesto de licencias y asegurando alta disponibilidad durante emergencias climáticas.
 
 #### c. Seguridad TI y Razonamiento Ético Profesional
 
@@ -242,8 +261,8 @@ De acuerdo con los lineamientos de la Guía ABPro Unidad 1 (ISO/IEC 27001, **Ley
 ## CONCLUSIONES Y RECOMENDACIONES
 
 1. **Diagnóstico desde la Causa Raíz:** Aplicar la Técnica de los 5 Porqués permitió identificar que la problemática en INACAP Sede Maipú radica en la falta de conexión entre el pronóstico climático del perímetro de la sede y un canal de aviso temprano en la App de INACAP.
-2. **Integración Natural con el Usuario de INACAP:** Utilizar la propia sesión del usuario de la App de INACAP (que ya identifica al estudiante, su RUT y su pertenencia a Sede Maipú) elimina fricciones innecesarias y garantiza que las alertas lleguen de forma precisa a quienes asisten a la sede.
-3. **Orden Metodológico con Kanban:** Trabajar desde cero con el tablero **Kanban en GitHub** permitió completar de forma trazable la Etapa I (Diagnóstico), dejando las Épicas, Historias de Usuario y Requerimientos Funcionales/No Funcionales listos para iniciar el diseño y construcción del prototipo en la Unidad 2.
+2. **Distinción entre Costo Real y Presupuesto en 9 Semanas:** El análisis económico demuestra que aunque se utilicen licencias gratuitas en la nube, el proyecto tiene un **costo real de ingeniería de \$1.890.000 CLP (108 HH más equipamiento y suministros en 9 semanas)** y un **presupuesto total planificado de \$2.079.000 CLP** (incluyendo un 10% de reserva de contingencia).
+3. **Integración Natural con el Usuario de INACAP y Gestión Kanban:** Utilizar la propia sesión del usuario de la App de INACAP (que ya identifica su RUT y pertenencia a Sede Maipú) y gestionar las **9 semanas** mediante el tablero **Kanban en GitHub** deja una base sólida y trazable para pasar al diseño y construcción en la Unidad 2.
 
 ---
 
@@ -254,4 +273,5 @@ De acuerdo con los lineamientos de la Guía ABPro Unidad 1 (ISO/IEC 27001, **Ley
 * Biblioteca del Congreso Nacional de Chile [BCN]. (2023). *Decreto Supremo N° 7: Establece Norma Técnica de Seguridad de la Información y Ciberseguridad*. https://www.bcn.cl/leychile/navegar?idNorma=1192704
 * INACAP. (2026). *Guía ABPro Unidad 1: Diagnóstico del Problema Informático (Código: TIHV43)*. Área Académica Tecnologías de Información y Ciberseguridad.
 * ISO/IEC. (2022). *ISO/IEC 27001:2022 Information security, cybersecurity and privacy protection — Information security management systems*.
+* Project Management Institute [PMI]. (2021). *Guía de los Fundamentos para la Dirección de Proyectos (Guía del PMBOK)* (7.ª ed.). PMI.
 * Sommerville, I. (2016). *Ingeniería de Software* (10.ª ed.). Pearson Educación.
