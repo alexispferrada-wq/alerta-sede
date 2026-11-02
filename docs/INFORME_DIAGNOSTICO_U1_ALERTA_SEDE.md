@@ -294,6 +294,15 @@ Bajo este ecosistema, la activación de una suspensión de actividades presencia
 
 ---
 
+> [!TIP]
+> **Simulador Móvil Interactivo para Presentación y Defensa:** Para la defensa del proyecto ante la comisión docente, se construyó el artefacto ejecutable interactivo [`docs/Simulador_App_Movil_Alerta_Sede.html`](Simulador_App_Movil_Alerta_Sede.html), el cual emula un dispositivo iPhone 15 Pro completo en el navegador web, permitiendo alternar en vivo entre las tres vistas (Admin Sede, Vicerrector y Alumno) y ejecutar en tiempo real el 1.° y 2.° botón de escalamiento con simulación de FaceID y despacho push.
+
+![Flujo Completo de Escalamiento Institucional](img/phone_trio_escalamiento.png)
+
+*Figura 0: Vista panorámica del Flujo de Escalamiento de Crisis Alerta Sede. De izquierda a derecha: Paso 1 (Determinación operativa en consola multi-riesgo del Admin de Sede), Paso 2 (Autorización directiva con FaceID en el celular del Vicerrector) y Paso 3 (Recepción de la alerta certificada en menos de 2 segundos en la App de 4.120 alumnos y 182 docentes).*
+
+---
+
 ##### 1. Vista Móvil Administrador de Sede: Consola Multi-Riesgo y Determinación Operativa (1.° Botón)
 
 ![Vista Administrador de Sede - Consola Multi-Riesgo](img/phone1_admin.png)

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Móvil Alerta Sede - INACAP Sede Maipú</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body {
+    background: #0f172a;
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+  }
+  
+  /* Presentation Header */
+  .pres-header {
+    text-align: center;
+    max-width: 900px;
+    margin-bottom: 20px;
+  }
+  .pres-badge {
+    background: #dc2626;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .pres-header h1 {
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+  .pres-header p {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  /* Presenter Controls */
+  .toolbar {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 8px 12px;
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tab-btn {
+    background: #0f172a;
+    color: #94a3b8;
+    border: 1px solid #334155;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btn:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+  .tab-btn.active {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+  }
+
+  /* Phone Stage & Emulator */
+  .phone-stage {
+    position: relative;
+    padding: 20px 0 40px;
+  }
+  .phone-chassis {
+    position: relative;
+    width: 410px;
+    height: 850px;
+    background: #18181b;
+    border-radius: 54px;
+    padding: 12px;
+    box-shadow:
+      0 40px 80px -15px rgba(0, 0, 0, 0.7),
+      0 20px 30px -10px rgba(0, 0, 0, 0.5),
+      inset 0 0 0 2px #71717a,
+      inset 0 0 0 5px #27272a,
+      inset 0 0 0 7px #09090b;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .btn-power { position: absolute; right: -4px; top: 190px; width: 4px; height: 80px; background: #52525b; border-radius: 2px; }
+  .btn-vol-up { position: absolute; left: -4px; top: 150px; width: 4px; height: 50px; background: #52525b; border-radius: 2px; }
+  .btn-vol-down { position: absolute; left: -4px; top: 215px; width: 4px; height: 50px; background: #52525b; border-radius: 2px; }
+  .btn-action { position: absolute; left: -4px; top: 100px; width: 4px; height: 35px; background: #ef4444; border-radius: 2px; }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: #f8fafc;
+    border-radius: 42px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    color: #0f172a;
+  }
+  .dynamic-island {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 28px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+  .island-cam { width: 10px; height: 10px; background: #1e1b4b; border-radius: 50%; border: 1.5px solid #312e81; }
+  .island-sensor { width: 8px; height: 8px; background: #09090b; border-radius: 50%; }
+
+  .status-bar {
+    height: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 24px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    z-index: 10;
+  }
+  .status-icons { display: flex; gap: 6px; align-items: center; font-size: 11px; }
+
+  .app-header {
+    padding: 8px 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+    background: #ffffff;
+  }
+  .brand-group { display: flex; align-items: center; gap: 8px; }
+  .inacap-badge {
+    background: #dc2626;
+    color: white;
+    font-weight: 900;
+    font-size: 10px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    letter-spacing: 0.5px;
+  }
+  .brand-text h2 { font-size: 12px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+  .brand-text p { font-size: 9px; color: #64748b; font-weight: 600; }
+  .role-pill { font-size: 8.5px; font-weight: 800; padding: 3px 7px; border-radius: 12px; text-transform: uppercase; }
+
+  .screen-scrollable {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .screen-scrollable::-webkit-scrollbar { width: 0; }
+
+  /* 5 Pillars Ribbon */
+  .dna-ribbon-title {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .dna-pills-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  .dna-pill {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 4px 2px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .dna-pill:hover { transform: translateY(-1px); }
+  .dna-pill.pill-rain { background: #eff6ff; border-color: #93c5fd; }
+  .dna-pill.pill-protest { background: #fef2f2; border-color: #fca5a5; }
+  .dna-pill.pill-traffic { background: #fff7ed; border-color: #fdba74; }
+  .dna-pill.pill-news { background: #fefce8; border-color: #fde047; }
+  .dna-pill.pill-student { background: #f5f3ff; border-color: #c4b5fd; }
+  .dna-pill-icon { font-size: 11px; display: block; margin-bottom: 1px; }
+  .dna-pill-title { font-size: 7.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; }
+  .dna-pill-val { font-size: 7px; color: #475569; font-weight: 700; }
+
+  /* Incident Cards */
+  .incident-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .inc-top { display: flex; justify-content: space-between; align-items: center; }
+  .inc-tag { font-size: 7.5px; font-weight: 800; padding: 2px 5px; border-radius: 4px; text-transform: uppercase; }
+  .inc-tag.rain { background: #dbeafe; color: #1e40af; }
+  .inc-tag.protest { background: #fee2e2; color: #b91c1c; }
+  .inc-tag.traffic { background: #ffedd5; color: #c2410c; }
+  .inc-tag.news { background: #fef9c3; color: #854d0e; }
+  .inc-tag.student { background: #ede9fe; color: #6d28d9; }
+  .inc-time { font-size: 8px; color: #94a3b8; font-weight: 600; }
+  .inc-title { font-size: 10px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+  .inc-desc { font-size: 8.5px; color: #475569; line-height: 1.25; }
+
+  /* Action Buttons */
+  .action-box {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .btn-interactive-red {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 11px;
+    border-radius: 8px;
+    border: none;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn-interactive-red:hover { transform: scale(1.02); }
+  .btn-interactive-red:active { transform: scale(0.98); }
+
+  .btn-interactive-green {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 11px;
+    border-radius: 8px;
+    border: none;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn-interactive-green:hover { transform: scale(1.02); }
+  .btn-interactive-green:active { transform: scale(0.98); }
+
+  .bottom-nav {
+    height: 50px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: 4px;
+  }
+  .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 8px; font-weight: 700; color: #94a3b8; }
+  .nav-btn.active { color: #dc2626; }
+  .nav-btn-icon { font-size: 13px; }
+  .home-bar {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 4px;
+    background: #000;
+    border-radius: 3px;
+  }
+
+  /* Modal Dialog for Interaction */
+  .modal-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.85);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    border-radius: 42px;
+  }
+  .modal-content {
+    background: white;
+    border-radius: 16px;
+    padding: 18px 16px;
+    text-align: center;
+    color: #0f172a;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    width: 100%;
+  }
+  .modal-content h3 { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+  .modal-content p { font-size: 11px; color: #475569; line-height: 1.4; margin-bottom: 12px; }
+  .modal-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* Presentation helper notes */
+  .notes-card {
+    max-width: 900px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-top: 10px;
+    line-height: 1.6;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .notes-card strong { color: #ffffff; }
+</style>
+</head>
+<body>
+
+  <div class="pres-header">
+    <span class="pres-badge">INACAP Sede Maipú • Proyecto Integrado TIHV43</span>
+    <h1>Simulador Interactivo: Flujo de Crisis Multi-Riesgo (Doble Control)</h1>
+    <p>Presenta en vivo el sistema <strong>Alerta Sede</strong> emulando el dispositivo móvil completo. Alterna entre perfiles y ejecuta los botones obligatorios de escalamiento institucional.</p>
+  </div>
+
+  <!-- Role Switcher Toolbar -->
+  <div class="toolbar">
+    <button class="tab-btn active" onclick="switchView('admin')">
+      <span>⚡ 1. Admin Sede (Operaciones)</span>
+    </button>
+    <button class="tab-btn" onclick="switchView('vicerrector')">
+      <span>🛡️ 2. Vicerrector (Modo Dirección)</span>
+    </button>
+    <button class="tab-btn" onclick="switchView('alumno')">
+      <span>📲 3. Estudiante / Docente (App)</span>
+    </button>
+  </div>
+
+  <!-- Phone Stage -->
+  <div class="phone-stage">
+    <div class="phone-chassis">
+      <div class="btn-action"></div>
+      <div class="btn-vol-up"></div>
+      <div class="btn-vol-down"></div>
+      <div class="btn-power"></div>
+
+      <div class="screen" id="phoneScreen">
+        <!-- Dynamic Island -->
+        <div class="dynamic-island">
+          <div class="island-cam"></div>
+          <div class="island-sensor"></div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span id="clockDisplay">17:35</span>
+          <div class="status-icons">
+            <span>5G</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <!-- Screen Content Container -->
+        <div id="screenBody" style="display:flex; flex-direction:column; height:100%;">
+          <!-- Content injected via JS -->
+        </div>
+
+        <!-- Home Indicator Bar -->
+        <div class="home-bar"></div>
+
+        <!-- Modal Overlay for Interactivity -->
+        <div class="modal-overlay" id="modalOverlay">
+          <div class="modal-content" id="modalContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script for Interactive Emulator -->
+  <script>
+    let state = {
+      role: 'admin',
+      status: 'MONITORING', // MONITORING -> PENDING_APPROVAL -> AUTHORIZED
+      solicitudId: '#2026-088'
+    };
+
+    function renderAdmin() {
+      document.getElementById('clockDisplay').textContent = '17:35';
+      let html = `
+        <div class="app-header">
+          <div class="brand-group">
+            <div class="inacap-badge">INACAP</div>
+            <div class="brand-text">
+              <h2>ALERTA SEDE • OPERACIONES</h2>
+              <p>Sede Maipú • Consola Multi-Riesgo</p>
+            </div>
+          </div>
+          <div class="role-pill" style="background:#fee2e2; color:#b91c1c;">Admin Sede</div>
+        </div>
+
+        <div class="screen-scrollable">
+          <div class="dna-ribbon-title">
+            <span>ADN MULTI-RIESGO • PERÍMETRO MAIPÚ</span>
+            <span style="color:#dc2626; font-weight:900;">5 VECTORES ACTIVOS</span>
+          </div>
+          <div class="dna-pills-bar">
+            <div class="dna-pill pill-rain"><span class="dna-pill-icon">🌧️</span><span class="dna-pill-title">Lluvia</span><span class="dna-pill-val">46.5 mm</span></div>
+            <div class="dna-pill pill-protest"><span class="dna-pill-icon">📢</span><span class="dna-pill-title">Protesta</span><span class="dna-pill-val">Pajaritos</span></div>
+            <div class="dna-pill pill-traffic"><span class="dna-pill-icon">🚗</span><span class="dna-pill-title">Tránsito</span><span class="dna-pill-val">Vespucio</span></div>
+            <div class="dna-pill pill-news"><span class="dna-pill-icon">📰</span><span class="dna-pill-title">Noticias</span><span class="dna-pill-val">Senapred</span></div>
+            <div class="dna-pill pill-student"><span class="dna-pill-icon">👥</span><span class="dna-pill-title">Alumnos</span><span class="dna-pill-val">18 Reportes</span></div>
+          </div>
+
+          <div style="background:#fee2e2; border:1px solid #f87171; border-radius:8px; padding:6px 8px; display:flex; justify-content:space-between; align-items:center;">
+            <div><h4 style="font-size:10px; font-weight:800; color:#991b1b;">COLAPSO PERIMETRAL EN CURSO</h4><p style="font-size:8px; color:#7f1d1d;">Riesgo de traslado: SEVERO para 4.120 estudiantes</p></div>
+            <span style="background:#dc2626; color:white; font-size:8px; font-weight:900; padding:2px 6px; border-radius:4px;">CRÍTICO</span>
+          </div>
+
+          <div class="incident-card" style="border-left:3px solid #dc2626;">
+            <div class="inc-top"><span class="inc-tag protest">📢 Protesta en curso</span><span class="inc-time">17:31 • Carabineros</span></div>
+            <div class="inc-title">Corte de calzada Av. Pajaritos / Metro Santiago Bueras</div>
+            <div class="inc-desc">Bloqueo de ambas pistas por manifestación comunal. Micros RED 401 y 506 sin acceso a parada Sede.</div>
+          </div>
+
+          <div class="incident-card" style="border-left:3px solid #ea580c;">
+            <div class="inc-top"><span class="inc-tag traffic">🚗 Accidente grave</span><span class="inc-time">17:28 • Autopista</span></div>
+            <div class="inc-title">Colisión múltiple Américo Vespucio Sur c/ Pajaritos</div>
+            <div class="inc-desc">3 vehículos involucrados. Congestión superior a 45 min hacia Sede Maipú.</div>
+          </div>
+
+          <div class="incident-card" style="border-left:3px solid #2563eb;">
+            <div class="inc-top"><span class="inc-tag rain">🌧️ Anegamiento e inundación</span><span class="inc-time">17:22 • Estación Hiperlocal</span></div>
+            <div class="inc-title">Paso bajo nivel Santa Elena y Segunda Transversal</div>
+            <div class="inc-desc">Acumulación de 32 cm de agua. Tránsito peatonal y vehicular bloqueado.</div>
+          </div>
+
+          <div class="incident-card" style="border-left:3px solid #9333ea;">
+            <div class="inc-top"><span class="inc-tag student">👥 Reportes en vivo de alumnos</span><span class="inc-time">17:18 • 18 Alumnos</span></div>
+            <div class="inc-title">"Paraderos colapsados y sin micro en 40 min" (Con fotos)</div>
+            <div class="inc-desc">Alumnos reportan desde paradero Metro Bueras y Plaza Maipú con evidencia fotográfica.</div>
+          </div>
+
+          <div class="action-box" style="border-color:#fca5a5;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:8.5px; font-weight:800; color:#dc2626;">DETERMINACIÓN OPERATIVA DE CRISIS</span>
+              <span style="font-size:8px; color:#64748b; font-weight:700;">PASO 1 DE 2</span>
+            </div>
+            <button class="btn-interactive-red" onclick="triggerStep1()">
+              ⚡ 1.° BOTÓN: DETERMINAR Y ELEVAR A VICERRECTORÍA
+            </button>
+            <div style="font-size:8px; color:#64748b; text-align:center;">
+              Estado actual: <strong>${state.status === 'PENDING_APPROVAL' ? '⏳ PENDIENTE DE VISACIÓN EN VICERRECTORÍA' : state.status === 'AUTHORIZED' ? '✅ AUTORIZADO POR VICERRECTOR' : '⚠️ Pendiente de Determinación Operativa'}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-btn active"><span class="nav-btn-icon">🚨</span>Incidentes</div>
+          <div class="nav-btn"><span class="nav-btn-icon">🌧️</span>Clima/Radar</div>
+          <div class="nav-btn"><span class="nav-btn-icon">👥</span>Reportes (18)</div>
+          <div class="nav-btn"><span class="nav-btn-icon">⚙️</span>Gestión</div>
+        </div>
+      `;
+      document.getElementById('screenBody').innerHTML = html;
+    }
+
+    function renderVicerrector() {
+      document.getElementById('clockDisplay').textContent = '17:42';
+      let html = `
+        <div class="app-header">
+          <div class="brand-group">
+            <div class="inacap-badge" style="background:#0f172a;">DIRECCIÓN</div>
+            <div class="brand-text">
+              <h2>INACAP SEDE MAIPÚ</h2>
+              <p>Vicerrectoría de Sede • «Modo Dirección»</p>
+            </div>
+          </div>
+          <div class="role-pill" style="background:#dcfce7; color:#15803d;">Vicerrector</div>
+        </div>
+
+        <div class="screen-scrollable">
+          <div class="dna-ribbon-title">
+            <span>EXPEDIENTE DE CRISIS ELEVADO POR OPERACIONES</span>
+            <span style="color:#059669; font-weight:800;">5 PILARES VERIFICADOS</span>
+          </div>
+
+          <div style="background:#ffffff; border:1.5px solid #059669; border-radius:12px; padding:8px 10px; box-shadow:0 2px 8px rgba(5,150,105,0.08);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <span style="background:#f59e0b; color:white; font-size:8px; font-weight:800; padding:2px 6px; border-radius:4px;">SOLICITUD ${state.solicitudId}</span>
+              <span style="font-size:8px; color:#64748b; font-weight:700;">Elevada hace 6 min</span>
+            </div>
+            <div style="font-size:11px; font-weight:900; color:#0f172a; margin-bottom:4px;">Suspensión Clases Presenciales - Vespertina</div>
+            <div style="font-size:8.5px; color:#475569; line-height:1.35;">
+              <strong>Determinación:</strong> Administración de Sede concluye que el acceso perimetral colapsó por combinación simultánea de lluvias intensas (46.5 mm), protestas en Pajaritos y accidente en Vespucio Sur.
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:2px solid #b91c1c; border-radius:7px; padding:5px 6px; font-size:8px;">
+              <strong style="display:block; color:#0f172a; font-size:8.5px;">📢 Protesta + 🚗 Tránsito</strong>
+              Av. Pajaritos sin flujo vehicular. Desvíos hacia autopista colapsada.
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:2px solid #1e40af; border-radius:7px; padding:5px 6px; font-size:8px;">
+              <strong style="display:block; color:#0f172a; font-size:8.5px;">🌧️ Clima + 👥 Alumnos</strong>
+              32 cm anegamiento en accesos. 18 reportes de alumnos sin micro.
+            </div>
+          </div>
+
+          <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:6px 8px; display:flex; justify-content:space-between; align-items:center;">
+            <div><div style="font-size:11.5px; font-weight:900; color:#065f46;">4.120 Alumnos</div><div style="font-size:8px; color:#047857; font-weight:700;">SEDE MAIPÚ</div></div>
+            <div><div style="font-size:11.5px; font-weight:900; color:#065f46;">182 Docentes</div><div style="font-size:8px; color:#047857; font-weight:700;">VESPERTINA</div></div>
+            <div><div style="font-size:11.5px; font-weight:900; color:#065f46;">Teams Online</div><div style="font-size:8px; color:#047857; font-weight:700;">MODALIDAD</div></div>
+          </div>
+
+          <div class="action-box" style="border-color:#6ee7b7; background:#f0fdf4;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:8.5px; font-weight:800; color:#047857;">PASO 2: AUTORIZACIÓN DIRECTIVA INSTITUCIONAL</span>
+              <span style="font-size:8px; color:#047857; font-weight:800;">LEY 21.663</span>
+            </div>
+            <button class="btn-interactive-green" onclick="triggerStep2()">
+              🛡️ 2.° BOTÓN: AUTORIZAR SUSPENSIÓN Y DESPACHAR A TODA LA SEDE
+            </button>
+            <div style="font-size:8px; color:#64748b; text-align:center;">
+              ${state.status === 'AUTHORIZED' ? '✅ <strong>¡AUTORIZADO CON FACEID!</strong> Alerta despachada a 4.120 alumnos.' : '🔒 Requiere validación FaceID del Vicerrector para activar despacho masivo.'}
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-btn active"><span class="nav-btn-icon">🏛️</span>Dirección</div>
+          <div class="nav-btn"><span class="nav-btn-icon">📊</span>Afectación</div>
+          <div class="nav-btn"><span class="nav-btn-icon">📋</span>Historial</div>
+          <div class="nav-btn"><span class="nav-btn-icon">🔐</span>Gobernanza</div>
+        </div>
+      `;
+      document.getElementById('screenBody').innerHTML = html;
+    }
+
+    function renderAlumno() {
+      document.getElementById('clockDisplay').textContent = '17:45';
+      let html = `
+        <div class="app-header">
+          <div class="brand-group">
+            <div class="inacap-badge">INACAP</div>
+            <div class="brand-text">
+              <h2>ALERTA SEDE MAIPÚ</h2>
+              <p>Juan Pérez • Ing. Informática (Sede Maipú)</p>
+            </div>
+          </div>
+          <div class="role-pill" style="background:#e0e7ff; color:#3730a3;">Estudiante</div>
+        </div>
+
+        <div class="screen-scrollable">
+          ${state.status === 'AUTHORIZED' ? `
+            <div style="background:linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color:white; border-radius:12px; padding:10px 12px; box-shadow:0 4px 12px rgba(220,38,38,0.3); display:flex; flex-direction:column; gap:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="background:white; color:#991b1b; font-size:7.5px; font-weight:900; padding:2px 6px; border-radius:4px; text-transform:uppercase;">RESOLUCIÓN OFICIAL SEDE</span>
+                <span style="font-size:7.5px; opacity:0.9;">17:44 hrs</span>
+              </div>
+              <div style="font-size:12px; font-weight:900; line-height:1.25;">⚠️ CLASES SUSPENDIDAS JORNADA VESPERTINA</div>
+              <div style="font-size:9px; opacity:0.95; line-height:1.35;">Por contingencia perimetral (cortes viales y temporal), las clases pasan a Teams online sincrónico. No concurrir a Sede Maipú.</div>
+              <div style="background:rgba(0,0,0,0.22); border-radius:6px; padding:4px 6px; font-size:7.5px; display:flex; justify-content:space-between; margin-top:2px;">
+                <span>✓ Determinado: Operaciones Sede (17:36)</span>
+                <span>✓ Autorizado: Vicerrectoría (17:44 FaceID)</span>
+              </div>
+            </div>
+          ` : `
+            <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:12px; padding:10px 12px; text-align:center;">
+              <span style="font-size:10px; font-weight:800; color:#475569;">🟢 ESTADO NORMAL EN SEDE</span>
+              <p style="font-size:8.5px; color:#64748b; margin-top:3px;">Actividades académicas presenciales sin suspensión activa.</p>
+            </div>
+          `}
+
+          <div style="display:flex; gap:4px; overflow-x:auto; padding-bottom:2px;">
+            <div class="filter-chip" style="font-size:8px; font-weight:700; padding:3px 7px; border-radius:12px; background:#0f172a; color:white;">🔥 Todos (5)</div>
+            <div class="filter-chip" style="font-size:8px; font-weight:700; padding:3px 7px; border-radius:12px; background:#ffffff; border:1px solid #cbd5e1; color:#475569;">🌧️ Lluvia</div>
+            <div class="filter-chip" style="font-size:8px; font-weight:700; padding:3px 7px; border-radius:12px; background:#ffffff; border:1px solid #cbd5e1; color:#475569;">📢 Protestas</div>
+            <div class="filter-chip" style="font-size:8px; font-weight:700; padding:3px 7px; border-radius:12px; background:#ffffff; border:1px solid #cbd5e1; color:#475569;">🚗 Tránsito</div>
+            <div class="filter-chip" style="font-size:8px; font-weight:700; padding:3px 7px; border-radius:12px; background:#ffffff; border:1px solid #cbd5e1; color:#475569;">👥 Reportes</div>
+          </div>
+
+          <div class="incident-card" style="border-left:3px solid #dc2626;">
+            <div class="inc-top"><span class="inc-tag protest">📢 Protesta • Metro Bueras</span><span class="inc-time">Hace 8 min</span></div>
+            <div class="inc-title">Manifestación en Av. Pajaritos con calzada cortada</div>
+            <div class="inc-desc">Micros RED 401 y 506 sin pasar. Estudiantes caminando hacia Plaza Maipú bajo lluvia intensa.</div>
+          </div>
+
+          <div class="incident-card" style="border-left:3px solid #ea580c;">
+            <div class="inc-top"><span class="inc-tag traffic">🚗 Choque • Vespucio Sur</span><span class="inc-time">Hace 14 min</span></div>
+            <div class="inc-title">Colisión múltiple genera taco de 45 min hacia Sede</div>
+            <div class="inc-desc">Carabineros desvía tránsito vehicular. Paso peatonal restringido en sector autopista.</div>
+          </div>
+
+          <div class="incident-card" style="border-left:3px solid #2563eb;">
+            <div class="inc-top"><span class="inc-tag rain">🌧️ Anegamiento • Acceso Norte</span><span class="inc-time">Hace 18 min</span></div>
+            <div class="inc-title">Paso bajo nivel Santa Elena con 32 cm de agua</div>
+            <div class="inc-desc">Paso peatonal inundado. Si necesitas retirar pertenencias, usar acceso sur con precaución.</div>
+          </div>
+
+          <div style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:10px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <h4 style="font-size:9.5px; font-weight:800; color:#0f172a;">¿Ves un incidente en tu ruta?</h4>
+              <p style="font-size:8px; color:#64748b;">Aporta foto y aviso para la comunidad</p>
+            </div>
+            <button onclick="triggerStudentReport()" style="background:#dc2626; color:white; border:none; font-size:8.5px; font-weight:800; padding:6px 9px; border-radius:6px; cursor:pointer;">
+              📸 REPORTAR
+            </button>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-btn active"><span class="nav-btn-icon">🔔</span>Alerta Sede</div>
+          <div class="nav-btn"><span class="nav-btn-icon">📅</span>Horario</div>
+          <div class="nav-btn"><span class="nav-btn-icon">🎓</span>Notas</div>
+          <div class="nav-btn"><span class="nav-btn-icon">👤</span>Mi Perfil</div>
+        </div>
+      `;
+      document.getElementById('screenBody').innerHTML = html;
+    }
+
+    function switchView(role) {
+      state.role = role;
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.remove('active');
+        if ((role === 'admin' && idx === 0) || (role === 'vicerrector' && idx === 1) || (role === 'alumno' && idx === 2)) {
+          btn.classList.add('active');
+        }
+      });
+      if (role === 'admin') renderAdmin();
+      else if (role === 'vicerrector') renderVicerrector();
+      else if (role === 'alumno') renderAlumno();
+    }
+
+    function triggerStep1() {
+      state.status = 'PENDING_APPROVAL';
+      showModal(`
+        <span style="font-size:32px;">⚡</span>
+        <h3 style="margin-top:8px;">¡1.° Botón Ejecutado!</h3>
+        <p>Determinación Operativa formulada por Administración de Sede.<br>Solicitud <strong>#2026-088</strong> elevada formalmente a Vicerrectoría.<br><br><strong>Estado: «Pendiente de Visación Institucional»</strong></p>
+        <button class="modal-btn" onclick="closeModalAndSwitch('vicerrector')">Ir a Vista Vicerrector para Autorizar 👉</button>
+      `);
+    }
+
+    function triggerStep2() {
+      showModal(`
+        <span style="font-size:32px;">🛡️</span>
+        <h3 style="margin-top:8px;">Validando FaceID...</h3>
+        <p>Verificando identidad biométrica del Vicerrector de Sede Maipú...</p>
+      `);
+      setTimeout(() => {
+        state.status = 'AUTHORIZED';
+        showModal(`
+          <span style="font-size:32px;">✅</span>
+          <h3 style="margin-top:8px;">¡2.° Botón Autorizado!</h3>
+          <p>Firma digital conforme a Ley N° 21.663 validada.<br><strong>¡Alerta despachada en 1.8 segundos a 4.120 alumnos y 182 docentes!</strong></p>
+          <button class="modal-btn" onclick="closeModalAndSwitch('alumno')">Ver Alerta en Vista Estudiante 👉</button>
+        `);
+      }, 1000);
+    }
+
+    function triggerStudentReport() {
+      showModal(`
+        <span style="font-size:32px;">📸</span>
+        <h3 style="margin-top:8px;">Reportar en Terreno</h3>
+        <p>Simulación de captura con cámara y geolocalización GPS.<br>El reporte se publicará en el feed tras filtro anti-spam.</p>
+        <button class="modal-btn" onclick="closeModal()">Cerrar</button>
+      `);
+    }
+
+    function showModal(content) {
+      document.getElementById('modalContent').innerHTML = content;
+      document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').style.display = 'none';
+    }
+
+    function closeModalAndSwitch(role) {
+      closeModal();
+      switchView(role);
+    }
+
+    // Initialize
+    renderAdmin();
+  </script>
+
+  <!-- Presentation Guide Notes -->
+  <div class="notes-card">
+    <strong>📋 Guía para tu Presentación ante el Docente (Paso a Paso):</strong>
+    <ol style="margin-left: 20px; margin-top: 6px;">
+      <li><strong>Muestra el Teléfono 1 (Admin de Sede):</strong> Explica que el Administrador de Operaciones vigila el perímetro con los <strong>5 pilares del ADN</strong> (Lluvia, Protestas, Accidentes, Noticias y Reportes en vivo). Presiona el <strong>1.° Botón</strong> en vivo para demostrar que la alerta no se despacha sola, sino que se eleva a Vicerrectoría.</li>
+      <li><strong>Muestra el Teléfono 2 (Vicerrector de Sede):</strong> Muestra cómo el Vicerrector evalúa el impacto institucional (4.120 alumnos y 182 docentes) y presiona el <strong>2.° Botón</strong> con validación FaceID (cumpliendo la Ley 21.663 de Ciberseguridad).</li>
+      <li><strong>Muestra el Teléfono 3 (Estudiante / Docente):</strong> Muestra cómo llega la notificación push inmediata en menos de 2 segundos con el doble sello oficial, el feed filtrable por categorías y el botón interactivo de reporte con foto en terreno.</li>
+    </ol>
+  </div>
+
+</body>
+</html>
