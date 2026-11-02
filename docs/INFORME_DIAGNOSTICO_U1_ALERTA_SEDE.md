@@ -253,39 +253,47 @@ Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **3 Épicas** y las **
 | **HDU-03 / HDU-04** | Aprobación directiva y recepción en la App | **Dado** que existe una recomendación pendiente en el panel directivo, **Cuando** el Administrador de Sede pulsa *"Aprobar y Enviar"*, **Entonces** el aviso se publica de inmediato en la bandeja del simulador de la App de INACAP de los estudiantes y docentes de Sede Maipú. |
 | **HDU-05** | Subida de foto de calle anegada | **Dado** que un alumno detecta inundación en el paradero de Av. Pajaritos frente a la sede, **Cuando** adjunta una foto y comentario breve desde la App, **Entonces** el sistema comprime la imagen y publica el reporte con fecha y hora. |
 
-#### f. Prototipado y Mockups 3D del Ecosistema de la Solución
+#### f. Prototipado y Mockups 3D del Ecosistema de la Solución (App Móvil Vicerrector y Alumnos)
 
-Para tangibilizar la interacción de los diferentes perfiles y enriquecer la especificación técnica de las Historias de Usuario (alineado a la hoja `2.Mockup` de la planilla oficial `HDU_Inacap.xlsx`), se construyeron los prototipos de alta fidelidad en perspectiva **3D isométrica** para cada rol operacional:
+Para tangibilizar la interacción de los diferentes perfiles y enriquecer la especificación técnica de las Historias de Usuario (alineado a la hoja `2.Mockup` de la planilla oficial `HDU_Inacap.xlsx`), se modelaron los prototipos de alta fidelidad en perspectiva **3D de estudio de diseño**, resolviendo una necesidad crítica de gobernanza: **la disponibilidad de la App móvil tanto para los estudiantes como para el Vicerrector de Sede**.
 
-##### 1. Ecosistema Multi-Dispositivo de «Alerta Sede» (Perspectiva 3D Isométrica)
+##### Definición de Arquitectura Móvil: ¿El Vicerrector cuenta con App Móvil?
+**Sí, el Vicerrector cuenta con la App móvil institucional.** En lugar de exigir que la máxima autoridad de la sede se encuentre frente a un computador de escritorio para responder a un temporal o anegamiento vial en Av. Pajaritos (eventos que típicamente ocurren a las 06:30 AM o durante los fines de semana), la **App de INACAP integra Control de Acceso Basado en Roles (RBAC)**:
+* Cuando el **Vicerrector de Sede** inicia sesión con su credencial institucional, la App activa automáticamente el **«Modo Dirección y Gestión de Crisis»**, permitiéndole revisar el informe meteorológico hiperlocal, dimensionar el impacto (4.120 alumnos) y **visar el paso a clases online con un solo toque (autenticación biométrica FaceID)**.
+* Cuando un **Estudiante o Docente** inicia sesión, la App reconoce automáticamente su sede y despliega la notificación oficial emanada por la Vicerrectoría, resguardando su seguridad antes de que inicien el traslado hacia la sede.
 
-![Ecosistema Multi-Dispositivo de Alerta Sede](img/mockup_3d_ecosistema.png)
+---
 
-*Figura 1: Representación 3D del flujo integrado entre la Consola de Decisión en 2 Clics (Administrador de Sede), el Simulador Móvil de la App de INACAP (Estudiantes y Docentes) y el Cuadro de Mando Estratégico (Vicerrectoría de Sede).*
+##### 1. Ecosistema Móvil Integrado: Autorización y Recepción en 1 Clic (Perspectiva 3D)
 
-* **Consola del Administrador de Sede (Izquierda):** Recibe la recomendación algorítmica del motor predictivo y permite despachar la notificación push a toda la sede en 2 clics.
-* **Simulador Móvil App INACAP (Centro):** Reconoce al estudiante o docente por su sesión institucional, informando el estado de clases (presencial u online) y las condiciones climáticas del perímetro.
-* **Cuadro de Mando Vicerrectoría (Derecha):** Supervisa el mapa perimetral de Sede Maipú, la tasa de recepción de avisos (98,9%) y los registros de auditoría de incidentes.
+![Ecosistema Móvil Integrado - Vicerrector y Alumno](img/mockup_3d_duo_vicerrector_alumno.png)
 
-##### 2. Vista Detallada Mobile: Experiencia de Estudiantes y Docentes (HDU-01 & HDU-04)
+*Figura 1: Representación 3D del flujo integrado en la App de INACAP. A la izquierda, el Vicerrector de Sede autoriza la suspensión en su smartphone con un toque. Al centro, el motor Cloud distribuye la notificación push en menos de 2 segundos. A la derecha, el estudiante recibe de forma inmediata la alerta oficial en su teléfono móvil.*
 
-![Simulador App INACAP - Vista Alumnos y Docentes](img/mockup_3d_vista_estudiante.png)
+---
 
-*Figura 2: Interfaz móvil en el simulador de la App de INACAP. Identificación transparente con usuario institucional (RUT y Sede Maipú), semáforo pluvial hiperlocal, tarjeta de alerta roja destacada y botón de reporte colaborativo con fotografía.*
+##### 2. Vista Detallada Mobile: App del Vicerrector de Sede en «Modo Dirección»
 
-* **Identificación Automática Institucional:** El sistema aprovecha el usuario autenticado de INACAP (`Alexis Ferrada Pérez · Ing. Informática · RUT: 20.330.210-4`), eliminando registros paralelos y filtrando exclusivamente las alertas de Sede Maipú.
-* **Tarjeta de Alerta Oficial Crítica:** Comunica de manera directa el paso a clases online y la contingencia en Av. Pajaritos / Vespucio, junto a indicadores en vivo de precipitación y ráfagas.
-* **Módulo de Reporte Comunitario con Fotografía:** Permite a la comunidad en tránsito capturar evidencia fotográfica de calles anegadas para alertar a sus pares y respaldar la toma de decisiones.
+![App INACAP - Modo Dirección para Vicerrector](img/mockup_3d_vista_vicerrector_app.png)
 
-##### 3. Vista Detallada Consola Web: Aprobación Directiva en 2 Clics (HDU-02 & HDU-03)
+*Figura 2: Interfaz móvil de la App de INACAP para el Vicerrector de Sede Maipú. Despliega la tarjeta de emergencia climática con el pronóstico de 46.5 mm en Av. Pajaritos, el conteo de comunidad afectada (4.120 alumnos matriculados en la jornada) y el botón de visación directiva en 1 toque con supervisión humana obligatoria (Human-in-the-Loop).*
 
-![Consola Directiva de Aprobación en 2 Clics](img/mockup_3d_vista_admin_vicerrector.png)
+* **Identificación del Rol Directivo:** Encabezado con perfil institucional (`Dr. Roberto Muñoz Valenzuela · Vicerrector INACAP Sede Maipú`), asignando trazabilidad jurídica bajo la Ley N° 21.663.
+* **Tarjeta de Crisis Perimetral:** Resumen ejecutivo redactado de forma asistida a partir de la API Open-Meteo y los reportes de terreno.
+* **Visación Inmediata con FaceID:** Botón de acción directiva `[✓ VISAR Y DECRETAR CLASES ONLINE]`, con alternativas de solicitar mayores antecedentes o mantener la presencialidad.
+* **Navegación Especializada:** Barra inferior con accesos a *Inicio*, *Crisis Sede* (con indicador de alerta activa), *Métricas* y *Perfil*.
 
-*Figura 3: Consola operacional para el Administrador de Sede y Vicerrectoría. Monitoreo meteorológico en tiempo real (Open-Meteo), módulo de inferencia predictiva con propuesta de comunicado asistido (Human-in-the-Loop), botón de aprobación instantánea y trazabilidad auditada bajo Ley N° 21.663 y Decreto N° 7.*
+---
 
-* **Monitoreo Abierto en Tiempo Real:** Ingesta continua de precipitaciones y viento desde Open-Meteo para las coordenadas de Sede Maipú (-33.5118°, -70.7578°).
-* **Despacho Directivo en 2 Clics (*Human-in-the-Loop*):** El Administrador de Sede revisa el borrador generado automáticamente por el sistema y lo aprueba con un solo clic, o bien lo edita/descarta ingresando la justificación respectiva.
-* **Auditoría y Trazabilidad:** Bitácora inmutable de eventos con marca temporal y RUT autorizador, dando estricto cumplimiento a la normativa de seguridad de la información.
+##### 3. Vista Detallada Mobile: App del Estudiante y Docente (HDU-01 & HDU-04)
+
+![App INACAP - Vista Estudiante y Docente](img/mockup_3d_vista_estudiante_app.png)
+
+*Figura 3: Interfaz móvil de la App de INACAP para Estudiantes y Docentes. Reconocimiento automático de pertenencia a Sede Maipú, tarjeta de alerta roja destacada con firma digital de Vicerrectoría y botón para reportar con foto.*
+
+* **Identificación Transparente:** La sesión ya asocia el perfil (`Alexis Ferrada Pérez · Ing. Informática · RUT: 20.330.210-4 · Sede Maipú`), entregando certidumbre inmediata.
+* **Certeza Institucional Oficial:** Mensaje claro con sello oficial: *"Suspensión Presencial: Clases Online por inundación en paraderos de Av. Pajaritos. Conéctate a Teams (Visado por: Vicerrectoría Sede Maipú)"*, erradicando rumores en redes sociales.
+* **Reporte Colaborativo Comunitario (HDU-05):** Botón directo para que los alumnos que ya van en camino capturen fotografías de calles anegadas y las compartan con el centro de operaciones.
 
 ---
 
