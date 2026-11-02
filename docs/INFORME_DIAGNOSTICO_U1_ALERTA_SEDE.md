@@ -1,6 +1,6 @@
 # INFORME DE DIAGNÓSTICO DEL PROBLEMA INFORMÁTICO (EVALUACIÓN SUMATIVA 01)
 
-* **Proyecto:** Alerta Sede · Sistema de Alerta Temprana Climática para INACAP Sede Maipú
+* **Proyecto:** Alerta Sede · Sistema Integral de Alerta Temprana y Gestión de Contingencias del Entorno (Lluvias, Protestas, Accidentes, Noticias y Reportes de Alumnos) para INACAP Sede Maipú
 * **Institución:** INACAP Sede Maipú
 * **Área Académica:** Tecnologías de Información y Ciberseguridad
 * **Asignatura:** Proyecto Integrado (`TIHV43`)
@@ -13,13 +13,20 @@
 
 ## RESUMEN EJECUTIVO
 
-El presente informe corresponde a la **Etapa I (Unidad 1: Diagnóstico del Problema Informático)** de la asignatura **Proyecto Integrado (`TIHV43`)**. Su objetivo es levantar, analizar y estructurar desde cero la problemática que afecta a la comunidad educativa de **INACAP Sede Maipú** durante eventos climáticos adversos (lluvias intensas, anegamientos en el perímetro de la sede y ráfagas de viento), definiendo los requerimientos funcionales, no funcionales, historias de usuario, análisis de costos versus presupuesto con **contabilización rigurosa de Horas-Hombre (HH)**, planificación a **9 semanas**, marco metodológico de **Ingeniería de Software Aumentada** y lineamientos de seguridad TI para la solución propuesta: **"Alerta Sede"**.
+El presente informe corresponde a la **Etapa I (Unidad 1: Diagnóstico del Problema Informático)** de la asignatura **Proyecto Integrado (`TIHV43`)**. Su objetivo es levantar, analizar y estructurar desde cero la problemática multidimensional que afecta a la comunidad educativa de **INACAP Sede Maipú** ante **eventos disruptivos en el entorno urbano de la sede (lluvias torrenciales y anegamientos, protestas y cortes de tránsito, accidentes viales graves, noticias/cortes de servicios comunales y contingencias de transporte público)**, definiendo los requerimientos funcionales, no funcionales, historias de usuario, análisis de costos versus presupuesto con **contabilización rigurosa de Horas-Hombre (HH)**, planificación a **9 semanas**, marco metodológico de **Ingeniería de Software Aumentada** y lineamientos de seguridad TI para la solución propuesta: **"Alerta Sede"**.
 
-Actualmente, cuando ocurren precipitaciones intensas en la comuna de Maipú, las arterias principales que rodean la sede (Av. Pajaritos, Av. Américo Vespucio y Camino a Melipilla) sufren anegamientos que dificultan el acceso peatonal y el transporte público. Debido a que el análisis de estas contingencias se realiza de forma manual y reactiva, los avisos institucionales de suspensión de actividades o paso a clases online suelen emitirse cuando gran parte de los estudiantes y docentes ya van en camino hacia la sede.
+Actualmente, cuando ocurren contingencias graves en la comuna de Maipú —ya sean temporales climáticos que inundan los accesos peatonales, protestas o desvíos en Av. Pajaritos y Metro Santiago Bueras, accidentes vehiculares en Autopista Américo Vespucio o cortes masivos de suministro eléctrico— el análisis de la situación se realiza de forma manual y fragmentada. Debido a esto, las decisiones y avisos institucionales de suspensión presencial o paso a clases online suelen emitirse de manera reactiva, cuando gran parte de los estudiantes y docentes ya salieron de sus domicilios o se encuentran atrapados en el transporte público.
 
-A partir del diagnóstico efectuado (aplicando la **Técnica de los 5 Porqués**, planificación de entrevistas, encuestas y observación en terreno), se propone diseñar **Alerta Sede**: un sistema de alerta temprana hiperlocal concebido como extensión para la **App de INACAP** (simulado funcionalmente en las siguientes etapas). El sistema integra un **Motor de Analítica Predictiva y Modelamiento de Riesgo Climático** y un **Módulo de Síntesis Asistida de Comunicados de Emergencia con Gobernanza Humana Obligatoria (*Human-in-the-Loop*)**. Al iniciar sesión institucional, el sistema reconoce automáticamente el perfil del estudiante o docente, su **RUT** y su pertenencia a **Sede Maipú**, entregándole información oportuna una vez validada por el **Administrador de Sede** en dos clics.
+A partir del diagnóstico efectuado (aplicando la **Técnica de los 5 Porqués**, planificación de entrevistas, encuestas y observación en terreno), se concibe el **ADN integral de Alerta Sede**: un sistema de alerta temprana multi-riesgo que articula **5 fuentes de información del entorno**:
+1. **🌧️ Contingencias Climáticas y Lluvias:** Monitoreo horario de precipitaciones, acumulación en 24h, viento y anegamientos en los ejes viales de Sede Maipú.
+2. **📢 Protestas y Manifestaciones:** Detección de cortes de calles, desvíos de transporte público RED y cierres de estaciones de Metro en torno a la sede.
+3. **🚗 Accidentes Viales:** Colisiones en ejes de alta congestión (Av. Pajaritos, Vespucio Sur, Camino a Melipilla) que colapsan el acceso a la sede.
+4. **📰 Noticias Comunales y Cortes de Suministro:** Avisos de emergencia comunal de Maipú, roturas de matrices de agua, cortes masivos de energía eléctrica y comunicados de Senapred/Delegación Presidencial.
+5. **👥 Red Colaborativa de Alumnos y Docentes:** Reportes geolocalizados en terreno con fotografías categorizadas, retroalimentando en vivo el mapa de calor de incidentes.
 
-Asimismo, respondiendo a las directrices de gestión de proyectos informáticos y control de esfuerzo técnico, la asignación de recursos humanos se estructuró bajo el paradigma de **Ingeniería de Software Aumentada (AI-Augmented Software Engineering)**: mientras una aproximación de desarrollo artesanal tradicional demandaría **168 Horas-Hombre (HH)**, la adopción de herramientas de aceleración asistida y productividad técnica optimiza el esfuerzo a **108 Horas-Hombre netas** (12 HH/semana durante 9 semanas), generando una optimización cuantificada de **60 HH (-35,7%)** y un ahorro de **$960.000 CLP** en horas de ingeniería, asegurando un flujo continuo gestionado y trazable en **Kanban en GitHub Projects (`Alerta Sede – Kanban`)**.
+La solución se estructura mediante un **Flujo de Escalamiento Institucional de Doble Botón (*Four-Eyes Principle*)**: el **Administrador de Operaciones de Sede** detecta la convergencia de eventos, formula la determinación operativa y presiona el **1.° Botón** (`Determinar y Elevar a Vicerrectoría`); mientras que el **Vicerrector de Sede**, desde su propia App móvil en «Modo Dirección», visa el impacto (4.120 alumnos) y ejecuta el **2.° Botón** con biometría FaceID (`Autorizar Suspensión y Despachar`), distribuyendo la notificación oficial en menos de 2 segundos a toda la comunidad.
+
+Asimismo, respondiendo a las exigencias de gestión de proyectos, el esfuerzo humano se planificó bajo el paradigma de **Ingeniería de Software Aumentada (AI-Augmented Software Engineering)**: mientras el desarrollo artesanal tradicional demandaría **168 Horas-Hombre (HH)**, la aceleración técnica optimiza el esfuerzo a **108 Horas-Hombre netas** (12 HH/semana durante 9 semanas), generando un ahorro cuantificado de **60 HH (-35,7%)** y **$960.000 CLP**, gestionados mediante un tablero **Kanban en GitHub Projects (`Alerta Sede – Kanban`)**.
 
 ---
 
@@ -35,7 +42,7 @@ Siguiendo la **Guía ABPro Unidad 1** de INACAP, antes de escribir código o dis
 | **3.er Por qué** | ¿Por qué no llega un aviso inmediato al teléfono de los afectados? | Porque hoy la **App de INACAP** no cuenta con un módulo automatizado de alerta temprana que monitoree el pronóstico hiperlocal del perímetro de cada sede. |
 | **4.° Por qué** | ¿Por qué no se segmenta automáticamente a los alumnos afectados? | Porque no se está aprovechando que **el mismo usuario de la App de INACAP ya identifica al alumno (su RUT, su rol y que pertenece a Sede Maipú)** para enviarle alertas focalizadas de su sede. |
 | **5.° Por qué** | ¿Por qué existe esta brecha en los sistemas actuales? | Porque las plataformas actuales fueron diseñadas para la gestión académica tradicional (notas, horario, asistencia) y no para la gestión preventiva de emergencias climáticas alrededor de la sede. |
-| **CAUSA RAÍZ** | **Conclusión del Diagnóstico** | **Ausencia de un sistema de alerta temprana que monitoree umbrales climáticos en el perímetro de Sede Maipú, asista la decisión del Administrador de Sede y notifique en la App de INACAP (simulada) aprovechando la identificación institucional del usuario.** |
+| **CAUSA RAÍZ** | **Conclusión del Diagnóstico** | **Ausencia de un sistema de alerta temprana e incidentes multi-riesgo (lluvias, protestas, accidentes, noticias comunales y reportes de alumnos) que conecte el estado del perímetro de Sede Maipú con un flujo de decisión escalonado (Admin de Sede y Vicerrectoría) y notifique oportunamente en la App de INACAP aprovechando la identificación institucional del usuario.** |
 
 ---
 
@@ -46,30 +53,31 @@ Siguiendo la **Guía ABPro Unidad 1** de INACAP, antes de escribir código o dis
 #### a. Objetivo del Proyecto
 
 * **Objetivo General:**  
-  Diseñar y desarrollar, en un plazo de **9 semanas**, un sistema de alerta temprana ante emergencias climáticas para **INACAP Sede Maipú**, integrado al flujo de la **App de INACAP** (mediante un simulador funcional), que aproveche la identificación institucional del propio usuario (asociada a su RUT y sede) para notificar oportunamente el estado del perímetro de la sede y los cambios a modalidad online aprobados por el Administrador de Sede.
+  Diseñar y desarrollar, en un plazo de **9 semanas**, un sistema integral de alerta temprana ante contingencias del entorno (**lluvias torrenciales y anegamientos, protestas y cortes viales, accidentes de tránsito, noticias comunales y reportes colaborativos de alumnos**) para **INACAP Sede Maipú**, integrado al flujo de la **App de INACAP** (mediante un simulador funcional), que articule un flujo de escalamiento institucional con doble botón (Administrador de Sede y Vicerrector) y aproveche la sesión institucional del propio usuario (asociada a su RUT y sede) para comunicar decisiones preventivas antes del traslado hacia la sede.
 
 * **Objetivos Específicos:**
-  1. **Aprovechar la sesión institucional de la App de INACAP:** Utilizar el mismo usuario autenticado de INACAP (que ya vincula el RUT, rol y pertenencia a **Sede Maipú**) para identificar automáticamente a los destinatarios de las alertas sin pedir validaciones adicionales.
-  2. **Automatizar el monitoreo y analítica predictiva de riesgo climático:** Definir la consulta periódica y correlación de variables meteorológicas abiertas (precipitación horaria, acumulada en 24h y velocidad de viento) en las coordenadas de INACAP Sede Maipú, asociándolas a los cuadrantes viales críticos.
-  3. **Evaluar el nivel de riesgo y generar borradores de alerta asistidos:** Clasificar automáticamente el riesgo en **Verde**, **Amarillo** o **Rojo** y proveer un módulo de síntesis asistida de comunicados con estricta gobernanza humana (*Human-in-the-Loop*), reduciendo el tiempo de redacción de la dirección de sede.
-  4. **Agilizar la aprobación directiva y el envío de alertas:** Proveer al Administrador de Sede una interfaz ejecutiva donde pueda aprobar en dos clics (o editar/descartar con motivo) la alerta sugerida, despachándola hacia la bandeja simulada de la App de INACAP.
-  5. **Habilitar reportes colaborativos alrededor de la sede:** Permitir que estudiantes y docentes de Sede Maipú reporten con fotografía calles anegadas o accesos cortados en el perímetro de la sede.
-  6. **Gestionar y optimizar el esfuerzo técnico mediante Ingeniería Aumentada y Kanban:** Contabilizar rigurosamente **108 Horas-Hombre (HH)** distribuidas en 9 semanas, acelerando tareas rutinarias de desarrollo, pruebas y documentación mediante herramientas de productividad asistida sin comprometer la rigurosidad técnica ni la seguridad TI.
+  1. **Aprovechar la sesión institucional de la App de INACAP:** Utilizar el mismo usuario autenticado de INACAP (que ya vincula el RUT, rol y pertenencia a **Sede Maipú**) para segmentar las alertas por sede sin registros paralelos.
+  2. **Monitorear variables multi-riesgo del perímetro de la sede:** Integrar fuentes de datos abiertas para precipitaciones y viento (Open-Meteo), APIs de estado de tránsito/Metro y canales de noticias comunales de Maipú.
+  3. **Habilitar el canal de reportes ciudadanos de estudiantes y docentes:** Permitir que los alumnos en tránsito envíen reportes con fotografía georreferenciada categorizados en: *Lluvias/Inundación*, *Protestas/Manifestaciones*, *Accidentes Viales* y *Fallas de Metro/Buses*.
+  4. **Implementar el flujo de escalamiento con doble botón (Doble Control):** Proveer la interfaz móvil para que el Administrador de Sede tome la determinación operativa (1.° Botón) y el Vicerrector de Sede autorice institucionalmente el despacho masivo (2.° Botón con FaceID).
+  5. **Evaluar el nivel de riesgo y asistir la redacción de comunicados:** Clasificar el semáforo de riesgo en **Verde**, **Amarillo** o **Rojo** y proveer un módulo de síntesis asistida de comunicados oficiales con supervisión humana (*Human-in-the-Loop*).
+  6. **Gestionar y optimizar el esfuerzo técnico mediante Ingeniería Aumentada y Kanban:** Controlar rigurosamente **108 Horas-Hombre (HH)** en 9 semanas, acelerando tareas rutinarias de desarrollo, pruebas y documentación con herramientas de productividad técnica sin comprometer la rigurosidad ni la ciberseguridad.
 
 #### b. Alcance
 
-* **Incluye (Dentro del Alcance):**
-  * **Identificación automática por usuario INACAP:** El propio usuario de la App de INACAP identifica al alumno o docente, su RUT y que pertenece a **Sede Maipú**.
-  * **Monitoreo horario del clima en Maipú:** Consulta a servicio meteorológico abierto (Open-Meteo) y cálculo de semáforo de riesgo (Verde, Amarillo, Rojo).
-  * **Consola de decisión para el Administrador de Sede:** Aprobación rápida en 2 clics, edición del mensaje o descarte justificado.
-  * **Simulador de notificaciones de la App de INACAP:** Bandeja de alertas para estudiantes y docentes de la sede, desacoplada mediante patrón Adaptador.
-  * **Módulo de reporte ciudadano con foto:** Captura de incidencias en las calles que rodean la Sede Maipú.
-  * **Mantenedor de umbrales climáticos y simulador de pruebas:** Panel para el Administrador TI.
+* **Incluye (Dentro del Alcance) — Los 5 Pilares del ADN del Proyecto:**
+  * **Pilar 1 (Clima y Lluvias):** Ingesta horaria de datos meteorológicos abiertos (precipitación horaria, acumulada en 24h, viento) para las coordenadas de INACAP Sede Maipú.
+  * **Pilar 2 (Protestas y Orden Público):** Módulo de registro y difusión de eventos de manifestación o cortes de vías colindantes a la sede (Av. Pajaritos, Metro Santiago Bueras).
+  * **Pilar 3 (Accidentes de Tránsito):** Alertas de colisiones graves o cortes viales en nudos críticos de acceso (Vespucio Sur, Camino a Melipilla).
+  * **Pilar 4 (Noticias y Servicios Comunales):** Registro de cortes masivos de energía/agua potable en la comuna y comunicados oficiales de Senapred/Delegación Presidencial.
+  * **Pilar 5 (Reportes de Alumnos en Terreno):** Captura de evidencia fotográfica colaborativa subida por estudiantes en trayecto, con compresión y categorización automática.
+  * **Flujo de Escalamiento Directivo (Doble Botón):** Determinación del Administrador de Sede (1.° Botón) y visación del Vicerrector en la App (2.° Botón).
+  * **Simulador Funcional App INACAP:** Interfaz móvil PWA desacoplada mediante patrón Adaptador.
 
 * **Excluye (Fuera del Alcance):**
-  * **Intervención en los servidores productivos centrales de INACAP:** Por razones de seguridad institucional, la App de INACAP se representa mediante un **simulador funcional** listo para conectarse vía API cuando la institución lo autorice.
-  * **Envío de mensajería SMS pagada o llamadas telefónicas.**
-  * **Modificación de notas, horarios o registros de asistencia académica.**
+  * **Intervención en servidores productivos centrales de INACAP:** Por seguridad informática institucional, se construye un simulador desacoplado listo para homologación futura vía API.
+  * **Servicios de mensajería SMS pagada o llamados telefónicos masivos.**
+  * **Modificación de notas, horarios curriculares o registros de asistencia académica.**
 
 #### c. Stakeholders
 
@@ -195,43 +203,48 @@ El proyecto tiene una duración total de **9 semanas (63 días corridos, desde e
 
 ### 3. Especificación de las necesidades
 
-#### a. Descripción General
+#### a. Descripción General del Ecosistema Multi-Riesgo
 
-**Alerta Sede** se concibe como un módulo de alerta temprana climática integrado a la experiencia de la **App de INACAP** para la **Sede Maipú**:
-1. **Identificación transparente por usuario INACAP:** Cuando el estudiante o docente ingresa con su cuenta de la App de INACAP, el sistema ya conoce su identidad (RUT, rol y que pertenece a **Sede Maipú**), por lo que le muestra automáticamente el semáforo de alerta y los avisos exclusivos de su sede.
-2. **Monitoreo del perímetro y recomendación automática:** Un proceso programado consulta cada hora el pronóstico de lluvia y viento en las coordenadas de Sede Maipú y calcula el nivel de riesgo (**Verde**, **Amarillo** o **Rojo**). Si supera los umbrales de seguridad, genera una recomendación lista para el **Administrador de Sede**.
-3. **Aprobación en 2 clics y notificación en la App de INACAP (Simulada):** El Administrador de Sede revisa la sugerencia y la aprueba en dos clics (o la edita/descarta indicando el motivo). Al aprobarla, el aviso llega de inmediato a la bandeja del **simulador de la App de INACAP** de los estudiantes y docentes de Sede Maipú.
-4. **Reportes visuales alrededor de la sede:** Los alumnos y profesores pueden enviar fotografías de calles o accesos anegados cerca de la sede para complementar la información en tiempo real.
+**Alerta Sede** se concibe como un centro integral de contingencia temprana para **INACAP Sede Maipú**, integrado en la experiencia de la **App de INACAP**:
+1. **Identificación transparente por usuario INACAP:** El alumno o docente ingresa con su cuenta institucional cotidiana, que asocia su RUT y sede (Sede Maipú), filtrando automáticamente las alertas relevantes.
+2. **Centro de Monitoreo Multi-Incidente (Lluvia, Protestas, Accidentes, Noticias):** El sistema recopila continuamente datos de APIs climáticas, reportes de tráfico/metro, alertas comunales y reportes de la comunidad educativa.
+3. **Flujo de Escalamiento con Doble Botón (Doble Control):**
+   * *1.° Paso:* El **Administrador de Operaciones** evalúa la situación en terreno y ejecuta el **1.° Botón** (`Determinar y Elevar a Vicerrectoría`).
+   * *2.° Paso:* El **Vicerrector de Sede** recibe la solicitud en su teléfono móvil («Modo Dirección») y ejecuta el **2.° Botón** con validación biométrica FaceID (`Autorizar Suspensión y Despachar a Sede`).
+4. **Difusión Masiva y Feed de Reportes de Alumnos:** En menos de 2 segundos la alerta oficial se publica en las pantallas de los 4.120 alumnos y docentes, quienes además pueden ver y aportar reportes con fotografía clasificados por categoría.
 
 #### b. Épicas e Historias de Usuario (Product Backlog Priorizado)
 
-Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **3 Épicas** y las **6 Historias de Usuario clave** (documentadas también en la planilla `docs/HDU_Inacap.xlsx`), priorizadas con el método **MoSCoW**:
+Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **4 Épicas** y **7 Historias de Usuario clave** (documentadas en la planilla `docs/HDU_Inacap.xlsx`), priorizadas con el método **MoSCoW**:
 
 * **Épica 1:** Identificación Institucional y Notificaciones en la App de INACAP.
-* **Épica 2:** Monitoreo Climático Hiperlocal y Toma de Decisiones Directiva.
-* **Épica 3:** Reportes Comunitarios del Perímetro de la Sede.
+* **Épica 2:** Monitoreo Multi-Riesgo (Lluvia, Protestas, Accidentes, Noticias) y Decisión Operativa.
+* **Épica 3:** Escalamiento Directivo y Autorización de Vicerrectoría (Doble Botón).
+* **Épica 4:** Red Colaborativa de Reportes de Estudiantes con Fotografía.
 
 | ID | Épica | Enunciado de la Historia de Usuario (`Como... Quiero... Para...`) | Prioridad MoSCoW |
 |---|---|---|---|
-| **HDU-01** | Épica 1 | **Como** estudiante o docente de INACAP, **quiero** que el sistema me identifique automáticamente con mi mismo usuario de la App de INACAP (que ya asocia mi RUT y que pertenezco a Sede Maipú), **para** recibir únicamente las alertas climáticas que corresponden a mi sede sin llenado de formularios adicionales. | **Must Have** *(Debe tener)* |
-| **HDU-02** | Épica 2 | **Como** Administrador de Sede, **quiero** que el sistema consulte cada hora el pronóstico de lluvia y viento alrededor de la Sede Maipú y clasifique el nivel de riesgo (Verde, Amarillo o Rojo), **para** contar con una recomendación preventiva antes de los horarios de salida de los estudiantes. | **Must Have** *(Debe tener)* |
-| **HDU-03** | Épica 2 | **Como** Administrador de Sede, **quiero** aprobar en 2 clics (o editar/descartar justificando el motivo) la recomendación generada, **para** publicar de inmediato el aviso oficial en la App de INACAP de la comunidad de Sede Maipú. | **Must Have** *(Debe tener)* |
-| **HDU-04** | Épica 1 | **Como** estudiante o docente de Sede Maipú, **quiero** visualizar en la bandeja del simulador de la App de INACAP el semáforo de riesgo y el mensaje oficial (clases presenciales u online), **para** saber con anticipación si debo trasladarme a la sede. | **Must Have** *(Debe tener)* |
-| **HDU-05** | Épica 3 | **Como** estudiante o docente en tránsito hacia la sede, **quiero** subir un reporte con fotografía de calles o paraderos anegados alrededor de la Sede Maipú, **para** alertar a mis compañeros y aportar evidencia visual a la administración. | **Should Have** *(Debería tener)* |
-| **HDU-06** | Épica 2 | **Como** Administrador TI, **quiero** configurar los umbrales de lluvia y viento de la sede y simular escenarios de tormenta, **para** ajustar la sensibilidad del sistema y probar las alertas sin esperar una lluvia real. | **Could Have** *(Podría tener)* |
+| **HDU-01** | Épica 1 | **Como** estudiante o docente de INACAP, **quiero** que el sistema me identifique automáticamente con mi usuario institucional (RUT y Sede Maipú), **para** recibir las alertas de mi sede sin registros adicionales. | **Must Have** *(Debe tener)* |
+| **HDU-02** | Épica 2 | **Como** Administrador de Sede, **quiero** monitorear en un solo panel los incidentes del entorno (lluvias, protestas, accidentes viales y noticias comunales), **para** evaluar de forma integral el riesgo de traslado de los estudiantes. | **Must Have** *(Debe tener)* |
+| **HDU-03** | Épica 2 | **Como** Administrador de Sede, **quiero** presionar el 1.° Botón de determinación operativa, **para** elevar formalmente la propuesta de suspensión a la Vicerrectoría. | **Must Have** *(Debe tener)* |
+| **HDU-04** | Épica 3 | **Como** Vicerrector de Sede, **quiero** revisar la propuesta en mi App móvil y ejecutar el 2.° Botón de autorización con FaceID, **para** despachar oficialmente el cambio a clases online a toda la sede en 2 segundos. | **Must Have** *(Debe tener)* |
+| **HDU-05** | Épica 1 | **Como** estudiante o docente, **quiero** visualizar en la App la alerta oficial con certificación de doble firma (Admin de Sede y Vicerrector), **para** tener certeza total sobre la modalidad de clases antes de salir de casa. | **Must Have** *(Debe tener)* |
+| **HDU-06** | Épica 4 | **Como** estudiante en trayecto, **quiero** subir un reporte con foto categorizado en lluvia, protesta, accidente o metro, **para** alertar a mis compañeros y aportar evidencia en tiempo real a la sede. | **Should Have** *(Debería tener)* |
+| **HDU-07** | Épica 2 | **Como** Administrador TI, **quiero** configurar umbrales climáticos y categorías de incidentes, **para** calibrar la sensibilidad del sistema y realizar simulaciones. | **Could Have** *(Podría tener)* |
 
 #### c. Requerimientos Funcionales (RF)
 
 | Código | Nombre | Descripción del Requerimiento Funcional | Prioridad |
 |---|---|---|---|
-| **RF01** | Reconocimiento de Perfil INACAP | El sistema debe identificar al usuario mediante su sesión de la App de INACAP (RUT, rol y asignación a Sede Maipú). | Must Have |
-| **RF02** | Monitoreo Horario del Clima | El sistema debe consultar cada 60 minutos los datos de precipitación (horaria y 24h) y viento para las coordenadas de INACAP Sede Maipú. | Must Have |
-| **RF03** | Evaluación Automática de Riesgo | El sistema debe comparar los datos climáticos con los umbrales de la sede y determinar el estado Verde, Amarillo o Rojo. | Must Have |
-| **RF04** | Propuesta de Recomendación | Cuando el nivel sea Amarillo o Rojo, el sistema debe generar una recomendación de alerta para el Administrador de Sede. | Must Have |
-| **RF05** | Aprobación en Dos Clics o Descarte | El Administrador de Sede debe poder aprobar la recomendación en dos clics, editar su texto o descartarla ingresando un motivo obligatorio. | Must Have |
-| **RF06** | Notificación en Simulador App INACAP | Al aprobarse una alerta, el sistema debe mostrarla inmediatamente en la bandeja simulada de la App de INACAP para los usuarios de Sede Maipú. | Must Have |
-| **RF07** | Reporte Fotográfico del Perímetro | Los estudiantes y docentes deben poder enviar reportes con fotografía sobre anegamientos en los alrededores de la sede. | Should Have |
-| **RF08** | Configuración de Umbrales y Simulación | El Administrador TI debe poder modificar los umbrales de alerta y disparar escenarios climáticos simulados de prueba. | Could Have |
+| **RF01** | Identificación Institucional RBAC | El sistema debe autenticar al usuario y adaptar la vista según su rol (`Estudiante`, `Docente`, `Administrador de Sede`, `Vicerrector`). | Must Have |
+| **RF02** | Ingesta Multi-Incidente | El sistema debe centralizar datos de lluvia (Open-Meteo), incidentes de tránsito/Metro, protestas y noticias comunales de Maipú. | Must Have |
+| **RF03** | Evaluación y Semáforo de Riesgo | El sistema debe consolidar las variables de riesgo del perímetro y asignar el estado Verde, Amarillo o Rojo. | Must Have |
+| **RF04** | 1.° Botón: Determinación Operativa | El Administrador de Sede debe poder ejecutar el 1.° botón para formular la propuesta de contingencia y elevarla a Vicerrectoría. | Must Have |
+| **RF05** | 2.° Botón: Autorización de Vicerrectoría | El Vicerrector debe poder visar la solicitud en su App móvil ejecutando el 2.° botón con biometría para gatillar el despacho masivo. | Must Have |
+| **RF06** | Notificación Push Masiva en App INACAP | El sistema debe entregar la alerta certificada en menos de 2 segundos a los usuarios de Sede Maipú. | Must Have |
+| **RF07** | Feed de Reportes de Alumnos con Foto | Los estudiantes y docentes deben poder enviar y visualizar reportes geolocalizados categorizados (lluvia, protesta, choque, metro). | Should Have |
+| **RF08** | Filtros por Categoría de Contingencia | La App debe permitir filtrar avisos por *Todas*, *Clima*, *Tránsito*, *Protestas* y *Noticias*. | Should Have |
+| **RF09** | Auditoría y Registro Inmutable | Cada determinación y autorización debe registrarse con marca de tiempo y RUT autorizador bajo la Ley N° 21.663 y Decreto N° 7. | Must Have |
 
 #### d. Requerimientos No Funcionales (RNF)
 
@@ -253,93 +266,67 @@ Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **3 Épicas** y las **
 | **HDU-03 / HDU-04** | Aprobación directiva y recepción en la App | **Dado** que existe una recomendación pendiente en el panel directivo, **Cuando** el Administrador de Sede pulsa *"Aprobar y Enviar"*, **Entonces** el aviso se publica de inmediato en la bandeja del simulador de la App de INACAP de los estudiantes y docentes de Sede Maipú. |
 | **HDU-05** | Subida de foto de calle anegada | **Dado** que un alumno detecta inundación en el paradero de Av. Pajaritos frente a la sede, **Cuando** adjunta una foto y comentario breve desde la App, **Entonces** el sistema comprime la imagen y publica el reporte con fecha y hora. |
 
-#### f. Prototipado y Mockups Móviles del Flujo de Escalamiento Institucional (Doble Botón de Aprobación)
+#### f. Prototipado y Mockups Móviles del Ecosistema Multi-Riesgo y Flujo de Escalamiento (Doble Botón)
 
-Para tangibilizar la interacción de los diferentes perfiles y enriquecer la especificación técnica de las Historias de Usuario (alineado a la hoja `2.Mockup` de la planilla oficial `HDU_Inacap.xlsx`), se diseñaron los prototipos móviles fotorrealistas individuales (un teléfono por vista) que reflejan el **Flujo de Escalamiento Completo de Crisis**.
+Para tangibilizar la interacción de los diferentes perfiles y enriquecer la especificación técnica de las Historias de Usuario (alineado a la hoja `2.Mockup` de la planilla oficial `HDU_Inacap.xlsx`), se diseñaron los prototipos móviles individuales (**un teléfono por vista**) que reflejan el **ADN integral multi-riesgo** y el **Flujo de Escalamiento Completo de Crisis**.
 
-Bajo este flujo, la activación de una emergencia climática en INACAP Sede Maipú exige el cumplimiento estricto del **Principio de Doble Control (*Four-Eyes Principle*)**, donde tanto el Administrador de Sede como el Vicerrector deben presionar sus respectivos botones para despachar la alerta a la comunidad:
+El sistema **Alerta Sede** supera el enfoque meramente meteorológico para consolidar en una sola pantalla los **5 Pilares Críticos de Contingencia Urbana** que impactan directamente el acceso a INACAP Sede Maipú:
+1. 🌧️ **Lluvias y Eventos Climáticos:** Monitoreo hiperlocal de precipitaciones (46.5 mm acumulados), rachas de viento y anegamiento en accesos clave (Paso bajo nivel Santa Elena y Segunda Transversal).
+2. 📢 **Protestas y Manifestaciones:** Monitoreo de desórdenes y bloqueos de calzada en Av. Los Pajaritos, Estación Metro Santiago Bueras y Plaza de Maipú con interrupción de buses RED.
+3. 🚗 **Accidentes de Tránsito:** Detección de colisiones múltiples en ejes neurálgicos (Autopista Américo Vespucio Sur c/ Pajaritos, Camino a Melipilla) que provocan congestión extrema (>45 min).
+4. 📰 **Noticias y Avisos Comunales:** Integración de alertas oficiales de Senapred (Alerta Temprana Amarilla), cortes de suministro eléctrico (Enel) o de agua potable comunal (SMAPA).
+5. 👥 **Reportes de Alumnos en Terreno (Crowdsourcing):** Estudiantes y docentes reportando en tiempo real con geolocalización y fotografía ("paraderos colapsados", "calles anegadas", "micros que no se detienen"), validando la situación real de viaje.
 
+Bajo este ecosistema, la activación de una suspensión de actividades presenciales en INACAP Sede Maipú exige el cumplimiento estricto del **Principio de Doble Control (*Four-Eyes Principle*)**, donde tanto el Administrador de Sede como el Vicerrector deben presionar sus respectivos botones para despachar la alerta a la comunidad:
+
+```text
+[ Radar Multi-Riesgo: 🌧️ Lluvia + 📢 Protestas + 🚗 Accidentes + 📰 Noticias + 👥 Alumnos ]
+                                      │
+                                      ▼
+        1.° BOTÓN (Admin de Sede / Operaciones): Determinación Operativa de Crisis
+                                      │
+                                      ▼ (Estado: «Pendiente de Visación»)
+        2.° BOTÓN (Vicerrector de Sede): Autorización Directiva Institucional (FaceID)
+                                      │
+                                      ▼
+        [ Notificación Push Inmediata (<2s) a 4.120 Alumnos y Docentes en App INACAP ]
 ```
-[ Monitoreo Climático Hiperlocal ]
-                │
-                ▼
-  1.° BOTÓN (Admin de Sede): Toma la Determinación Operativa y Eleva a Vicerrectoría
-                │
-                ▼
-  2.° BOTÓN (Vicerrector de Sede): Autoriza Institucionalmente y Despacha con FaceID
-                │
-                ▼
-  [ Notificación Push Inmediata (<2s) a 4.120 Alumnos y Docentes en la App de INACAP ]
-```
 
 ---
 
-##### 1. Vista Móvil Administrador de Sede: Toma de Determinación Operativa (1.° Botón)
+##### 1. Vista Móvil Administrador de Sede: Consola Multi-Riesgo y Determinación Operativa (1.° Botón)
 
-![Vista Administrador de Sede - Determinación](img/phone1_admin.png)
+![Vista Administrador de Sede - Consola Multi-Riesgo](img/phone1_admin.png)
 
-*Figura 1: Pantalla móvil del Administrador de Operaciones de Sede Maipú. Detecta la superación de umbrales críticos (46.5 mm), toma la determinación operativa de suspender clases presenciales y presiona el 1.° Botón obligatorio para elevar la solicitud a Vicerrectoría.*
+*Figura 1: Pantalla móvil del Administrador de Operaciones de Sede Maipú. Visualiza en la cabecera los 5 vectores del ADN del proyecto (🌧️ 46.5 mm, 📢 Protesta en Pajaritos, 🚗 Accidente en Vespucio Sur, 📰 Alerta Senapred, 👥 18 Reportes en vivo de alumnos). Evalúa el colapso perimetral, formula la determinación operativa de suspender clases presenciales y presiona el 1.° Botón obligatorio para elevar la solicitud a Vicerrectoría.*
 
-* **Toma de Determinación:** El Administrador de Sede evalúa las condiciones del perímetro y formula la propuesta de suspensión preventiva.
-* **1.° Botón Obligatorio:** `[⚡ 1.° BOTÓN: DETERMINAR Y ELEVAR A VICERRECTORÍA]`. La alerta no se publica a los estudiantes de inmediato; queda en estado *"Pendiente de Visación"*.
-
----
-
-##### 2. Vista Móvil Vicerrector de Sede: Autorización y Despacho Final (2.° Botón)
-
-![Vista Vicerrector de Sede - Autorización](img/phone2_vicerrector.png)
-
-*Figura 2: Pantalla móvil del Vicerrector de Sede Maipú en «Modo Dirección». Recibe la solicitud elevada por Operaciones, revisa el impacto en los 4.120 alumnos y 182 docentes, y ejecuta el 2.° Botón con validación biométrica FaceID para despachar la alerta oficial a toda la comunidad.*
-
-* **Autoridad Formal:** El Vicerrector visa institucionalmente la medida con trazabilidad jurídica bajo la Ley N° 21.663.
-* **2.° Botón Obligatorio:** `[🛡️ 2.° BOTÓN: AUTORIZAR SUSPENSIÓN Y DESPACHAR A TODA LA SEDE]`. Solo al presionar este botón se gatilla la difusión masiva en la nube.
+* **Consola Multi-Riesgo en Tiempo Real:** El Administrador de Sede no solo mira el pluviómetro; contrasta el informe de Senapred, las cámaras de tránsito en Vespucio Sur y las fotos subidas por los estudiantes en paraderos de Av. Pajaritos.
+* **1.° Botón Obligatorio:** `[⚡ 1.° BOTÓN: DETERMINAR Y ELEVAR A VICERRECTORÍA]`. La alerta no se despacha a los estudiantes de forma intempestiva; queda en estado formal *"Pendiente de Visación Institucional"*.
 
 ---
 
-##### 3. Vista Móvil Estudiantes y Docentes: Recepción de Alerta Oficial Certificada
+##### 2. Vista Móvil Vicerrector de Sede: Visación Directiva y Despacho Masivo (2.° Botón)
 
-![Vista Estudiantes y Docentes - Recepción Alerta](img/phone3_student.png)
+![Vista Vicerrector de Sede - Modo Dirección](img/phone2_vicerrector.png)
 
-*Figura 3: Pantalla móvil del Estudiante y Docente en la App de INACAP. Recibe instantáneamente la alerta roja con certificación de doble firma (Determinado por Admin de Sede y Autorizado por Vicerrectoría), eliminando la incertidumbre de traslados.*
+*Figura 2: Pantalla móvil del Vicerrector de Sede Maipú en «Modo Dirección». Recibe el expediente de solicitud #2026-088 elevado por Operaciones, revisa la evidencia consolidada de los 5 pilares, analiza la métrica de afectación (4.120 alumnos y 182 docentes) y ejecuta el 2.° Botón con validación biométrica FaceID para despachar la resolución oficial.*
 
-* **Identificación Automática:** Reconoce la sesión institucional del alumno (`Alexis Ferrada Pérez · Ing. Informática · RUT: 20.330.210-4 · Sede Maipú`).
-* **Certeza Oficial:** Muestra el sello de escalamiento completado y el paso inmediato a clases virtuales sincrónicas en Microsoft Teams.
-* **Reporte Colaborativo (HDU-05):** Permite subir fotos de paraderos y calles anegadas en Av. Pajaritos para apoyar el monitoreo.
-
----
-
-##### 1. Ecosistema Móvil Integrado: Autorización y Recepción en 1 Clic (Perspectiva 3D)
-
-![Ecosistema Móvil Integrado - Vicerrector y Alumno](img/mockup_3d_duo_vicerrector_alumno.png)
-
-*Figura 1: Representación 3D del flujo integrado en la App de INACAP. A la izquierda, el Vicerrector de Sede autoriza la suspensión en su smartphone con un toque. Al centro, el motor Cloud distribuye la notificación push en menos de 2 segundos. A la derecha, el estudiante recibe de forma inmediata la alerta oficial en su teléfono móvil.*
+* **Autoridad Institucional y Trazabilidad:** El Vicerrector evalúa el impacto académico y de seguridad, visando la transición a modalidad online (Teams) conforme a la Ley N° 21.663 de Ciberseguridad y Gestión de Incidentes.
+* **2.° Botón Obligatorio:** `[🛡️ 2.° BOTÓN: AUTORIZAR SUSPENSIÓN Y DESPACHAR A TODA LA SEDE]`. Solo al presionar este botón biométrico se gatilla el despacho inmediato de la alerta certificada.
 
 ---
 
-##### 2. Vista Detallada Mobile: App del Vicerrector de Sede en «Modo Dirección»
+##### 3. Vista Móvil Estudiantes y Docentes: Alerta Certificada, Feed Multi-Riesgo y Reportes (Pilar Alumnos)
 
-![App INACAP - Modo Dirección para Vicerrector](img/mockup_3d_vista_vicerrector_app.png)
+![Vista Estudiantes y Docentes - Alerta y Feed](img/phone3_student.png)
 
-*Figura 2: Interfaz móvil de la App de INACAP para el Vicerrector de Sede Maipú. Despliega la tarjeta de emergencia climática con el pronóstico de 46.5 mm en Av. Pajaritos, el conteo de comunidad afectada (4.120 alumnos matriculados en la jornada) y el botón de visación directiva en 1 toque con supervisión humana obligatoria (Human-in-the-Loop).*
+*Figura 3: Pantalla móvil del Estudiante y Docente en la App oficial de INACAP. Recibe instantáneamente el banner de suspensión con certificación de doble firma (Operaciones + Vicerrectoría). Dispone de un feed en vivo filtrable por los 5 vectores (Lluvia, Protestas, Tránsito, Noticias, Comunidad) y del botón prioritario de reporte ciudadano con cámara fotográfica.*
 
-* **Identificación del Rol Directivo:** Encabezado con perfil institucional (`Dr. Roberto Muñoz Valenzuela · Vicerrector INACAP Sede Maipú`), asignando trazabilidad jurídica bajo la Ley N° 21.663.
-* **Tarjeta de Crisis Perimetral:** Resumen ejecutivo redactado de forma asistida a partir de la API Open-Meteo y los reportes de terreno.
-* **Visación Inmediata con FaceID:** Botón de acción directiva `[✓ VISAR Y DECRETAR CLASES ONLINE]`, con alternativas de solicitar mayores antecedentes o mantener la presencialidad.
-* **Navegación Especializada:** Barra inferior con accesos a *Inicio*, *Crisis Sede* (con indicador de alerta activa), *Métricas* y *Perfil*.
+* **Certidumbre Total con Doble Sello:** El alumno ve claramente que la resolución fue formulada por Operaciones a las 17:36 y autorizada por el Vicerrector a las 17:44, eliminando cualquier confusión o fake news.
+* **Feed Comunitario y Reporte Ciudadano (Pilar Alumnos):** El estudiante puede consultar en tiempo real qué ocurre en los paraderos y estaciones de Metro, y utilizar el botón `[📸 REPORTAR CON FOTO]` para advertir a sus pares sobre cortes imprevistos, micros colapsadas o calles anegadas en su trayecto.
 
 ---
 
-##### 3. Vista Detallada Mobile: App del Estudiante y Docente (HDU-01 & HDU-04)
-
-![App INACAP - Vista Estudiante y Docente](img/mockup_3d_vista_estudiante_app.png)
-
-*Figura 3: Interfaz móvil de la App de INACAP para Estudiantes y Docentes. Reconocimiento automático de pertenencia a Sede Maipú, tarjeta de alerta roja destacada con firma digital de Vicerrectoría y botón para reportar con foto.*
-
-* **Identificación Transparente:** La sesión ya asocia el perfil (`Alexis Ferrada Pérez · Ing. Informática · RUT: 20.330.210-4 · Sede Maipú`), entregando certidumbre inmediata.
-* **Certeza Institucional Oficial:** Mensaje claro con sello oficial: *"Suspensión Presencial: Clases Online por inundación en paraderos de Av. Pajaritos. Conéctate a Teams (Visado por: Vicerrectoría Sede Maipú)"*, erradicando rumores en redes sociales.
-* **Reporte Colaborativo Comunitario (HDU-05):** Botón directo para que los alumnos que ya van en camino capturen fotografías de calles anegadas y las compartan con el centro de operaciones.
-
----
 
 ### 4. Determinación de las metodologías y necesidades de seguridad
 
