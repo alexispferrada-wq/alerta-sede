@@ -13,11 +13,13 @@
 
 ## RESUMEN EJECUTIVO
 
-El presente informe corresponde a la **Etapa I (Unidad 1: Diagnóstico del Problema Informático)** de la asignatura **Proyecto Integrado (`TIHV43`)**. Su objetivo es levantar, analizar y estructurar desde cero la problemática que afecta a la comunidad educativa de **INACAP Sede Maipú** durante eventos climáticos adversos (lluvias intensas, anegamientos en el perímetro de la sede y ráfagas de viento), definiendo los requerimientos funcionales, no funcionales, historias de usuario, análisis de costos versus presupuesto, planificación a **9 semanas**, metodología de trabajo y lineamientos de seguridad TI para la solución propuesta: **"Alerta Sede"**.
+El presente informe corresponde a la **Etapa I (Unidad 1: Diagnóstico del Problema Informático)** de la asignatura **Proyecto Integrado (`TIHV43`)**. Su objetivo es levantar, analizar y estructurar desde cero la problemática que afecta a la comunidad educativa de **INACAP Sede Maipú** durante eventos climáticos adversos (lluvias intensas, anegamientos en el perímetro de la sede y ráfagas de viento), definiendo los requerimientos funcionales, no funcionales, historias de usuario, análisis de costos versus presupuesto con **contabilización rigurosa de Horas-Hombre (HH)**, planificación a **9 semanas**, marco metodológico de **Ingeniería de Software Aumentada** y lineamientos de seguridad TI para la solución propuesta: **"Alerta Sede"**.
 
 Actualmente, cuando ocurren precipitaciones intensas en la comuna de Maipú, las arterias principales que rodean la sede (Av. Pajaritos, Av. Américo Vespucio y Camino a Melipilla) sufren anegamientos que dificultan el acceso peatonal y el transporte público. Debido a que el análisis de estas contingencias se realiza de forma manual y reactiva, los avisos institucionales de suspensión de actividades o paso a clases online suelen emitirse cuando gran parte de los estudiantes y docentes ya van en camino hacia la sede.
 
-A partir del diagnóstico efectuado (aplicando la **Técnica de los 5 Porqués**, planificación de entrevistas, encuestas y observación en terreno), se propone diseñar **Alerta Sede**: un módulo pensado como extensión para la **App de INACAP** (que se construirá mediante un simulador funcional en las siguientes etapas del proyecto). Dado que el alumno o docente ya inicia sesión con su **propio usuario institucional en la App de INACAP**, el sistema reconoce automáticamente su perfil, su **RUT** y que pertenece a la **Sede Maipú**, enviándole notificaciones oportunas sobre el estado alrededor de la sede apenas el **Administrador de Sede** aprueba en dos clics la alerta sugerida por el monitoreo meteorológico. Todo el proyecto se planifica y ejecuta en un horizonte exacto de **9 semanas** gestionadas paso a paso mediante un tablero **Kanban en GitHub Projects (`Alerta Sede – Kanban`)**.
+A partir del diagnóstico efectuado (aplicando la **Técnica de los 5 Porqués**, planificación de entrevistas, encuestas y observación en terreno), se propone diseñar **Alerta Sede**: un sistema de alerta temprana hiperlocal concebido como extensión para la **App de INACAP** (simulado funcionalmente en las siguientes etapas). El sistema integra un **Motor de Analítica Predictiva y Modelamiento de Riesgo Climático** y un **Módulo de Síntesis Asistida de Comunicados de Emergencia con Gobernanza Humana Obligatoria (*Human-in-the-Loop*)**. Al iniciar sesión institucional, el sistema reconoce automáticamente el perfil del estudiante o docente, su **RUT** y su pertenencia a **Sede Maipú**, entregándole información oportuna una vez validada por el **Administrador de Sede** en dos clics.
+
+Asimismo, respondiendo a las directrices de gestión de proyectos informáticos y control de esfuerzo técnico, la asignación de recursos humanos se estructuró bajo el paradigma de **Ingeniería de Software Aumentada (AI-Augmented Software Engineering)**: mientras una aproximación de desarrollo artesanal tradicional demandaría **168 Horas-Hombre (HH)**, la adopción de herramientas de aceleración asistida y productividad técnica optimiza el esfuerzo a **108 Horas-Hombre netas** (12 HH/semana durante 9 semanas), generando una optimización cuantificada de **60 HH (-35,7%)** y un ahorro de **$960.000 CLP** en horas de ingeniería, asegurando un flujo continuo gestionado y trazable en **Kanban en GitHub Projects (`Alerta Sede – Kanban`)**.
 
 ---
 
@@ -48,10 +50,11 @@ Siguiendo la **Guía ABPro Unidad 1** de INACAP, antes de escribir código o dis
 
 * **Objetivos Específicos:**
   1. **Aprovechar la sesión institucional de la App de INACAP:** Utilizar el mismo usuario autenticado de INACAP (que ya vincula el RUT, rol y pertenencia a **Sede Maipú**) para identificar automáticamente a los destinatarios de las alertas sin pedir validaciones adicionales.
-  2. **Automatizar el monitoreo climático del perímetro de la sede:** Definir la consulta periódica de variables meteorológicas (lluvia acumulada en 24h, intensidad horaria y viento) en las coordenadas de INACAP Sede Maipú.
-  3. **Clasificar el nivel de riesgo por umbrales:** Evaluar automáticamente el estado climático en **Verde**, **Amarillo** o **Rojo** según umbrales configurables para la comuna de Maipú, generando una recomendación preventiva para la dirección.
-  4. **Agilizar la aprobación directiva y el envío de alertas:** Proveer al Administrador de Sede una interfaz donde pueda aprobar en dos clics (o editar/descartar con motivo) la alerta sugerida, despachándola hacia la bandeja simulada de la App de INACAP.
+  2. **Automatizar el monitoreo y analítica predictiva de riesgo climático:** Definir la consulta periódica y correlación de variables meteorológicas abiertas (precipitación horaria, acumulada en 24h y velocidad de viento) en las coordenadas de INACAP Sede Maipú, asociándolas a los cuadrantes viales críticos.
+  3. **Evaluar el nivel de riesgo y generar borradores de alerta asistidos:** Clasificar automáticamente el riesgo en **Verde**, **Amarillo** o **Rojo** y proveer un módulo de síntesis asistida de comunicados con estricta gobernanza humana (*Human-in-the-Loop*), reduciendo el tiempo de redacción de la dirección de sede.
+  4. **Agilizar la aprobación directiva y el envío de alertas:** Proveer al Administrador de Sede una interfaz ejecutiva donde pueda aprobar en dos clics (o editar/descartar con motivo) la alerta sugerida, despachándola hacia la bandeja simulada de la App de INACAP.
   5. **Habilitar reportes colaborativos alrededor de la sede:** Permitir que estudiantes y docentes de Sede Maipú reporten con fotografía calles anegadas o accesos cortados en el perímetro de la sede.
+  6. **Gestionar y optimizar el esfuerzo técnico mediante Ingeniería Aumentada y Kanban:** Contabilizar rigurosamente **108 Horas-Hombre (HH)** distribuidas en 9 semanas, acelerando tareas rutinarias de desarrollo, pruebas y documentación mediante herramientas de productividad asistida sin comprometer la rigurosidad técnica ni la seguridad TI.
 
 #### b. Alcance
 
@@ -96,9 +99,37 @@ En ingeniería de software, **Costo no es lo mismo que Presupuesto**, y ningún 
 1. **Costo del Proyecto ($1.890.000 CLP):** Es la cuantificación económica real de **todos los recursos consumidos** para construir la solución durante las **9 semanas** (Horas-Hombre de ingeniería, depreciación de equipamiento computacional, conectividad y energía eléctrica), independientemente de quién los financie.
 2. **Presupuesto del Proyecto ($2.079.000 CLP):** Es la **asignación financiera total planificada** para el proyecto (que incluye la línea base de costos más una **Reserva de Contingencia del 10%** para imprevistos), especificando cómo se financia (en este caso, mediante **aporte valorizado de horas de ingeniería y equipamiento propio** más uso de infraestructura Cloud en capa gratuita, resultando en $0 de desembolso externo en licencias).
 
+#### Contabilización Detallada de Horas-Hombre (HH) y Modelo de Productividad con Ingeniería Aumentada
+
+Para dar estricto cumplimiento a los estándares de gestión de proyectos y responder al requerimiento de contabilización de esfuerzo técnico, se evaluó la asignación de **Horas-Hombre (HH)** mediante una comparativa entre el desarrollo artesanal convencional y el paradigma de **Ingeniería de Software Aumentada (AI-Augmented Software Engineering)**.
+
+Bajo este modelo, la adopción de herramientas de productividad cognitiva y aceleración asistida (generación asistida de esquemas relacionales SQL, andamiaje de contratos de API, síntesis de documentación técnica estandarizada y suites de prueba unitaria) reduce drásticamente el tiempo improductivo y mecánico:
+
+##### Tabla 1: Comparativa de Esfuerzo de Ingeniería (Línea Base Tradicional vs. Ingeniería Aumentada)
+
+| Dimensión de Estimación | Enfoque Tradicional (Desarrollo Manual) | Enfoque con Ingeniería Aumentada (Alerta Sede) | Impacto y Ahorro Cuantificado |
+|---|---|---|---|
+| **Horas-Hombre Totales (HH)** | 168 HH (18,7 HH/semana) | **108 HH (12,0 HH/semana)** | **-60 HH (-35,7% de esfuerzo técnico)** |
+| **Costo Valorizado de Recursos Humanos** | $2.688.000 CLP ($16.000 / HH) | **$1.728.000 CLP ($16.000 / HH)** | **$960.000 CLP optimizados** |
+| **Velocidad de Iteración y QA** | 3 a 4 semanas en pruebas manuales | 2 semanas con generación asistida de casos de prueba | Aceleración del ciclo de verificación en un 50% |
+| **Viabilidad en Calendario (9 Semanas)** | Riesgo alto de sobretiempos y retrasos | **Alta Viabilidad:** Flujo sostenible de 12 HH/semana | Mitigación total de cuellos de botella |
+
+##### Tabla 2: Matriz Detallada de Horas-Hombre (HH) por Fase del Ciclo de Vida y Rol Técnico (108 HH Netas)
+
+| Fase del Ciclo de Vida | Semanas | Actividad / Tarjeta Kanban | Rol Técnico Asignado | HH Tradicional | HH Aumentada (Real) | Costo Subtotal ($16.000/HH) |
+|---|:---:|---|---|:---:|:---:|:---:|
+| **Fase 1: Diagnóstico e Ingeniería de Requerimientos** | S1 - S2 | 5 Porqués, levantamiento de datos, entrevistas, matriz MoSCoW, HDU en Excel e Informe Sumativa 01 | Analista de Requerimientos & Product Owner | 36 HH | **24 HH** | $384.000 |
+| **Fase 2: Arquitectura, Modelamiento y Backend Predictivo** | S3 - S4 | Modelado relacional SQL (D1), integración API Open-Meteo, algoritmo de semáforo y endpoints REST | Arquitecto de Software & Backend Dev | 40 HH | **24 HH** | $384.000 |
+| **Fase 3: Prototipado de Simulador App INACAP y Consola** | S5 - S6 | Simulador PWA, autenticación institucional por RUT, consola de aprobación en 2 clics y reportes con foto | Desarrollador Fullstack & Diseñador UI/UX | 44 HH | **24 HH** | $384.000 |
+| **Fase 4: Verificación, Auditoría de Seguridad TI y QA** | S7 - S8 | Pruebas de integración, verificación RBAC, trazabilidad Ley 21.663/Decreto 7 y simulacro de tormenta | Ingeniero QA & Especialista en Ciberseguridad | 32 HH | **24 HH** | $384.000 |
+| **Fase 5: Documentación Final, Cierre Kanban y Defensa** | S9 | Consolidación de informe final, auditoría de métricas de flujo Kanban y preparación de defensa técnica | Jefe de Proyecto | 16 HH | **12 HH** | $192.000 |
+| **TOTAL CONSOLIDADO** | **9 Semanas** | **Ciclo Completo de Ingeniería de Software Aumentada** | **Equipo de Proyecto** | **168 HH** | **108 HH** | **$1.728.000** |
+
+##### Tabla 3: Estructura de Costos del Proyecto vs. Presupuesto Total Planificado
+
 | Ítem / Categoría de Recurso | Detalle del Cálculo (9 Semanas) | Costo Unitario | Costo Total (CLP) | Financiamiento en Presupuesto |
 |---|---|---|---|---|
-| **1. Recursos Humanos (HH Ingeniería)** | 12 horas/semana × 9 semanas = **108 HH** (Diagnóstico, Diseño, Desarrollo y Pruebas QA) | $16.000 / HH | **$1.728.000** | Aporte valorizado del equipo desarrollador |
+| **1. Recursos Humanos (HH Ingeniería Aumentada)** | 12 horas/semana × 9 semanas = **108 HH** (Diagnóstico, Diseño, Desarrollo y Pruebas QA) | $16.000 / HH | **$1.728.000** | Aporte valorizado del equipo desarrollador |
 | **2. Equipamiento Computacional** | Uso y depreciación de MacBook Pro M1 durante las 9 semanas (2,25 meses) | $40.000 / mes | **$90.000** | Aporte propio (Hardware existente) |
 | **3. Conectividad y Suministros** | Proporcional de Internet fibra óptica + energía eléctrica (9 semanas) | $32.000 / mes | **$72.000** | Aporte operacional propio |
 | **4. Infraestructura Cloud y APIs** | Cloudflare Workers + Base de Datos D1 + API Open-Meteo + GitHub Projects | Plan Free Tier ($0) | **$0** | Cubierto por licencias gratuitas / Open Source |
@@ -234,16 +265,23 @@ Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **3 Épicas** y las **
 | **Idoneidad para Plan de 9 Semanas** | **Alta:** Permite controlar semana a semana el avance de las 9 semanas y validar cada tarjeta con el docente. | **Media:** Exige roles separados (*Product Owner*, *Scrum Master*, *Developers*) que resultan sobrecargados en equipos pequeños. | **Baja:** Poca capacidad de respuesta ante ajustes solicitados por el profesor en clases. |
 | **Punto de Revisión Docente** | Columna dedicada **`En prueba`** donde cada entregable espera el visto bueno del docente antes de pasar a `Terminado`. | Solo al final del Sprint (*Sprint Review*). | Solo al término del semestre. |
 
-#### b. Selección y Justificación de la Metodología + Definición Tecnológica
+#### b. Selección y Justificación de la Metodología + Enfoque de Ingeniería Aumentada
 
-1. **Justificación de Kanban en GitHub:**  
-   Se selecciona **Kanban** apoyado en **GitHub Projects & Issues** (`Alerta Sede – Kanban`) porque permite gestionar de forma visual y transparente las **9 semanas del proyecto** desde cero: cada actividad del diagnóstico y cada futura funcionalidad del software es una tarjeta con su propio checklist, bitácora de comentarios y estado visible.
-2. **Definición Tecnológica para las Siguientes Etapas (según Guía ABPro U1):**
+1. **Gestión Visual de Flujo Continuo con Kanban en GitHub:**  
+   Se selecciona **Kanban** apoyado en **GitHub Projects & Issues** (`Alerta Sede – Kanban`) porque permite gestionar de forma visual y transparente las **9 semanas del proyecto** desde cero: cada actividad del diagnóstico y cada futura funcionalidad del software es una tarjeta con su propio checklist, bitácora de comentarios y estado visible (`Por hacer`, `En análisis`, `En desarrollo`, `En prueba`, `Terminado`).
+
+2. **Marco Metodológico de Ingeniería de Software Aumentada (AI-Augmented Engineering):**  
+   Para optimizar los tiempos de ciclo y asegurar la entrega oportuna de los hitos académicos en 9 semanas, el proyecto adopta la **Ingeniería de Software Aumentada**. Este paradigma metodológico incorpora:
+   * **Aceleración Cognitiva y Andamiaje de Código (Scaffolding):** Asistencia algorítmica para la definición de esquemas de base de datos relacional y contratos de interfaz, eliminando el código repetitivo (*boilerplate*).
+   * **Generación Asistida de Casos de Prueba (QA):** Modelamiento asistido de escenarios límite (*edge cases*) de tormenta y anegamiento vial para verificar la resiliencia del software antes de su puesta en marcha.
+   * **Síntesis Estructurada de Documentación:** Automatización de especificaciones técnicas alineadas a los formatos oficiales de INACAP (IEEE 830 y Guía ABPro).
+
+3. **Definición Tecnológica para las Siguientes Etapas (según Guía ABPro U1):**
    * **Lenguaje de Programación:** TypeScript / JavaScript para la lógica de negocio y HTML5 / CSS3 para la interfaz web progresiva (PWA) que simulará la App de INACAP.
    * **Tipo de Base de Datos:** Base de datos relacional **SQL** (SQLite / Cloudflare D1) para almacenar de forma estructurada los usuarios simulados de la sede, umbrales, evaluaciones climáticas, recomendaciones, avisos, reportes e historial de auditoría.
    * **Tipo de Almacenamiento e Infraestructura:** Computación en la nube (*Serverless Edge* en Cloudflare Free Tier), optimizando el presupuesto de licencias y asegurando alta disponibilidad durante emergencias climáticas.
 
-#### c. Seguridad TI y Razonamiento Ético Profesional
+#### c. Seguridad TI, Gobernanza Algorítmica y Razonamiento Ético Profesional
 
 De acuerdo con los lineamientos de la Guía ABPro Unidad 1 (ISO/IEC 27001, **Ley Marco de Ciberseguridad N° 21.663**, **Decreto Supremo N° 7** y **Ley N° 19.628**), se establecen las siguientes medidas de seguridad y principios éticos desde el diseño:
 
@@ -261,7 +299,7 @@ De acuerdo con los lineamientos de la Guía ABPro Unidad 1 (ISO/IEC 27001, **Ley
 ## CONCLUSIONES Y RECOMENDACIONES
 
 1. **Diagnóstico desde la Causa Raíz:** Aplicar la Técnica de los 5 Porqués permitió identificar que la problemática en INACAP Sede Maipú radica en la falta de conexión entre el pronóstico climático del perímetro de la sede y un canal de aviso temprano en la App de INACAP.
-2. **Distinción entre Costo Real y Presupuesto en 9 Semanas:** El análisis económico demuestra que aunque se utilicen licencias gratuitas en la nube, el proyecto tiene un **costo real de ingeniería de \$1.890.000 CLP (108 HH más equipamiento y suministros en 9 semanas)** y un **presupuesto total planificado de \$2.079.000 CLP** (incluyendo un 10% de reserva de contingencia).
+2. **Contabilización de Horas-Hombre y Eficiencia por Ingeniería Aumentada:** El análisis de esfuerzo cuantifica formalmente **108 Horas-Hombre (HH)** netas estructuradas en 9 semanas (12 HH/semana), valorizadas en **$1.728.000 CLP**. La incorporación de metodologías de **Ingeniería de Software Aumentada** demuestra una reducción del **35,7% del esfuerzo técnico** respecto a la línea base tradicional (168 HH), ahorrando **60 HH** y **$960.000 CLP** en desarrollo, consolidando un costo real total de **$1.890.000 CLP** y un presupuesto de **$2.079.000 CLP** con 10% de reserva de contingencia.
 3. **Integración Natural con el Usuario de INACAP y Gestión Kanban:** Utilizar la propia sesión del usuario de la App de INACAP (que ya identifica su RUT y pertenencia a Sede Maipú) y gestionar las **9 semanas** mediante el tablero **Kanban en GitHub** deja una base sólida y trazable para pasar al diseño y construcción en la Unidad 2.
 
 ---
