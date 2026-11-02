@@ -253,6 +253,40 @@ Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **3 Épicas** y las **
 | **HDU-03 / HDU-04** | Aprobación directiva y recepción en la App | **Dado** que existe una recomendación pendiente en el panel directivo, **Cuando** el Administrador de Sede pulsa *"Aprobar y Enviar"*, **Entonces** el aviso se publica de inmediato en la bandeja del simulador de la App de INACAP de los estudiantes y docentes de Sede Maipú. |
 | **HDU-05** | Subida de foto de calle anegada | **Dado** que un alumno detecta inundación en el paradero de Av. Pajaritos frente a la sede, **Cuando** adjunta una foto y comentario breve desde la App, **Entonces** el sistema comprime la imagen y publica el reporte con fecha y hora. |
 
+#### f. Prototipado y Mockups 3D del Ecosistema de la Solución
+
+Para tangibilizar la interacción de los diferentes perfiles y enriquecer la especificación técnica de las Historias de Usuario (alineado a la hoja `2.Mockup` de la planilla oficial `HDU_Inacap.xlsx`), se construyeron los prototipos de alta fidelidad en perspectiva **3D isométrica** para cada rol operacional:
+
+##### 1. Ecosistema Multi-Dispositivo de «Alerta Sede» (Perspectiva 3D Isométrica)
+
+![Ecosistema Multi-Dispositivo de Alerta Sede](img/mockup_3d_ecosistema.png)
+
+*Figura 1: Representación 3D del flujo integrado entre la Consola de Decisión en 2 Clics (Administrador de Sede), el Simulador Móvil de la App de INACAP (Estudiantes y Docentes) y el Cuadro de Mando Estratégico (Vicerrectoría de Sede).*
+
+* **Consola del Administrador de Sede (Izquierda):** Recibe la recomendación algorítmica del motor predictivo y permite despachar la notificación push a toda la sede en 2 clics.
+* **Simulador Móvil App INACAP (Centro):** Reconoce al estudiante o docente por su sesión institucional, informando el estado de clases (presencial u online) y las condiciones climáticas del perímetro.
+* **Cuadro de Mando Vicerrectoría (Derecha):** Supervisa el mapa perimetral de Sede Maipú, la tasa de recepción de avisos (98,9%) y los registros de auditoría de incidentes.
+
+##### 2. Vista Detallada Mobile: Experiencia de Estudiantes y Docentes (HDU-01 & HDU-04)
+
+![Simulador App INACAP - Vista Alumnos y Docentes](img/mockup_3d_vista_estudiante.png)
+
+*Figura 2: Interfaz móvil en el simulador de la App de INACAP. Identificación transparente con usuario institucional (RUT y Sede Maipú), semáforo pluvial hiperlocal, tarjeta de alerta roja destacada y botón de reporte colaborativo con fotografía.*
+
+* **Identificación Automática Institucional:** El sistema aprovecha el usuario autenticado de INACAP (`Alexis Ferrada Pérez · Ing. Informática · RUT: 20.330.210-4`), eliminando registros paralelos y filtrando exclusivamente las alertas de Sede Maipú.
+* **Tarjeta de Alerta Oficial Crítica:** Comunica de manera directa el paso a clases online y la contingencia en Av. Pajaritos / Vespucio, junto a indicadores en vivo de precipitación y ráfagas.
+* **Módulo de Reporte Comunitario con Fotografía:** Permite a la comunidad en tránsito capturar evidencia fotográfica de calles anegadas para alertar a sus pares y respaldar la toma de decisiones.
+
+##### 3. Vista Detallada Consola Web: Aprobación Directiva en 2 Clics (HDU-02 & HDU-03)
+
+![Consola Directiva de Aprobación en 2 Clics](img/mockup_3d_vista_admin_vicerrector.png)
+
+*Figura 3: Consola operacional para el Administrador de Sede y Vicerrectoría. Monitoreo meteorológico en tiempo real (Open-Meteo), módulo de inferencia predictiva con propuesta de comunicado asistido (Human-in-the-Loop), botón de aprobación instantánea y trazabilidad auditada bajo Ley N° 21.663 y Decreto N° 7.*
+
+* **Monitoreo Abierto en Tiempo Real:** Ingesta continua de precipitaciones y viento desde Open-Meteo para las coordenadas de Sede Maipú (-33.5118°, -70.7578°).
+* **Despacho Directivo en 2 Clics (*Human-in-the-Loop*):** El Administrador de Sede revisa el borrador generado automáticamente por el sistema y lo aprueba con un solo clic, o bien lo edita/descarta ingresando la justificación respectiva.
+* **Auditoría y Trazabilidad:** Bitácora inmutable de eventos con marca temporal y RUT autorizador, dando estricto cumplimiento a la normativa de seguridad de la información.
+
 ---
 
 ### 4. Determinación de las metodologías y necesidades de seguridad
