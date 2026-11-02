@@ -253,14 +253,58 @@ Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **3 Épicas** y las **
 | **HDU-03 / HDU-04** | Aprobación directiva y recepción en la App | **Dado** que existe una recomendación pendiente en el panel directivo, **Cuando** el Administrador de Sede pulsa *"Aprobar y Enviar"*, **Entonces** el aviso se publica de inmediato en la bandeja del simulador de la App de INACAP de los estudiantes y docentes de Sede Maipú. |
 | **HDU-05** | Subida de foto de calle anegada | **Dado** que un alumno detecta inundación en el paradero de Av. Pajaritos frente a la sede, **Cuando** adjunta una foto y comentario breve desde la App, **Entonces** el sistema comprime la imagen y publica el reporte con fecha y hora. |
 
-#### f. Prototipado y Mockups 3D del Ecosistema de la Solución (App Móvil Vicerrector y Alumnos)
+#### f. Prototipado y Mockups Móviles del Flujo de Escalamiento Institucional (Doble Botón de Aprobación)
 
-Para tangibilizar la interacción de los diferentes perfiles y enriquecer la especificación técnica de las Historias de Usuario (alineado a la hoja `2.Mockup` de la planilla oficial `HDU_Inacap.xlsx`), se modelaron los prototipos de alta fidelidad en perspectiva **3D de estudio de diseño**, resolviendo una necesidad crítica de gobernanza: **la disponibilidad de la App móvil tanto para los estudiantes como para el Vicerrector de Sede**.
+Para tangibilizar la interacción de los diferentes perfiles y enriquecer la especificación técnica de las Historias de Usuario (alineado a la hoja `2.Mockup` de la planilla oficial `HDU_Inacap.xlsx`), se diseñaron los prototipos móviles fotorrealistas individuales (un teléfono por vista) que reflejan el **Flujo de Escalamiento Completo de Crisis**.
 
-##### Definición de Arquitectura Móvil: ¿El Vicerrector cuenta con App Móvil?
-**Sí, el Vicerrector cuenta con la App móvil institucional.** En lugar de exigir que la máxima autoridad de la sede se encuentre frente a un computador de escritorio para responder a un temporal o anegamiento vial en Av. Pajaritos (eventos que típicamente ocurren a las 06:30 AM o durante los fines de semana), la **App de INACAP integra Control de Acceso Basado en Roles (RBAC)**:
-* Cuando el **Vicerrector de Sede** inicia sesión con su credencial institucional, la App activa automáticamente el **«Modo Dirección y Gestión de Crisis»**, permitiéndole revisar el informe meteorológico hiperlocal, dimensionar el impacto (4.120 alumnos) y **visar el paso a clases online con un solo toque (autenticación biométrica FaceID)**.
-* Cuando un **Estudiante o Docente** inicia sesión, la App reconoce automáticamente su sede y despliega la notificación oficial emanada por la Vicerrectoría, resguardando su seguridad antes de que inicien el traslado hacia la sede.
+Bajo este flujo, la activación de una emergencia climática en INACAP Sede Maipú exige el cumplimiento estricto del **Principio de Doble Control (*Four-Eyes Principle*)**, donde tanto el Administrador de Sede como el Vicerrector deben presionar sus respectivos botones para despachar la alerta a la comunidad:
+
+```
+[ Monitoreo Climático Hiperlocal ]
+                │
+                ▼
+  1.° BOTÓN (Admin de Sede): Toma la Determinación Operativa y Eleva a Vicerrectoría
+                │
+                ▼
+  2.° BOTÓN (Vicerrector de Sede): Autoriza Institucionalmente y Despacha con FaceID
+                │
+                ▼
+  [ Notificación Push Inmediata (<2s) a 4.120 Alumnos y Docentes en la App de INACAP ]
+```
+
+---
+
+##### 1. Vista Móvil Administrador de Sede: Toma de Determinación Operativa (1.° Botón)
+
+![Vista Administrador de Sede - Determinación](img/phone1_admin.png)
+
+*Figura 1: Pantalla móvil del Administrador de Operaciones de Sede Maipú. Detecta la superación de umbrales críticos (46.5 mm), toma la determinación operativa de suspender clases presenciales y presiona el 1.° Botón obligatorio para elevar la solicitud a Vicerrectoría.*
+
+* **Toma de Determinación:** El Administrador de Sede evalúa las condiciones del perímetro y formula la propuesta de suspensión preventiva.
+* **1.° Botón Obligatorio:** `[⚡ 1.° BOTÓN: DETERMINAR Y ELEVAR A VICERRECTORÍA]`. La alerta no se publica a los estudiantes de inmediato; queda en estado *"Pendiente de Visación"*.
+
+---
+
+##### 2. Vista Móvil Vicerrector de Sede: Autorización y Despacho Final (2.° Botón)
+
+![Vista Vicerrector de Sede - Autorización](img/phone2_vicerrector.png)
+
+*Figura 2: Pantalla móvil del Vicerrector de Sede Maipú en «Modo Dirección». Recibe la solicitud elevada por Operaciones, revisa el impacto en los 4.120 alumnos y 182 docentes, y ejecuta el 2.° Botón con validación biométrica FaceID para despachar la alerta oficial a toda la comunidad.*
+
+* **Autoridad Formal:** El Vicerrector visa institucionalmente la medida con trazabilidad jurídica bajo la Ley N° 21.663.
+* **2.° Botón Obligatorio:** `[🛡️ 2.° BOTÓN: AUTORIZAR SUSPENSIÓN Y DESPACHAR A TODA LA SEDE]`. Solo al presionar este botón se gatilla la difusión masiva en la nube.
+
+---
+
+##### 3. Vista Móvil Estudiantes y Docentes: Recepción de Alerta Oficial Certificada
+
+![Vista Estudiantes y Docentes - Recepción Alerta](img/phone3_student.png)
+
+*Figura 3: Pantalla móvil del Estudiante y Docente en la App de INACAP. Recibe instantáneamente la alerta roja con certificación de doble firma (Determinado por Admin de Sede y Autorizado por Vicerrectoría), eliminando la incertidumbre de traslados.*
+
+* **Identificación Automática:** Reconoce la sesión institucional del alumno (`Alexis Ferrada Pérez · Ing. Informática · RUT: 20.330.210-4 · Sede Maipú`).
+* **Certeza Oficial:** Muestra el sello de escalamiento completado y el paso inmediato a clases virtuales sincrónicas en Microsoft Teams.
+* **Reporte Colaborativo (HDU-05):** Permite subir fotos de paraderos y calles anegadas en Av. Pajaritos para apoyar el monitoreo.
 
 ---
 
