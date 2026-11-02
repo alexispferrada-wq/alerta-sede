@@ -90,6 +90,35 @@ Siguiendo la **Guía ABPro Unidad 1** de INACAP, antes de escribir código o dis
 | **Usuario Final: Docente** | Docentes de **INACAP Sede Maipú** | Reciben confirmación oportuna sobre la modalidad de sus clases (presencial u online) y el estado de los accesos a la sede. |
 | **Usuario Final: Admin TI** | Encargado TI de Sede | Configura los umbrales meteorológicos críticos de Maipú y ejecuta simulaciones de prueba. |
 
+#### d.1. Integración de Buenas Prácticas de la Industria en Gestión TI (Criterio 1.1.1.1)
+
+El diagnóstico y diseño de **Alerta Sede** se fundamenta en marcos y estándares internacionales reconocidos por la industria tecnológica:
+1. **ITIL 4 (Information Technology Infrastructure Library) - Gestión de Incidentes y Continuidad:** Define el protocolo de escalamiento jerárquico ante eventos de crisis perimetral. Clasifica los bloqueos de tránsito o temporales como incidentes de impacto mayor sobre la continuidad del servicio educativo, estableciendo canales de comunicación unificados.
+2. **ISO 22301:2019 (Sistemas de Gestión de Continuidad del Negocio - SGCN):** Proporciona la estructura para evaluar el impacto en el negocio (BIA) ante contingencias externas, garantizando que la sede mantenga la operación formativa mediante la conmutación a modalidad online sincrónica (Microsoft Teams).
+3. **Principio de Doble Control (*Four-Eyes Principle*):** Buena práctica de gobernanza corporativa y seguridad operacional que exige que ninguna alerta crítica sea despachada a la comunidad de forma unilateral, requiriendo la determinación de Operaciones y la visación formal de Vicerrectoría.
+
+#### d.2. Tendencias de TI Actuales y su Impacto en el Proyecto (Criterio 1.1.1.2)
+
+La solución capitaliza cuatro tendencias tecnológicas de vanguardia que transforman la viabilidad del proyecto:
+1. **Metodología de Ingeniería de Software Aumentada (*AI-Augmented Software Engineering* - Gartner/IEEE):** Adopción de modelos de asistencia inteligente para acelerar el andamiaje, el análisis sintáctico de requerimientos y la suite de pruebas unitarias, optimizando el esfuerzo de 168 a **108 HH netas** (-35,7%) en un plazo acotado de 9 semanas.
+2. **Arquitecturas Orientadas a Eventos en Tiempo Real (*Event-Driven Architecture* y Cloud Messaging):** Uso de WebSockets y Firebase Cloud Messaging (FCM) para entregar alertas push con latencias inferiores a 2 segundos a 4.120 dispositivos de forma simultánea.
+3. **Internet de las Cosas Hiperlocal (*Hyperlocal Edge IoT Sensing*):** Integración de micro-estaciones climáticas y APIs de tráfico en tiempo real, permitiendo monitorear las condiciones perimetrales exactas en un radio de 1.5 km alrededor de Sede Maipú.
+4. **Inteligencia Colectiva y Crowdsourcing Verificado (*Verified Crowdsourced Reporting*):** Mecanismos comunitarios donde los usuarios en tránsito aportan evidencia fotográfica geolocalizada, filtrada por algoritmos de detección de anomalías y moderación de contenido.
+
+#### d.3. Matriz de Priorización de Necesidades TI del Negocio (Criterio 1.1.1.3)
+
+Para asegurar el máximo impacto en el negocio con los recursos disponibles, las necesidades de TI identificadas se priorizan mediante el método **MoSCoW** cruzado con la **Matriz de Impacto vs. Urgencia**:
+
+| Necesidad TI del Negocio | Nivel de Impacto | Nivel de Urgencia | Clasificación MoSCoW | Justificación en el Negocio Institucional |
+|---|---|---|---|---|
+| **Consola Multi-Riesgo en Tiempo Real** | Crítico (Alto) | Inmediata (Alta) | **Must Have** *(Obligatorio)* | Permite al Administrador de Sede detectar a tiempo la confluencia de lluvia, cortes y protestas. |
+| **Flujo de Doble Botón (Escalamiento)** | Crítico (Alto) | Inmediata (Alta) | **Must Have** *(Obligatorio)* | Protege la gobernanza institucional y evita falsas alarmas que suspendan clases erróneamente. |
+| **Despacho Push Masivo (<2 segundos)** | Crítico (Alto) | Inmediata (Alta) | **Must Have** *(Obligatorio)* | Avisa a 4.120 alumnos y 182 docentes antes de que salgan de sus hogares hacia la sede. |
+| **Identificación Institucional RBAC** | Alto | Media | **Must Have** *(Obligatorio)* | Evita registros externos y asigna vistas según rol (Alumno, Docente, Admin, Vicerrector). |
+| **Reporte Colaborativo con Fotografía** | Medio | Media | **Should Have** *(Deseable)* | Permite a los alumnos advertir sobre paraderos colapsados o micros que no pasan. |
+| **Auditoría Criptográfica (Ley 21.663)** | Alto | Planificada | **Could Have** *(Secundario)* | Genera bitácoras inmutables (SHA-256) para rendición de cuentas ante Rectoría y autoridades. |
+
+
 #### d. Supuestos, Restricciones y Análisis de Costos vs. Presupuesto (9 Semanas)
 
 * **Supuestos:**
@@ -266,6 +295,28 @@ Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **4 Épicas** y **7 Hi
 | **HDU-03 / HDU-04** | Aprobación directiva y recepción en la App | **Dado** que existe una recomendación pendiente en el panel directivo, **Cuando** el Administrador de Sede pulsa *"Aprobar y Enviar"*, **Entonces** el aviso se publica de inmediato en la bandeja del simulador de la App de INACAP de los estudiantes y docentes de Sede Maipú. |
 | **HDU-05** | Subida de foto de calle anegada | **Dado** que un alumno detecta inundación en el paradero de Av. Pajaritos frente a la sede, **Cuando** adjunta una foto y comentario breve desde la App, **Entonces** el sistema comprime la imagen y publica el reporte con fecha y hora. |
 
+#### e.1. Matriz de Trazabilidad de Requerimientos vs. Necesidades del Negocio (RTM) (Criterio 1.1.3.9)
+
+La siguiente **Matriz de Trazabilidad de Requerimientos (Requirements Traceability Matrix - RTM)** demuestra la alineación biunívoca entre cada requerimiento de software (funcional y no funcional), las necesidades del negocio de INACAP Sede Maipú y la causa raíz identificada en el diagnóstico:
+
+| Código Req. | Tipo de Requerimiento | Descripción Sintética | Necesidad del Negocio Vinculada | Objetivo del Proyecto Vinculado | Causa Raíz Mitigada (5 Porqués) |
+|---|---|---|---|---|---|
+| **RF01** | Funcional | Identificación Institucional RBAC | Acceso transparente sin fricción | Obj. Específico 1 (Integración) | Falta de canal institucional personalizado |
+| **RF02** | Funcional | Consola de Monitoreo Multi-Riesgo | Detección perimetral temprana | Obj. General y Específico 1 | Ceguera situacional ante múltiples eventos |
+| **RF03** | Funcional | 1.° Botón Determinación Operativa | Evaluación técnica de terreno | Obj. Específico 2 (Escalamiento) | Ausencia de protocolo formal de propuesta |
+| **RF04** | Funcional | 2.° Botón Autorización Vicerrector | Respaldo y visación jurídica | Obj. Específico 2 (Doble Control) | Riesgo de decisiones unilaterales erróneas |
+| **RF05** | Funcional | Notificación Push Masiva (<2s) | Comunicación oportuna a la sede | Obj. General y Específico 3 | Avisos tardíos cuando el alumno ya viajó |
+| **RF06** | Funcional | Feed Comunitario Categorizado | Visibilidad de rutas y paraderos | Obj. Específico 4 (Colaboración) | Desconocimiento del estado real del transporte |
+| **RF07** | Funcional | Reportes con Foto Geolocalizada | Evidencia ciudadana verificable | Obj. Específico 4 (Crowdsourcing) | Dependencia exclusiva de canales tradicionales |
+| **RF08** | Funcional | Auditoría y Registro de Decisiones | Trazabilidad bajo Ley N° 21.663 | Obj. Específico 2 (Seguridad TI) | Falta de bitácora formal de contingencia |
+| **RNF01** | No Funcional | Rendimiento (Latencia Push < 2s) | Certidumbre inmediata al alumno | Obj. General (Oportunidad) | Notificaciones desfasadas |
+| **RNF02** | No Funcional | Escalabilidad (4.120 usuarios) | Soportar peak simultáneo | Obj. Específico 3 (Disponibilidad) | Caída de servidores en emergencias |
+| **RNF03** | No Funcional | Seguridad (Cifrado TLS 1.3 / AES) | Protección de datos de estudiantes | Obj. Específico 2 (Ciberseguridad) | Vulnerabilidad ante interceptación de datos |
+| **RNF04** | No Funcional | Disponibilidad (99.9% Uptime) | Operación continua en tormentas | Obj. General (Continuidad) | Inaccesibilidad de plataformas de aviso |
+| **RNF05** | No Funcional | Integridad y No Repudio (FaceID) | Garantía legal de la resolución | Obj. Específico 2 (Gobernanza) | Desconocimiento de quién ordenó la suspensión |
+| **RNF06** | No Funcional | Usabilidad Móvil (Heurísticas UX) | Adopción fácil en smartphones | Obj. Específico 3 (Experiencia) | Interfaces engorrosas y poco claras |
+
+
 #### f. Prototipado y Mockups Móviles del Ecosistema Multi-Riesgo y Flujo de Escalamiento (Doble Botón)
 
 Para tangibilizar la interacción de los diferentes perfiles y enriquecer la especificación técnica de las Historias de Usuario (alineado a la hoja `2.Mockup` de la planilla oficial `HDU_Inacap.xlsx`), se diseñaron los prototipos móviles individuales (**un teléfono por vista**) que reflejan el **ADN integral multi-riesgo** y el **Flujo de Escalamiento Completo de Crisis**.
@@ -395,3 +446,74 @@ De acuerdo con los lineamientos de la Guía ABPro Unidad 1 (ISO/IEC 27001, **Ley
 * ISO/IEC. (2022). *ISO/IEC 27001:2022 Information security, cybersecurity and privacy protection — Information security management systems*.
 * Project Management Institute [PMI]. (2021). *Guía de los Fundamentos para la Dirección de Proyectos (Guía del PMBOK)* (7.ª ed.). PMI.
 * Sommerville, I. (2016). *Ingeniería de Software* (10.ª ed.). Pearson Educación.
+
+---
+
+## ANEXO 1: BANCO DE PREGUNTAS Y RESPUESTAS PARA LA DEFENSA ORAL ANTE EL DOCENTE (CRITERIO 1.1.5.15)
+
+Para dar cumplimiento con el nivel **Destacado (10 puntos)** en el criterio de evaluación oral de la Unidad 1, se presenta la fundamentación técnica y metodológica de las preguntas críticas que formulará el docente evaluador:
+
+---
+
+### Pregunta 1: ¿Por qué el proyecto Alerta Sede no es simplemente una aplicación meteorológica o de lluvia?
+* **Respuesta técnica:** Porque el problema real de los estudiantes y docentes de INACAP Sede Maipú no es la lluvia en sí, sino la **inviabilidad del traslado seguro**. En el contexto urbano de Maipú, el acceso colapsa por una combinación sinérgica de eventos: lluvias intensas que anegan pasos bajo nivel (Santa Elena), protestas que cortan la calzada en Av. Los Pajaritos y Metro Santiago Bueras, colisiones en Vespucio Sur y desvíos de buses RED. Un pluviómetro digital solo mide agua; **Alerta Sede consolida los 5 pilares de contingencia** (Lluvia, Protestas, Accidentes, Noticias oficiales y Reportes de alumnos en terreno) para tomar decisiones operativas fundadas.
+
+---
+
+### Pregunta 2: ¿En qué consiste el Principio de Doble Control (*Four-Eyes Principle*) y por qué es obligatorio en la arquitectura?
+* **Respuesta técnica:** Es un principio de ciberseguridad y gobernanza corporativa que estipula que una acción de alto impacto no puede ser ejecutada por un único individuo. 
+  * El **Paso 1 (Administrador de Sede / Operaciones)** formula la *Determinación Operativa* en terreno tras evaluar el radar multi-riesgo y ejecuta el 1.° Botón (`[Determinar y Elevar a Vicerrectoría]`). La alerta queda en estado *Pendiente de Visación*.
+  * El **Paso 2 (Vicerrector de Sede)** actúa como máxima autoridad formal en «Modo Dirección», evalúa el impacto en los 4.120 alumnos y 182 docentes, y ejecuta el 2.° Botón (`[Autorizar Suspensión y Despachar]`) mediante validación biométrica FaceID.
+  * Este diseño elimina el riesgo de suspensiones intempestivas unilaterales, falsas alarmas o pánico colectivo, garantizando la trazabilidad jurídica bajo la Ley N° 21.663.
+
+---
+
+### Pregunta 3: ¿Cómo se calculó y justificó técnicamente la matriz de 108 Horas-Hombre (HH)?
+* **Respuesta técnica:** El cálculo se realizó aplicando el modelo de **Ingeniería de Software Aumentada (AI-Augmented Software Engineering)**. La línea base tradicional para un proyecto de esta envergadura exige 168 HH ($2.688.000 CLP). Mediante el uso de herramientas de asistencia sintáctica para la generación de andamiajes de código, generación de suites de prueba QA y documentación estructurada, se obtuvo una eficiencia neta de -60 HH (-35,7%). Las 108 HH netas se distribuyen de forma realista en **12 horas semanales a lo largo de las 9 semanas exactas** del ciclo académico (9 semanas × 12 HH = 108 HH), con un costo directo valorizado de $1.728.000 CLP y un presupuesto total con 10% de contingencia de $2.079.000 CLP.
+
+---
+
+### Pregunta 4: ¿Por qué se seleccionó Kanban y no Scrum para este proyecto?
+* **Respuesta técnica:** Por las características del equipo y el plazo del proyecto:
+  1. **Dimensión del equipo:** Scrum está diseñado para equipos multidisciplinarios de 3 a 9 personas, requiriendo ceremonias formales que agregan un overhead improductivo para un desarrollador fullstack individual.
+  2. **Gestión de flujo continuo:** Kanban gestiona el trabajo mediante límites estrictos de trabajo en progreso (WIP Limits = 2), evitando cuellos de botella y adaptándose de inmediato a los descubrimientos de cada semana.
+  3. **Visualización y métricas de flujo:** El tablero Kanban en GitHub Projects permite auditar en tiempo real el *Lead Time* y *Cycle Time* de cada Historia de Usuario, asegurando entregas incrementales sin esperar al cierre de un sprint rígido.
+
+---
+
+### Pregunta 5: ¿Cómo se asegura la privacidad y qué impacto ético tienen los reportes fotográficos de los estudiantes?
+* **Respuesta técnica:** Se implementa un protocolo ético basado en el **Código de Ética ACM / IEEE** y la **Ley N° 19.628 sobre Protección de la Vida Privada**:
+  * **Anonimización y Limpieza EXIF:** Al subir una fotografía de un paradero o calle anegada, el sistema elimina automáticamente los metadatos de privacidad del dispositivo y aplica difuminado facial a transeúntes.
+  * **Moderación y Filtro Anti-Spam:** El reporte no se difunde sin validación algorítmica previa de geolocalización (radio de 1.5 km de la sede) para evitar bromas o imágenes engañosas.
+  * **Consentimiento informado:** La App informa explícitamente al alumno que su reporte se comparte exclusivamente con fines de seguridad de la comunidad educativa.
+
+---
+
+### Pregunta 6: ¿Por qué el Vicerrector tiene acceso a una App móvil en lugar de esperar a una plataforma web de escritorio?
+* **Respuesta técnica:** Porque las crisis no avisan ni ocurren en horario de oficina. En situaciones de temporal de madrugada o cortes imprevistos en Av. Pajaritos a las 17:30 hrs, el Vicerrector suele encontrarse en tránsito o fuera de su oficina. Una App nativa con perfil «Modo Dirección» le permite recibir la notificación push de Operaciones en su teléfono, verificar la evidencia en 30 segundos y autorizar la suspensión mediante autenticación biométrica (FaceID / huella) con valor probatorio legal.
+
+---
+
+### Pregunta 7: ¿Qué garantiza que la notificación llegue en menos de 2 segundos a los 4.120 estudiantes?
+* **Respuesta técnica:** El requerimiento no funcional **RNF01 (Rendimiento)** se sustenta en una arquitectura orientada a eventos (*Event-Driven*) desacoplada con **Firebase Cloud Messaging (FCM)** sobre protocolo HTTP/2 multiplexado. FCM permite el despacho de paquetes push masivos con tiempos de entrega de red inferiores a 1.2 segundos para 5.000 conexiones concurrentes, evitando la sobrecarga de un servidor web monolítico.
+
+---
+
+### Pregunta 8: ¿Cuál es la diferencia entre el Costo del Proyecto y el Presupuesto del Proyecto en este informe?
+* **Respuesta técnica:** El **Costo del Proyecto** ($1.890.000 CLP) representa el valor económico real de los recursos consumidos para construir la solución: Recursos Humanos (108 HH a $16.000/HH = $1.728.000), equipamiento computacional depreciado ($90.000) y suministros de red ($72.000). El **Presupuesto del Proyecto** ($2.079.000 CLP) es la asignación financiera total planificada, la cual incorpora una **reserva de contingencia del 10%** ($189.000 CLP) conforme a las mejores prácticas del PMI / PMBOK para absorber riesgos imprevistos durante las 9 semanas.
+
+---
+
+### Pregunta 9: ¿Cómo se alinea el proyecto con la Ley Marco de Ciberseguridad N° 21.663?
+* **Respuesta técnica:** La Ley N° 21.663 clasifica los sistemas de gestión de crisis y telecomunicaciones institucionales como servicios esenciales que requieren deberes de notificación de incidentes, trazabilidad y gobernanza de la seguridad. Alerta Sede incorpora:
+  * Registro inmutable de auditoría con sellos de tiempo y hashes SHA-256 para cada determinación y autorización.
+  * Control de acceso basado en roles (RBAC) con principio de mínimo privilegio.
+  * Cifrado en tránsito (TLS 1.3) y en reposo (AES-256) para toda la información perimetral y estudiantil.
+
+---
+
+### Pregunta 10: ¿Qué entregables concretos comprende esta primera etapa (Unidad 1) del Proyecto Integrado?
+* **Respuesta técnica:** En estricto cumplimiento con la pauta de la Unidad 1 (*Diagnóstico del Problema Informático*), los entregables son:
+  1. El **Informe de Diagnóstico Sumativa 01 (`.docx`)**: Que formaliza los 5 Porqués, el levantamiento de antecedentes, la matriz de 108 HH, la especificación completa de requerimientos (RF y RNF bajo ISO 25010), el prototipado del flujo de doble botón y la justificación metodológica/seguridad.
+  2. La **Planilla Oficial de Historias de Usuario (`HDU_Inacap.xlsx`)**: Con las 7 Historias de Usuario priorizadas (MoSCoW), criterios de aceptación Gherkin y el flujo de proceso de crisis.
+  * *En esta fase no se entrega código productivo ni despliegues web, sentando las bases analíticas sólidas para la fase de construcción.*
