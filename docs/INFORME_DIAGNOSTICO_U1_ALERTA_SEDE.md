@@ -84,7 +84,7 @@ Siguiendo la **Guía ABPro Unidad 1** de INACAP, antes de escribir código o dis
 | Categoría / Rol | Actor / Interesado | Interés y Participación en el Proyecto |
 |---|---|---|
 | **Cliente / Sponsor** | Administración de **INACAP Sede Maipú** | Autoridad encargada de decidir y comunicar alertas preventivas o cambios a modalidad online ante emergencias climáticas. |
-| **Docente Guía / Asesor** | **Manuel Esteban Rojas Villarroel** | Acompañamiento metodológico clase a clase, retroalimentación formativa y validación de los entregables del proyecto. |
+| **Docente Evaluador** | **Manuel Esteban Rojas Villarroel** | Docente de la asignatura Proyecto Integrado; evalúa los entregables académicos según pauta institucional. |
 | **Equipo Responsable** | **Alexis Ferrada Pérez** | Diagnóstico, levantamiento de requerimientos, gestión del tablero Kanban en GitHub, diseño y desarrollo del prototipo en 9 semanas. |
 | **Usuario Final: Estudiante** | Estudiantes de **INACAP Sede Maipú** | Ingresan con su usuario de la App de INACAP (que ya identifica su RUT y su sede), reciben las alertas de Sede Maipú y reportan anegamientos del entorno. |
 | **Usuario Final: Docente** | Docentes de **INACAP Sede Maipú** | Reciben confirmación oportuna sobre la modalidad de sus clases (presencial u online) y el estado de los accesos a la sede. |
@@ -179,7 +179,7 @@ Bajo este modelo, la adopción de herramientas de productividad cognitiva y acel
 | Hito | Semana | Descripción del Entregable | Fecha Comprometida | Estado Actual |
 |---|---|---|---|---|
 | **Hito 1** | **Semana 1** | Configuración de tablero **Kanban en GitHub** (`Alerta Sede – Kanban`), Diagnóstico (5 Porqués) y Antecedentes (Tarjetas #14 y #15). | 29/10/2026 | **Terminado** |
-| **Hito 2** | **Semana 2** | Levantamiento de Datos, Historias de Usuario (`HDU_Inacap.xlsx`), Costos vs. Presupuesto y Entrega **Evaluación Sumativa 01**. | 05/11/2026 | **En Revisión** |
+| **Hito 2** | **Semana 2** | Levantamiento de Datos, Historias de Usuario (`HDU_Inacap.xlsx`), Costos vs. Presupuesto y Entrega **Evaluación Sumativa 01**. | 05/11/2026 | **Terminado** |
 | **Hito 3** | **Semana 4** | Diseño de Arquitectura, Base de Datos SQL y Motor de Monitoreo Climático Hiperlocal (Etapa II · Parte A). | 19/11/2026 | **Por Hacer** |
 | **Hito 4** | **Semana 6** | Prototipo Funcional del Simulador App INACAP (Identificación por Sesión/RUT, Aprobación 2 Clics y Reportes con Foto) (Etapa II · Parte B). | 03/12/2026 | **Por Hacer** |
 | **Hito 5** | **Semana 8** | Pruebas de Integración, Simulacro de Temporal en Sede Maipú y Auditoría de Seguridad TI (Etapa III · Parte A). | 17/12/2026 | **Por Hacer** |
@@ -423,14 +423,14 @@ Bajo este ecosistema, la activación de una suspensión de actividades presencia
 
 | Dimensión | **Kanban (Seleccionada)** | **Scrum** | **Cascada (Waterfall)** |
 |---|---|---|---|
-| **Flujo de Trabajo** | Flujo continuo visual con límites de trabajo en curso (WIP Limits = 2): `Por Hacer`, `En Progreso` (Análisis y Diagnóstico), `En Revisión` y `Terminado`. | Iteraciones cerradas (*Sprints* de 2 a 4 semanas) con eventos fijos. | Secuencial y rígido; no avanza a la siguiente fase hasta cerrar la anterior. |
-| **Idoneidad para Plan de 9 Semanas** | **Alta:** Permite controlar semana a semana el avance de las 9 semanas y validar cada tarjeta con el docente. | **Media:** Exige roles separados (*Product Owner*, *Scrum Master*, *Developers*) que resultan sobrecargados en equipos pequeños. | **Baja:** Poca capacidad de respuesta ante ajustes solicitados por el profesor en clases. |
-| **Punto de Revisión Docente** | Columna de control **`En Revisión`** donde cada entregable es revisado y retroalimentado por el docente antes de considerarse aprobado. | Solo al final del Sprint (*Sprint Review*). | Solo al término del semestre. |
+| **Flujo de Trabajo** | Flujo continuo visual estructurado estrictamente en las 3 columnas del modelo Kanban estándar: **Por hacer**, **Haciendo** (con límite WIP = 2), y **Terminado**. | Iteraciones cerradas (*Sprints* de 2 a 4 semanas) con eventos fijos. | Secuencial y rígido; no avanza a la siguiente fase hasta cerrar la anterior. |
+| **Idoneidad para Plan de 9 Semanas** | **Alta:** Permite controlar semana a semana el avance continuo sin burocracia ni sobrecarga de ceremonias. | **Media:** Exige roles separados (*Product Owner*, *Scrum Master*, *Developers*) que resultan sobrecargados en proyectos individuales. | **Baja:** Poca capacidad de respuesta ante ajustes sobre la marcha. |
+| **Control de Calidad / Criterio de Término** | Transición directa a la columna **Terminado** una vez cumplido el 100% de la *Definition of Done* (DoD) y los criterios de aceptación técnicos de cada tarjeta. | Solo al final del Sprint (*Sprint Review*). | Solo al término de la fase de pruebas al final del proyecto. |
 
 #### b. Selección y Justificación de la Metodología + Enfoque de Ingeniería Aumentada
 
 1. **Gestión Visual de Flujo Continuo con Kanban en GitHub:**  
-   Se selecciona **Kanban** apoyado en **GitHub Projects & Issues** porque permite gestionar de forma visual y transparente las **9 semanas del proyecto** desde el diagnóstico inicial: cada actividad de levantamiento, análisis y especificación es un ítem de trabajo con su propio checklist, trazabilidad documental y estado de avance visible (`Por Hacer`, `En Progreso`, `En Revisión Docente`, `Terminado`).
+   Se selecciona **Kanban** apoyado en **GitHub Projects & Issues** porque permite gestionar de forma visual y transparente las **9 semanas del proyecto** mediante el tablero estándar de 3 columnas (**Por hacer**, **Haciendo**, **Terminado**): cada actividad del diagnóstico es una tarjeta con su propio checklist técnico y se mueve a **Terminado** una vez completados sus criterios de aceptación, aplicando límites de trabajo en curso (WIP Limits = 2) en la columna **Haciendo** para evitar la sobrecarga de tareas simultáneas.
 
 2. **Marco Metodológico de Ingeniería de Software Aumentada (AI-Augmented Engineering):**  
    Para optimizar los tiempos de ciclo y asegurar la entrega oportuna de los hitos académicos en 9 semanas, el proyecto adopta la **Ingeniería de Software Aumentada**. Este paradigma metodológico incorpora:
