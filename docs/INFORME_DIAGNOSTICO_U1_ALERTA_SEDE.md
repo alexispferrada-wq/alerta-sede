@@ -52,16 +52,16 @@ Siguiendo la **Guía ABPro Unidad 1** de INACAP, antes de escribir código o dis
 
 #### a. Objetivo del Proyecto
 
-* **Objetivo General:**  
-  Diseñar y desarrollar, en un plazo de **9 semanas**, un sistema integral de alerta temprana ante contingencias del entorno (**lluvias torrenciales y anegamientos, protestas y cortes viales, accidentes de tránsito, noticias comunales y reportes colaborativos de alumnos**) para **INACAP Sede Maipú**, integrado al flujo de la **App de INACAP** (mediante un simulador funcional), que articule un flujo de escalamiento institucional con doble botón (Administrador de Sede y Vicerrector) y aproveche la sesión institucional del propio usuario (asociada a su RUT y sede) para comunicar decisiones preventivas antes del traslado hacia la sede.
+* **Objetivo General (OG):**  
+  Diseñar y especificar la arquitectura de software de **Alerta Sede**, un sistema integral de alerta temprana ante contingencias críticas del entorno perimetral (**lluvias torrenciales y anegamientos, protestas y cortes viales, accidentes de tránsito, noticias comunales y reportes colaborativos de alumnos**) para **INACAP Sede Maipú**, integrado al ecosistema móvil de la comunidad educativa, que articule un flujo de escalamiento institucional con Doble Botón (Principio de Doble Control: Administrador de Operaciones y Vicerrector de Sede) y aproveche la identidad institucional del usuario para comunicar resoluciones preventivas certificadas en menos de 2 segundos antes del inicio del traslado hacia la sede.
 
-* **Objetivos Específicos:**
-  1. **Aprovechar la sesión institucional de la App de INACAP:** Utilizar el mismo usuario autenticado de INACAP (que ya vincula el RUT, rol y pertenencia a **Sede Maipú**) para segmentar las alertas por sede sin registros paralelos.
-  2. **Monitorear variables multi-riesgo del perímetro de la sede:** Integrar fuentes de datos abiertas para precipitaciones y viento (Open-Meteo), APIs de estado de tránsito/Metro y canales de noticias comunales de Maipú.
-  3. **Habilitar el canal de reportes ciudadanos de estudiantes y docentes:** Permitir que los alumnos en tránsito envíen reportes con fotografía georreferenciada categorizados en: *Lluvias/Inundación*, *Protestas/Manifestaciones*, *Accidentes Viales* y *Fallas de Metro/Buses*.
-  4. **Implementar el flujo de escalamiento con doble botón (Doble Control):** Proveer la interfaz móvil para que el Administrador de Sede tome la determinación operativa (1.° Botón) y el Vicerrector de Sede autorice institucionalmente el despacho masivo (2.° Botón con FaceID).
-  5. **Evaluar el nivel de riesgo y asistir la redacción de comunicados:** Clasificar el semáforo de riesgo en **Verde**, **Amarillo** o **Rojo** y proveer un módulo de síntesis asistida de comunicados oficiales con supervisión humana (*Human-in-the-Loop*).
-  6. **Gestionar y optimizar el esfuerzo técnico mediante Ingeniería Aumentada y Kanban:** Controlar rigurosamente **108 Horas-Hombre (HH)** en 9 semanas, acelerando tareas rutinarias de desarrollo, pruebas y documentación con herramientas de productividad técnica sin comprometer la rigurosidad ni la ciberseguridad.
+* **Objetivos Específicos (OE):**
+  1. **OE 1 (Autenticación y Segmentación RBAC):** *Diseñar e integrar el mecanismo de autenticación y control de acceso basado en roles (RBAC)*, utilizando la identidad institucional de INACAP (RUT y sede) para segmentar vistas y permisos (`Estudiante`, `Docente`, `Administrador de Operaciones`, `Vicerrector de Sede`) sin requerir registros externos ni almacenar credenciales sensibles.
+  2. **OE 2 (Ingesta y Monitoreo Multi-Riesgo Perimetral):** *Diseñar e implementar el módulo de ingesta y consolidación de datos perimetrales en tiempo real*, centralizando los 5 pilares críticos del entorno de Sede Maipú (precipitaciones Open-Meteo, bloqueos en Av. Pajaritos / Metro Bueras, accidentes en Vespucio Sur, alertas Senapred y reportes de la comunidad).
+  3. **OE 3 (Gobernanza y Escalamiento Institucional con Doble Botón):** *Implementar el flujo de gobernanza y escalamiento jerárquico bajo el Principio de Doble Control (Four-Eyes Principle)*, estructurando el 1.° Botón de Determinación Operativa para el Administrador de Sede y el 2.° Botón de Autorización Directiva con validación biométrica FaceID para el Vicerrector, garantizando el no repudio y la trazabilidad bajo la Ley N° 21.663.
+  4. **OE 4 (Difusión Masiva Push de Baja Latencia):** *Desarrollar el subsistema de notificación push masiva de alta concurrencia y baja latencia*, asegurando la entrega inmediata de la alerta oficial certificada (con doble firma institucional y canalización a Teams) a 4.120 alumnos y 182 docentes en menos de 2.0 segundos.
+  5. **OE 5 (Red Colaborativa de Alumnos y Feed en Tiempo Real):** *Habilitar el canal de comunicación bidireccional y crowdsourcing verificado*, permitiendo a estudiantes y docentes en trayecto reportar incidentes con evidencia fotográfica geolocalizada y consultar el estado perimetral en un feed comunitario filtrable.
+  6. **OE 6 (Gestión del Ciclo de Vida y Productividad Técnica):** *Planificar, gestionar y verificar el esfuerzo técnico mediante metodología ágil Kanban y el modelo de Ingeniería de Software Aumentada*, controlando rigurosamente **108 Horas-Hombre (HH) netas** distribuidas en 9 semanas exactas, asegurando la calidad con criterios de aceptación Gherkin y respetando el presupuesto planificado de $2.079.000 CLP.
 
 #### b. Alcance
 
@@ -263,28 +263,34 @@ Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **4 Épicas** y **7 Hi
 
 #### c. Requerimientos Funcionales (RF)
 
-| Código | Nombre | Descripción del Requerimiento Funcional | Prioridad |
-|---|---|---|---|
-| **RF01** | Identificación Institucional RBAC | El sistema debe autenticar al usuario y adaptar la vista según su rol (`Estudiante`, `Docente`, `Administrador de Sede`, `Vicerrector`). | Must Have |
-| **RF02** | Ingesta Multi-Incidente | El sistema debe centralizar datos de lluvia (Open-Meteo), incidentes de tránsito/Metro, protestas y noticias comunales de Maipú. | Must Have |
-| **RF03** | Evaluación y Semáforo de Riesgo | El sistema debe consolidar las variables de riesgo del perímetro y asignar el estado Verde, Amarillo o Rojo. | Must Have |
-| **RF04** | 1.° Botón: Determinación Operativa | El Administrador de Sede debe poder ejecutar el 1.° botón para formular la propuesta de contingencia y elevarla a Vicerrectoría. | Must Have |
-| **RF05** | 2.° Botón: Autorización de Vicerrectoría | El Vicerrector debe poder visar la solicitud en su App móvil ejecutando el 2.° botón con biometría para gatillar el despacho masivo. | Must Have |
-| **RF06** | Notificación Push Masiva en App INACAP | El sistema debe entregar la alerta certificada en menos de 2 segundos a los usuarios de Sede Maipú. | Must Have |
-| **RF07** | Feed de Reportes de Alumnos con Foto | Los estudiantes y docentes deben poder enviar y visualizar reportes geolocalizados categorizados (lluvia, protesta, choque, metro). | Should Have |
-| **RF08** | Filtros por Categoría de Contingencia | La App debe permitir filtrar avisos por *Todas*, *Clima*, *Tránsito*, *Protestas* y *Noticias*. | Should Have |
-| **RF09** | Auditoría y Registro Inmutable | Cada determinación y autorización debe registrarse con marca de tiempo y RUT autorizador bajo la Ley N° 21.663 y Decreto N° 7. | Must Have |
+Los requerimientos funcionales especifican el comportamiento, las acciones y las transformaciones de datos que el sistema **Alerta Sede** debe ejecutar obligatoriamente para cumplir los Objetivos del Negocio:
 
-#### d. Requerimientos No Funcionales (RNF)
+| Código | Nombre del Requerimiento | Descripción Técnica Detallada (IEEE 830 / ISO 29148) | Objetivo Específico | Prioridad MoSCoW |
+|---|---|---|:---:|:---:|
+| **RF01** | Autenticación y Control de Acceso RBAC | El sistema debe autenticar al usuario mediante sus credenciales institucionales INACAP y segmentar sus permisos y vistas según su rol (`Estudiante`, `Docente`, `Administrador de Operaciones`, `Vicerrector de Sede`), filtrando automáticamente por Sede Maipú. | **OE 1** | **Must Have** |
+| **RF02** | Ingesta de Datos Multi-Riesgo (5 Pilares) | El sistema debe recolectar y centralizar continuamente datos de 5 vectores: 1) Lluvia/Viento (Open-Meteo), 2) Protestas en Pajaritos/Metro Bueras, 3) Accidentes en Vespucio Sur, 4) Avisos Senapred/Comunales, y 5) Reportes en terreno. | **OE 2** | **Must Have** |
+| **RF03** | Evaluación y Semáforo de Riesgo | El sistema debe consolidar las variables perimetrales y calcular el índice de riesgo de traslado asignando un estado visual: Verde (Normal), Amarillo (Preventivo) o Rojo (Contingencia Crítica). | **OE 2** | **Must Have** |
+| **RF04** | 1.° Botón: Determinación Operativa | El sistema debe permitir al Administrador de Sede presionar `[⚡ 1.° BOTÓN: DETERMINAR Y ELEVAR]`, generando la solicitud formal #2026-088 y colocándola en estado *"Pendiente de Visación"*. | **OE 3** | **Must Have** |
+| **RF05** | 2.° Botón: Autorización con FaceID | El sistema debe permitir al Vicerrector de Sede visar la solicitud en su App («Modo Dirección») y ejecutar `[🛡️ 2.° BOTÓN: AUTORIZAR SUSPENSIÓN Y DESPACHAR]` validado mediante biometría FaceID/Huella. | **OE 3** | **Must Have** |
+| **RF06** | Despacho Push Masivo Certificado | El sistema debe gatillar el despacho masivo de la notificación push oficial a los 4.120 alumnos y 182 docentes en menos de 2 segundos, mostrando la doble firma (Operaciones + Vicerrectoría) y enlace a Teams. | **OE 4** | **Must Have** |
+| **RF07** | Feed Comunitario de Incidentes Filtrable | El sistema debe desplegar un muro en vivo de contingencias del perímetro de Maipú con selector de filtros por categoría (*Todas*, *Lluvia*, *Protestas*, *Tránsito*, *Noticias*, *Comunidad*). | **OE 5** | **Should Have** |
+| **RF08** | Módulo de Reporte Ciudadano con Foto | El sistema debe permitir a los alumnos en trayecto reportar incidentes capturando una fotografía geolocalizada con descripción, validando que el GPS se ubique en el perímetro de 1.5 km de Sede Maipú. | **OE 5** | **Should Have** |
+| **RF09** | Registro Inmutable de Auditoría (Ley 21.663) | El sistema debe registrar en una bitácora inmutable cada determinación y autorización de crisis, capturando marca temporal RFC 3161, RUT autorizador, hash SHA-256 de la resolución e IP de origen. | **OE 3 / OE 6** | **Must Have** |
 
-| Código | Categoría | Especificación del Requerimiento No Funcional |
-|---|---|---|
-| **RNF01** | **Usabilidad** | La interfaz debe simular fielmente la experiencia móvil de la App de INACAP (*Mobile-First*), permitiendo al Administrador de Sede aprobar una alerta en máximo 2 clics. |
-| **RNF02** | **Rendimiento** | La consulta de alertas activas debe responder en menos de 2 segundos en conexiones móviles estándar. |
-| **RNF03** | **Seguridad y Roles** | El acceso a las funciones debe estar restringido por rol institucional (`Estudiante`, `Docente`, `Administrador de Sede`, `Administrador TI`). |
-| **RNF04** | **Privacidad del RUT** | El RUT y la sede del perfil institucional se utilizarán internamente para segmentar alertas y no se expondrán públicamente a otros estudiantes. |
-| **RNF05** | **Interoperabilidad** | El módulo de envío de notificaciones debe usar el patrón de diseño **Adaptador** para permitir conectar la App oficial de INACAP en el futuro sin reescribir el sistema. |
-| **RNF06** | **Almacenamiento** | Las fotografías de reportes de terreno deben comprimirse antes de guardarse y depurarse automáticamente a los 30 días. |
+#### d. Requerimientos No Funcionales (RNF) Clasificados bajo Norma ISO/IEC 25010
+
+Los requerimientos no funcionales definen los atributos de calidad, rendimiento y restricciones operacionales del software, estructurados conforme a las 8 características del estándar internacional **ISO/IEC 25010 (System and Software Quality Models)**:
+
+| Código | Característica ISO/IEC 25010 | Subcaracterística | Especificación Cuantitativa y Criterio de Medición | Objetivo Específico |
+|---|---|---|---|:---:|
+| **RNF01** | **Eficiencia de Desempeño** | Comportamiento temporal | **Latencia Push < 2.0 segundos:** El despacho masivo de la alerta oficial debe ser recibido por al menos el 95% de los 4.120 dispositivos activos en un tiempo menor o igual a 2 segundos tras la autorización biométrica del Vicerrector. | **OE 4** |
+| **RNF02** | **Eficiencia de Desempeño** | Capacidad / Concurrencia | **Soporte de Concurrencia:** La API de consulta del feed debe soportar un peak simultáneo de al menos 4.500 peticiones concurrentes durante los primeros 15 minutos posteriores a una alerta roja sin exceder 500 ms de respuesta. | **OE 4** |
+| **RNF03** | **Seguridad** | Confidencialidad y No Repudio | **Cifrado y Biometría:** Cifrado en tránsito mediante TLS 1.3 y en reposo mediante AES-256. El 2.° Botón del Vicerrector exige autenticación biométrica FaceID (LocalAuthentication) con registro de no repudio bajo la Ley N° 21.663. | **OE 1 / OE 3** |
+| **RNF04** | **Seguridad** | Protección de la Privacidad | **Privacidad Estudiantil (Ley N° 19.628):** Los reportes fotográficos de estudiantes deben depurar automáticamente los metadatos EXIF del dispositivo y anonimizar la identidad pública del estudiante emisor en el feed comunitario. | **OE 1 / OE 5** |
+| **RNF05** | **Usabilidad** | Reconocimiento y Eficiencia | **Regla de los 2 Clics:** La interfaz móvil debe permitir tanto al Administrador de Sede como al Vicerrector completar sus respectivos flujos de determinación y visación en máximo 2 toques de pantalla desde la recepción de la notificación. | **OE 3** |
+| **RNF06** | **Fiabilidad** | Disponibilidad y Tolerancia a Fallos | **Disponibilidad 99.5%:** El sistema debe mantenerse operativo durante temporales y eventos críticos. Ante caída de APIs externas de tráfico o clima, debe utilizar el último valor en caché (TTL 10 min) e informar el modo contingencia. | **OE 2** |
+| **RNF07** | **Mantenibilidad** | Modularidad y Reusabilidad | **Arquitectura Limpia (Clean Architecture):** El software debe estructurarse mediante capas desacopladas con patrones Adaptador y Observador, facilitando la incorporación de nuevas APIs o sedes sin reescribir la lógica central. | **OE 6** |
+| **RNF08** | **Portabilidad** | Adaptabilidad y Compatibilidad | **Compatibilidad Móvil Multiplataforma:** La interfaz cliente debe funcionar sin alteraciones visuales en iOS 16+ y Android 12+, adaptándose a anchos de pantalla desde 375 px (iPhone SE) hasta 430 px (iPhone Pro Max). | **OE 1 / OE 5** |
 
 #### e. Criterios de Aceptación (Formato Gherkin: Dado / Cuando / Entonces)
 
@@ -295,26 +301,21 @@ Siguiendo la Actividad 3 de la Guía ABPro U1, se definen **4 Épicas** y **7 Hi
 | **HDU-03 / HDU-04** | Aprobación directiva y recepción en la App | **Dado** que existe una recomendación pendiente en el panel directivo, **Cuando** el Administrador de Sede pulsa *"Aprobar y Enviar"*, **Entonces** el aviso se publica de inmediato en la bandeja del simulador de la App de INACAP de los estudiantes y docentes de Sede Maipú. |
 | **HDU-05** | Subida de foto de calle anegada | **Dado** que un alumno detecta inundación en el paradero de Av. Pajaritos frente a la sede, **Cuando** adjunta una foto y comentario breve desde la App, **Entonces** el sistema comprime la imagen y publica el reporte con fecha y hora. |
 
-#### e.1. Matriz de Trazabilidad de Requerimientos vs. Necesidades del Negocio (RTM) (Criterio 1.1.3.9)
+#### e.1. Matriz de Trazabilidad Tridimensional de Requerimientos (RTM) (Criterio 1.1.3.9)
 
-La siguiente **Matriz de Trazabilidad de Requerimientos (Requirements Traceability Matrix - RTM)** demuestra la alineación biunívoca entre cada requerimiento de software (funcional y no funcional), las necesidades del negocio de INACAP Sede Maipú y la causa raíz identificada en el diagnóstico:
+La siguiente **Matriz de Trazabilidad de Requerimientos (Requirements Traceability Matrix - RTM)** demuestra la coherencia de ingeniería entre cada Objetivo Específico (OE), Historia de Usuario (HDU), Requerimiento Funcional (RF), Requerimiento No Funcional (RNF bajo ISO 25010) y la Causa Raíz mitigada:
 
-| Código Req. | Tipo de Requerimiento | Descripción Sintética | Necesidad del Negocio Vinculada | Objetivo del Proyecto Vinculado | Causa Raíz Mitigada (5 Porqués) |
-|---|---|---|---|---|---|
-| **RF01** | Funcional | Identificación Institucional RBAC | Acceso transparente sin fricción | Obj. Específico 1 (Integración) | Falta de canal institucional personalizado |
-| **RF02** | Funcional | Consola de Monitoreo Multi-Riesgo | Detección perimetral temprana | Obj. General y Específico 1 | Ceguera situacional ante múltiples eventos |
-| **RF03** | Funcional | 1.° Botón Determinación Operativa | Evaluación técnica de terreno | Obj. Específico 2 (Escalamiento) | Ausencia de protocolo formal de propuesta |
-| **RF04** | Funcional | 2.° Botón Autorización Vicerrector | Respaldo y visación jurídica | Obj. Específico 2 (Doble Control) | Riesgo de decisiones unilaterales erróneas |
-| **RF05** | Funcional | Notificación Push Masiva (<2s) | Comunicación oportuna a la sede | Obj. General y Específico 3 | Avisos tardíos cuando el alumno ya viajó |
-| **RF06** | Funcional | Feed Comunitario Categorizado | Visibilidad de rutas y paraderos | Obj. Específico 4 (Colaboración) | Desconocimiento del estado real del transporte |
-| **RF07** | Funcional | Reportes con Foto Geolocalizada | Evidencia ciudadana verificable | Obj. Específico 4 (Crowdsourcing) | Dependencia exclusiva de canales tradicionales |
-| **RF08** | Funcional | Auditoría y Registro de Decisiones | Trazabilidad bajo Ley N° 21.663 | Obj. Específico 2 (Seguridad TI) | Falta de bitácora formal de contingencia |
-| **RNF01** | No Funcional | Rendimiento (Latencia Push < 2s) | Certidumbre inmediata al alumno | Obj. General (Oportunidad) | Notificaciones desfasadas |
-| **RNF02** | No Funcional | Escalabilidad (4.120 usuarios) | Soportar peak simultáneo | Obj. Específico 3 (Disponibilidad) | Caída de servidores en emergencias |
-| **RNF03** | No Funcional | Seguridad (Cifrado TLS 1.3 / AES) | Protección de datos de estudiantes | Obj. Específico 2 (Ciberseguridad) | Vulnerabilidad ante interceptación de datos |
-| **RNF04** | No Funcional | Disponibilidad (99.9% Uptime) | Operación continua en tormentas | Obj. General (Continuidad) | Inaccesibilidad de plataformas de aviso |
-| **RNF05** | No Funcional | Integridad y No Repudio (FaceID) | Garantía legal de la resolución | Obj. Específico 2 (Gobernanza) | Desconocimiento de quién ordenó la suspensión |
-| **RNF06** | No Funcional | Usabilidad Móvil (Heurísticas UX) | Adopción fácil en smartphones | Obj. Específico 3 (Experiencia) | Interfaces engorrosas y poco claras |
+| Código Req. | Tipo | Descripción Sintética | Objetivo Específico | Historia de Usuario | Requerimiento No Funcional Asociado | Causa Raíz Mitigada (5 Porqués) |
+|---|---|---|:---:|:---:|---|---|
+| **RF01** | Funcional | Identificación Institucional RBAC | **OE 1** | **HDU-01** | RNF03 (Seguridad RBAC) / RNF04 (Privacidad) | Falta de segmentación por sede en canales actuales |
+| **RF02** | Funcional | Ingesta Multi-Riesgo (5 Pilares) | **OE 2** | **HDU-02** | RNF06 (Fiabilidad Fallback) / RNF07 (Adaptadores) | Ceguera situacional ante múltiples eventos |
+| **RF03** | Funcional | Semáforo de Riesgo Perimetral | **OE 2** | **HDU-02** | RNF05 (Usabilidad Visual) | Carencia de umbrales cuantitativos de decisión |
+| **RF04** | Funcional | 1.° Botón Determinación Operativa | **OE 3** | **HDU-03** | RNF05 (Regla de 2 Clics) / RNF03 (Auditoría) | Ausencia de protocolo formal de propuesta |
+| **RF05** | Funcional | 2.° Botón Autorización Vicerrector | **OE 3** | **HDU-04** | RNF03 (Biometría FaceID) / RNF05 (No Repudio) | Riesgo de decisiones unilaterales sin respaldo legal |
+| **RF06** | Funcional | Notificación Push Masiva (<2s) | **OE 4** | **HDU-05** | RNF01 (Latencia < 2s) / RNF02 (4.500 usuarios) | Avisos tardíos cuando el alumno ya viajó |
+| **RF07** | Funcional | Feed Comunitario de Incidentes | **OE 5** | **HDU-06** | RNF08 (Compatibilidad Móvil) | Desconocimiento del estado real del transporte |
+| **RF08** | Funcional | Reportes con Foto Geolocalizada | **OE 5** | **HDU-06** | RNF04 (Depuración EXIF) / RNF06 (Compresión) | Dependencia exclusiva de canales tradicionales |
+| **RF09** | Funcional | Auditoría Inmutable (Ley 21.663) | **OE 3 / OE 6** | **HDU-07** | RNF03 (SHA-256) / RNF07 (Mantenibilidad) | Falta de bitácora formal ante contingencias |
 
 
 #### f. Prototipado y Mockups Móviles del Ecosistema Multi-Riesgo y Flujo de Escalamiento (Doble Botón)
