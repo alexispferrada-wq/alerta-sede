@@ -84,7 +84,7 @@ Siguiendo la **Guía ABPro Unidad 1** de INACAP, antes de escribir código o dis
 | Categoría / Rol | Actor / Interesado | Interés y Participación en el Proyecto |
 |---|---|---|
 | **Cliente / Sponsor** | Administración de **INACAP Sede Maipú** | Autoridad encargada de decidir y comunicar alertas preventivas o cambios a modalidad online ante emergencias climáticas. |
-| **Docente Guía / Asesor** | **Manuel Esteban Rojas Villarroel** | Acompañamiento metodológico clase a clase y revisión de las tarjetas del tablero Kanban (`En prueba` → `Terminado`). |
+| **Docente Guía / Asesor** | **Manuel Esteban Rojas Villarroel** | Acompañamiento metodológico clase a clase, retroalimentación formativa y validación de los entregables del proyecto. |
 | **Equipo Responsable** | **Alexis Ferrada Pérez** | Diagnóstico, levantamiento de requerimientos, gestión del tablero Kanban en GitHub, diseño y desarrollo del prototipo en 9 semanas. |
 | **Usuario Final: Estudiante** | Estudiantes de **INACAP Sede Maipú** | Ingresan con su usuario de la App de INACAP (que ya identifica su RUT y su sede), reciben las alertas de Sede Maipú y reportan anegamientos del entorno. |
 | **Usuario Final: Docente** | Docentes de **INACAP Sede Maipú** | Reciben confirmación oportuna sobre la modalidad de sus clases (presencial u online) y el estado de los accesos a la sede. |
@@ -212,21 +212,18 @@ Para levantar requerimientos reales y alineados con la operación de **INACAP Se
 #### Instrumento 3: Observación en Terreno (Perímetro de INACAP Sede Maipú)
 * **Objetivo:** Identificar las zonas de acumulación de agua lluvia en los accesos peatonales y paraderos colindantes a la sede para contextualizar los reportes fotográficos.
 
-#### a. Cronograma General del Proyecto (9 Semanas Exactas en Tablero Kanban)
+#### a. Cronograma General del Proyecto (9 Semanas)
 
-El proyecto tiene una duración total de **9 semanas (63 días corridos, desde el 22 de octubre hasta el 24 de diciembre de 2026)** y se controla en **GitHub Projects** mediante el tablero **`Alerta Sede – Kanban`** (`Por hacer`, `En análisis`, `En desarrollo`, `En prueba`, `Terminado`):
+El proyecto Alerta Sede tiene una duración total de **9 semanas (63 días corridos, desde el 22 de octubre hasta el 24 de diciembre de 2026)**, estructurado de forma secuencial e iterativa conforme al ciclo de vida del proyecto y las fases formativas institucionales:
 
-| Semana | Tarea / Fase del Proyecto (Tarjetas Kanban) | Inicio | Fin | Duración | Dependencias | Estado Kanban |
-|---|---|---|---|---|---|---|
-| **Semana 1** | **Etapa I · Diagnóstico Inicial:** Problemática, 5 Porqués y Antecedentes (Tarjetas #14 y #15) | 22/10/2026 | 29/10/2026 | 7 días (1 sem) | Ninguna | **Terminado** |
-| **Semana 2** | **Etapa I · Especificación y Entrega U1:** Entrevistas, HDU, Costos vs. Presupuesto e Informe Sumativa 01 (Tarjetas #16, #17 y #18) | 30/10/2026 | 05/11/2026 | 7 días (1 sem) | Semana 1 | **En prueba / Entrega** |
-| **Semana 3** | **Etapa II · Diseño Técnico y Base de Datos:** Esquema relacional SQL (usuarios INACAP, umbrales, avisos, reportes) | 06/11/2026 | 12/11/2026 | 7 días (1 sem) | Semana 2 | **Por hacer** |
-| **Semana 4** | **Etapa II · Motor de Riesgo Climático:** Integración horaria con Open-Meteo y cálculo de semáforo para Sede Maipú | 13/11/2026 | 19/11/2026 | 7 días (1 sem) | Semana 3 | **Por hacer** |
-| **Semana 5** | **Etapa II · Simulador App INACAP y Sesión:** Reconocimiento automático de usuario/RUT de Sede Maipú y bandeja de alertas | 20/11/2026 | 26/11/2026 | 7 días (1 sem) | Semana 4 | **Por hacer** |
-| **Semana 6** | **Etapa II · Consola Directiva y Reportes:** Aprobación en 2 clics del Administrador de Sede y subida de fotos del perímetro | 27/11/2026 | 03/12/2026 | 7 días (1 sem) | Semana 5 | **Por hacer** |
-| **Semana 7** | **Etapa III · Pruebas Funcionales y Simulacro:** Ensayo de escenarios de tormenta, ajuste de umbrales TI y validación de roles | 04/12/2026 | 10/12/2026 | 7 días (1 sem) | Semana 6 | **Por hacer** |
-| **Semana 8** | **Etapa III · Auditoría de Seguridad y QA:** Verificación de privacidad de datos, logs de auditoría y corrección de defectos | 11/12/2026 | 17/12/2026 | 7 días (1 sem) | Semana 7 | **Por hacer** |
-| **Semana 9** | **Etapa III · Cierre y Defensa Final:** Documentación final, cierre del tablero Kanban y presentación ante comisión | 18/12/2026 | 24/12/2026 | 7 días (1 sem) | Semana 8 | **Por hacer** |
+| Tarea / Fase del Proyecto | Inicio | Fin | Duración | Dependencias |
+|---|---|---|---|---|
+| **Fase 1: Definición del Proyecto y Diagnóstico de Causa Raíz** (Semana 1) | 22/10/2026 | 29/10/2026 | 7 días (1 sem) | Ninguna |
+| **Fase 2: Levantamiento de Requerimientos y Datos de Interés** (Semana 2) | 30/10/2026 | 05/11/2026 | 7 días (1 sem) | Fase 1: Definición del Proyecto |
+| **Fase 3: Especificación de Necesidades y Prototipado del Flujo** (Semanas 3-4) | 06/11/2026 | 19/11/2026 | 14 días (2 sem) | Fase 2: Levantamiento de Requerimientos |
+| **Fase 4: Diseño de Arquitectura, Integración de Fuentes y Seguridad** (Semanas 5-6) | 20/11/2026 | 03/12/2026 | 14 días (2 sem) | Fase 3: Especificación de Necesidades |
+| **Fase 5: Verificación Técnica, Auditoría QA y Simulacros de Crisis** (Semanas 7-8) | 04/12/2026 | 17/12/2026 | 14 días (2 sem) | Fase 4: Diseño de Arquitectura |
+| **Fase 6: Consolidación, Cierre del Proyecto y Defensa Final** (Semana 9) | 18/12/2026 | 24/12/2026 | 7 días (1 sem) | Fase 5: Verificación Técnica |
 
 ---
 
@@ -395,14 +392,14 @@ Bajo este ecosistema, la activación de una suspensión de actividades presencia
 
 | Dimensión | **Kanban (Seleccionada)** | **Scrum** | **Cascada (Waterfall)** |
 |---|---|---|---|
-| **Flujo de Trabajo** | Continuo a través de un tablero visual con 5 columnas (`Por hacer`, `En análisis`, `En desarrollo`, `En prueba`, `Terminado`). | Iteraciones cerradas (*Sprints* de 2 a 4 semanas) con eventos fijos. | Secuencial y rígido; no avanza a la siguiente fase hasta cerrar la anterior. |
+| **Flujo de Trabajo** | Flujo continuo visual con límites de trabajo en curso (WIP Limits = 2): `Por Hacer`, `En Progreso` (Análisis y Diagnóstico), `En Revisión` y `Terminado`. | Iteraciones cerradas (*Sprints* de 2 a 4 semanas) con eventos fijos. | Secuencial y rígido; no avanza a la siguiente fase hasta cerrar la anterior. |
 | **Idoneidad para Plan de 9 Semanas** | **Alta:** Permite controlar semana a semana el avance de las 9 semanas y validar cada tarjeta con el docente. | **Media:** Exige roles separados (*Product Owner*, *Scrum Master*, *Developers*) que resultan sobrecargados en equipos pequeños. | **Baja:** Poca capacidad de respuesta ante ajustes solicitados por el profesor en clases. |
-| **Punto de Revisión Docente** | Columna dedicada **`En prueba`** donde cada entregable espera el visto bueno del docente antes de pasar a `Terminado`. | Solo al final del Sprint (*Sprint Review*). | Solo al término del semestre. |
+| **Punto de Revisión Docente** | Columna de control **`En Revisión`** donde cada entregable es revisado y retroalimentado por el docente antes de considerarse aprobado. | Solo al final del Sprint (*Sprint Review*). | Solo al término del semestre. |
 
 #### b. Selección y Justificación de la Metodología + Enfoque de Ingeniería Aumentada
 
 1. **Gestión Visual de Flujo Continuo con Kanban en GitHub:**  
-   Se selecciona **Kanban** apoyado en **GitHub Projects & Issues** (`Alerta Sede – Kanban`) porque permite gestionar de forma visual y transparente las **9 semanas del proyecto** desde cero: cada actividad del diagnóstico y cada futura funcionalidad del software es una tarjeta con su propio checklist, bitácora de comentarios y estado visible (`Por hacer`, `En análisis`, `En desarrollo`, `En prueba`, `Terminado`).
+   Se selecciona **Kanban** apoyado en **GitHub Projects & Issues** porque permite gestionar de forma visual y transparente las **9 semanas del proyecto** desde el diagnóstico inicial: cada actividad de levantamiento, análisis y especificación es un ítem de trabajo con su propio checklist, trazabilidad documental y estado de avance visible (`Por Hacer`, `En Progreso`, `En Revisión Docente`, `Terminado`).
 
 2. **Marco Metodológico de Ingeniería de Software Aumentada (AI-Augmented Engineering):**  
    Para optimizar los tiempos de ciclo y asegurar la entrega oportuna de los hitos académicos en 9 semanas, el proyecto adopta la **Ingeniería de Software Aumentada**. Este paradigma metodológico incorpora:
