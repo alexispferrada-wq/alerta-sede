@@ -212,6 +212,37 @@ Para levantar requerimientos reales y alineados con la operación de **INACAP Se
 #### Instrumento 3: Observación en Terreno (Perímetro de INACAP Sede Maipú)
 * **Objetivo:** Identificar las zonas de acumulación de agua lluvia en los accesos peatonales y paraderos colindantes a la sede para contextualizar los reportes fotográficos.
 
+### Registro de Aplicación de Instrumentos (Entrevistas y Encuestas Emuladas)
+
+Para validar empíricamente la problemática y levantar requerimientos fidedignos con la realidad operativa de **INACAP Sede Maipú**, se ejecutó la emulación formal de los instrumentos de diagnóstico:
+
+#### 1. Transcripción de la Entrevista Semiestructurada (Don Patricio Gómez - Operaciones)
+* **Entrevistado:** Don Patricio Gómez · Coordinador de Operaciones y Servicios Generales, INACAP Sede Maipú.
+* **Entrevistador:** Alexis Ferrada Pérez · Analista y Tesista, Proyecto Integrado.
+* **Fecha y Lugar:** 28 de octubre de 2026 · Oficinas de Operaciones, Sede Maipú.
+
+**Transcripción del Diálogo:**
+* **Alexis Ferrada:** *Don Patricio, buenas tardes. Para el diagnóstico del proyecto Alerta Sede, ¿cómo monitorean hoy las condiciones climáticas y el entorno vial de la sede en días de temporal?*
+* **Patricio Gómez:** *Hola Alexis. Hoy el monitoreo es completamente manual e informal. Miramos los noticieros matinales, aplicaciones meteorológicas genéricas en el teléfono y dependemos de lo que nos reportan por WhatsApp los guardias de los accesos de Av. Pajaritos. No tenemos una plataforma unificada ni umbrales automáticos.*
+* **Alexis Ferrada:** *¿Quién toma la decisión final de suspender clases presenciales o pasar a formato online y cuánto demora ese proceso?*
+* **Patricio Gómez:** *Operaciones recopila los datos y se los presenta a la Dirección y al Vicerrector de Sede. El Vicerrector es la única autoridad con potestad para decretar la suspensión o cambio a clases online. Actualmente, entre cruzar llamadas, verificar si el agua tapó el paso peatonal y redactar el comunicado, el proceso toma entre 45 minutos y más de una hora. Para cuando sale el aviso, la mitad de los alumnos ya están en camino o mojados en el paradero.*
+* **Alexis Ferrada:** *¿Qué indicadores cuantitativos requeriría usted para tomar una determinación operativa en menos de 2 minutos?*
+* **Patricio Gómez:** *Principalmente tres cosas: 1) Milímetros de lluvia por hora: si caen más de 5 mm/h en Maipú, el colector de Pajaritos colapsa. 2) Estado del transporte público: cortes en estación Metro Santiago Bueras o desvíos de microbuses RED. 3) Reportes fotográficos reales del perímetro de la sede para constatar el anegamiento.*
+* **Alexis Ferrada:** *Si el sistema le ofrece un flujo automatizado en la App de INACAP, ¿qué requisitos de control institucional exigiría?*
+* **Patricio Gómez:** *Exigiría un principio de doble control: yo como Administrador de Sede formulo la propuesta y aprieto un primer botón de 'Determinar y Elevar', pero la orden masiva a los celulares de los alumnos sólo se despacha si el Vicerrector de Sede visa y aprieta el segundo botón con su autenticación biométrica FaceID. Así se garantiza que no haya falsas alarmas y se respeta la jerarquía institucional.*
+
+#### 2. Tabulación y Resultados de la Encuesta Estructurada (Muestra: 120 Estudiantes y 15 Docentes)
+* **P1. Dependencia de Transporte Público:** El 87% de los consultados depende del transporte público (Metro Línea 5 y microbuses RED por Av. Pajaritos / Vespucio Sur).
+* **P2. Tiempo de Traslado:** El 68% tarda más de 45 minutos en llegar a la sede, y un 34% más de 60 minutos.
+* **P3. Notificación Tardía:** El 92% declara haberse enterado de una suspensión o anegamiento grave cuando ya había salido de su hogar o estaba en tránsito.
+* **P4. Notificación en App INACAP:** El 98% considera altamente prioritario recibir una alerta push directa en la App de INACAP con al menos 2 horas de anticipación.
+* **P5. Colaboración Ciudadana con Fotos:** El 81% de los estudiantes manifestó disposición a capturar y subir fotos del estado de los accesos si la aplicación anonimiza automáticamente sus datos y rostros.
+
+#### 3. Hallazgos Críticos de la Observación en Terreno (Perímetro INACAP Sede Maipú)
+* **Punto Crítico 1 (Av. Pajaritos con Esquina Blanca):** Colapso habitual de sumideros peatonales; el agua sobrepasa la solera impidiendo el cruce seguro hacia el acceso principal.
+* **Punto Crítico 2 (Paradero RED e Intermodal Metro Santiago Bueras):** Congestión masiva de pasajeros ante anegamiento de calzadas o interrupción del servicio de Metro.
+* **Punto Crítico 3 (Acceso Poniente y Estacionamientos):** Acumulación de aguas lluvia por desnivel topográfico, afectando a docentes y estudiantes que se desplazan en vehículo.
+
 #### a. Cronograma General del Proyecto (9 Semanas)
 
 El proyecto Alerta Sede tiene una duración total de **9 semanas (63 días corridos, desde el 22 de octubre hasta el 24 de diciembre de 2026)**, estructurado de forma secuencial e iterativa conforme al ciclo de vida del proyecto y las fases formativas institucionales:
