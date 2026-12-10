@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Helper para rellenar el informe U3 preservando el formato INACAP.
-Inserta párrafos y viñetas justo después de un encabezado exacto.
+Idempotente: si una sección ya tiene contenido, no la duplica.
 Uso: python3 _fill_informe.py
 """
 from docx import Document
@@ -16,8 +16,18 @@ def find_heading(doc, text):
     raise SystemExit(f"Encabezado no encontrado: {text}")
 
 
+def section_is_filled(doc, heading):
+    anchor = find_heading(doc, heading)
+    idx = next(i for i, p in enumerate(doc.paragraphs) if p._p is anchor._p)
+    for p in doc.paragraphs[idx + 1:]:
+        if p.style.name.startswith("Heading"):
+            return False
+        if p.text.strip():
+            return True
+    return False
+
+
 def insert_blocks_after(doc, heading, blocks):
-    """blocks: lista de tuplas ('p', texto) o ('bullet', texto)."""
     anchor = find_heading(doc, heading)
     cursor = anchor
     for kind, text in blocks:
@@ -32,37 +42,59 @@ def insert_blocks_after(doc, heading, blocks):
     return anchor
 
 
+def fill(doc, heading, blocks):
+    if section_is_filled(doc, heading):
+        print(f"  (ya lleno) {heading}")
+        return
+    insert_blocks_after(doc, heading, blocks)
+    print(f"  + {heading}")
+
+
 def main():
     d = Document(DOC)
 
-    insert_blocks_after(
-        d,
-        "1.1. Estructura del Equipo y Roles Asignados",
-        [
-            ("p", "El proyecto Alerta Sede fue desarrollado bajo una estructura de equipo unipersonal (Grupo G08), en la que el estudiante Alexis Ferrada Pérez asumió la totalidad de los roles del ciclo de vida del software. La distribución de responsabilidades se organizó por fase metodológica del proyecto, garantizando trazabilidad y continuidad entre las unidades 1, 2 y 3."),
-            ("bullet", "Analista de Sistemas y Levantamiento de Requerimientos (Unidad 1)."),
-            ("bullet", "Arquitecto de Solución y Diseño 4+1 de Microservicios (Unidad 2)."),
-            ("bullet", "Desarrollador Full-Stack — Frontend y Backend (Unidad 3)."),
-            ("bullet", "Administrador de Base de Datos — Modelo relacional y no relacional (Unidad 3)."),
-            ("bullet", "QA / Tester — Plan, ejecución y validación de pruebas (Unidad 3)."),
-            ("bullet", "Documentador y Gestor de Proyecto — Informes y tablero Kanban (todas las unidades)."),
-        ],
-    )
+    # ================= SECCIÓN I =================
+    fill(d, "1.1. Estructura del Equipo y Roles Asignados", [
+        ("p", "El proyecto Alerta Sede fue desarrollado bajo una estructura de equipo unipersonal (Grupo G08), en la que el estudiante Alexis Ferrada Pérez asumió la totalidad de los roles del ciclo de vida del software. La distribución de responsabilidades se organizó por fase metodológica del proyecto, garantizando trazabilidad y continuidad entre las unidades 1, 2 y 3."),
+        ("bullet", "Analista de Sistemas y Levantamiento de Requerimientos (Unidad 1)."),
+        ("bullet", "Arquitecto de Solución y Diseño 4+1 de Microservicios (Unidad 2)."),
+        ("bullet", "Desarrollador Full-Stack — Frontend y Backend (Unidad 3)."),
+        ("bullet", "Administrador de Base de Datos — Modelo relacional y no relacional (Unidad 3)."),
+        ("bullet", "QA / Tester — Plan, ejecución y validación de pruebas (Unidad 3)."),
+        ("bullet", "Documentador y Gestor de Proyecto — Informes y tablero Kanban (todas las unidades)."),
+    ])
+    fill(d, "1.2. Perfiles, Calificaciones y Funciones Relevantes por Integrante", [
+        ("p", "Alexis Ferrada Pérez — Estudiante del Área de Tecnologías de Información y Ciberseguridad, INACAP Sede Maipú. Durante el proyecto integró las funciones de análisis, diseño, desarrollo y aseguramiento de calidad, aplicando metodología ágil Kanban y control de versiones Git/GitHub para mantener la trazabilidad de cada entrega."),
+        ("p", "Funciones relevantes por unidad:"),
+        ("bullet", "Unidad 1 — Diagnóstico: técnica de los 5 porqués, levantamiento de requerimientos, objetivos SMART y matriz de trazabilidad."),
+        ("bullet", "Unidad 2 — Diseño: arquitectura de microservicios desacoplados, modelo 4+1 de Kruchten, modelo de datos normalizado (3FN) y diseño UX/UI."),
+        ("bullet", "Unidad 3 — Implementación: desarrollo frontend (React), backend (Node.js), base de datos (PostgreSQL), patrones de seguridad y plan de pruebas."),
+    ])
 
-    insert_blocks_after(
-        d,
-        "1.2. Perfiles, Calificaciones y Funciones Relevantes por Integrante",
-        [
-            ("p", "Alexis Ferrada Pérez — Estudiante del Área de Tecnologías de Información y Ciberseguridad, INACAP Sede Maipú. Durante el proyecto integró las funciones de análisis, diseño, desarrollo y aseguramiento de calidad, aplicando metodología ágil Kanban y control de versiones Git/GitHub para mantener la trazabilidad de cada entrega."),
-            ("p", "Funciones relevantes por unidad:"),
-            ("bullet", "Unidad 1 — Diagnóstico: técnica de los 5 porqués, levantamiento de requerimientos, objetivos SMART y matriz de trazabilidad."),
-            ("bullet", "Unidad 2 — Diseño: arquitectura de microservicios desacoplados, modelo 4+1 de Kruchten, modelo de datos normalizado (3FN) y diseño UX/UI."),
-            ("bullet", "Unidad 3 — Implementación: desarrollo frontend (React), backend (Node.js), base de datos (PostgreSQL), patrones de seguridad y plan de pruebas."),
-        ],
-    )
+    # ================= SECCIÓN II =================
+    fill(d, "2.1. Objetivo General", [
+        ("p", "Diseñar, implementar y desplegar la solución de software Alerta Sede, un sistema integral de alerta temprana ante contingencias críticas del entorno perimetral (lluvias torrenciales y anegamientos, protestas y cortes viales, accidentes de tránsito, noticias comunales y reportes colaborativos de alumnos) para INACAP Sede Maipú, integrado al ecosistema móvil de la comunidad educativa, que articule un flujo de escalamiento institucional con Doble Botón (Principio de Doble Control: Administrador de Operaciones y Vicerrector de Sede) y aproveche la identidad institucional del usuario para comunicar resoluciones preventivas certificadas en menos de 2 segundos antes del inicio del traslado hacia la sede."),
+    ])
+
+    fill(d, "2.2. Objetivos Específicos", [
+        ("bullet", "OE 1 (Autenticación y Segmentación RBAC): Diseñar e integrar el mecanismo de autenticación y control de acceso basado en roles (RBAC), utilizando la identidad institucional de INACAP (RUT y sede) para segmentar vistas y permisos (Estudiante, Docente, Administrador de Operaciones, Vicerrector de Sede) sin requerir registros externos ni almacenar credenciales sensibles. Métrica (SMART): 100% de cobertura sobre los 4.302 usuarios de Sede Maipú (4.120 alumnos y 182 docentes) segmentados sin errores de asignación territorial y con 0 almacenamiento de contraseñas sensibles (principio de mínimo privilegio y Ley N° 19.628)."),
+        ("bullet", "OE 2 (Ingesta y Monitoreo Multi-Riesgo Perimetral): Diseñar e implementar el módulo de ingesta y consolidación de datos perimetrales en tiempo real, centralizando los 5 pilares críticos del entorno de Sede Maipú (precipitaciones Open-Meteo, bloqueos en Av. Pajaritos / Metro Bueras, accidentes en Vespucio Sur, alertas Senapred y reportes de la comunidad). Métrica (SMART): ingesta continua con ciclos de actualización cada 60 minutos en régimen normal y menor a 5 minutos ante alertas críticas, con umbral automático de disparo preventivo fijado en precipitaciones > 5.0 mm/h o interrupción del eje vial."),
+        ("bullet", "OE 3 (Gobernanza y Escalamiento Institucional con Doble Botón): Implementar el flujo de gobernanza y escalamiento jerárquico bajo el Principio de Doble Control (Four-Eyes Principle), estructurando el 1.° Botón de Determinación Operativa para el Administrador de Sede y el 2.° Botón de Autorización Directiva con validación biométrica FaceID para el Vicerrector de Sede. Métrica (SMART): reducción del tiempo de ciclo de toma de decisiones y despacho de 45-60 minutos a menos de 60 segundos netos, garantizando el 100% de no repudio legal mediante firma biométrica auditable con estricto apego a la Ley Marco de Ciberseguridad N° 21.663."),
+        ("bullet", "OE 4 (Difusión Masiva Push de Baja Latencia): Desarrollar el subsistema de notificación push masiva de alta concurrencia y baja latencia, asegurando la entrega inmediata de la alerta oficial certificada (con doble firma institucional y canalización a Teams) a la comunidad educativa. Métrica (SMART): latencia de entrega garantizada menor a 2.0 segundos despachada concurrentemente a los 4.302 dispositivos de Sede Maipú, manteniendo una tasa de entrega exitosa superior al 99.5%."),
+        ("bullet", "OE 5 (Red Colaborativa de Alumnos y Feed en Tiempo Real): Habilitar el canal de comunicación bidireccional y crowdsourcing verificado, permitiendo a estudiantes y docentes en trayecto reportar incidentes perimetrales con evidencia fotográfica geolocalizada y consultar el estado del entorno en un feed comunitario. Métrica (SMART): procesamiento, compresión y publicación del reporte en feed en menos de 1.5 segundos, con una tasa del 100% de sanitización y eliminación de metadatos EXIF privados (protección estricta de identidad según Ley N° 19.628)."),
+        ("bullet", "OE 6 (Gestión del Ciclo de Vida y Productividad Técnica): Planificar, gestionar y verificar el esfuerzo técnico mediante el modelo Kanban estándar de 3 columnas (Por hacer, Haciendo, Terminado) y el modelo de Ingeniería de Software Aumentada, controlando rigurosamente las horas-hombre y el presupuesto. Métrica (SMART): cumplimiento estricto de las 9 semanas exactas (63 días corridos), 108 Horas-Hombre (HH) netas estimadas (ahorro cuantificado del 35,7% frente a las 168 HH tradicionales) y 0 desviación sobre el presupuesto planificado de $2.079.000 CLP."),
+    ])
+
+    fill(d, "2.3. Beneficios Directos para el Grupo Objetivo", [
+        ("bullet", "Reducción de al menos un 45% en los tiempos de traslado perdidos por suspensiones comunicadas tardíamente."),
+        ("bullet", "Protección de la seguridad física de 4.302 personas (4.120 alumnos y 182 docentes) frente a contingencias perimetrales."),
+        ("bullet", "Notificación oficial certificada en menos de 2 segundos, antes de que la comunidad inicie su traslado hacia la sede."),
+        ("bullet", "Trazabilidad y no repudio institucional de cada decisión (Ley N° 21.663) mediante doble firma y auditoría inmutable."),
+        ("bullet", "Participación activa de la comunidad con reportes geolocalizados verificados que alimentan el radar de riesgo."),
+    ])
 
     d.save(DOC)
-    print("Sección I rellenada correctamente.")
+    print("Listo. Informe actualizado.")
 
 
 if __name__ == "__main__":
