@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototipo Interactivo U2 — Alerta Sede (INACAP Sede Maipú)</title>
+<style>
+  :root {
+    --red-inacap: #D91E2A;
+    --slate-dark: #0F172A;
+    --slate-mid: #334155;
+    --green-ok: #15803D;
+    --amber-prev: #D97706;
+    --red-crisis: #B91C1C;
+    --bg: #F1F5F9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--slate-dark); color: #0F172A; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Top Control Bar for Live Demo */
+  .topbar {
+    background: #020617;
+    color: #F8FAFC;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--red-inacap);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-pill { background: var(--red-inacap); color: #fff; font-weight: 800; font-size: 11px; padding: 4px 10px; border-radius: 999px; letter-spacing: .5px; }
+  .brand h1 { font-size: 16px; font-weight: 800; }
+  .brand span { font-size: 12px; color: #94A3B8; display: block; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .role-btn, .view-btn {
+    border: 1.5px solid #334155;
+    background: #1E293B;
+    color: #E2E8F0;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .role-btn:hover, .view-btn:hover { border-color: #94A3B8; }
+  .role-btn.active { background: var(--red-inacap); border-color: #FCA5A5; color: #fff; }
+  .view-btn.active { background: #1D4ED8; border-color: #93C5FD; color: #fff; }
+
+  /* Main Stage */
+  .stage {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px 40px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* Device Frames */
+  .device-frame {
+    background: #FFFFFF;
+    border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    overflow: hidden;
+    border: 6px solid #1E293B;
+    transition: width .25s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .device-frame.mobile { width: 390px; min-height: 740px; }
+  .device-frame.desktop { width: 100%; max-width: 980px; border-radius: 14px; border-width: 3px; min-height: 620px; }
+
+  /* App Header */
+  .app-header {
+    background: var(--slate-dark);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .app-header .logo { font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .dot-red { width: 10px; height: 10px; border-radius: 50%; background: var(--red-inacap); display: inline-block; }
+  .user-chip { font-size: 11px; background: #1E293B; padding: 4px 10px; border-radius: 999px; color: #CBD5E1; border: 1px solid #334155; }
+
+  .app-body { padding: 14px; background: var(--bg); flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .desktop .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* Status Banner (Semáforo) */
+  .semaforo {
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+  }
+  .semaforo.verde { background: linear-gradient(135deg, #15803D, #166534); }
+  .semaforo.amarillo { background: linear-gradient(135deg, #D97706, #B45309); }
+  .semaforo.rojo { background: linear-gradient(135deg, #D91E2A, #991B1B); }
+  .semaforo .tag { font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; background: rgba(0,0,0,0.22); padding: 3px 8px; border-radius: 999px; display: inline-block; margin-bottom: 6px; }
+  .semaforo h2 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+  .semaforo p { font-size: 12.5px; line-height: 1.4; opacity: .95; }
+  .seals { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .seal { font-size: 10.5px; font-weight: 700; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 6px; }
+  .btn-teams {
+    margin-top: 10px;
+    width: 100%;
+    background: #fff;
+    color: #991B1B;
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  /* Cards */
+  .card { background: #fff; border-radius: 12px; padding: 12px 14px; border: 1px solid #E2E8F0; }
+  .card h3 { font-size: 13px; font-weight: 800; color: #0F172A; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* 5 Pillars Strip */
+  .pillars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .desktop .pillars { grid-template-columns: repeat(5, 1fr); }
+  .pillar { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8px 10px; font-size: 11px; }
+  .pillar.warn { background: #FFFBEB; border-color: #FCD34D; }
+  .pillar.crit { background: #FEF2F2; border-color: #FCA5A5; }
+  .pillar strong { display: block; font-size: 11.5px; color: #0F172A; }
+  .pillar span { color: #475569; font-size: 10.5px; }
+
+  /* Filters & Feed */
+  .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .chip { border: 1px solid #CBD5E1; background: #fff; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .chip.active { background: var(--slate-dark); color: #fff; border-color: var(--slate-dark); }
+  .feed-item { border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #F8FAFC; }
+  .feed-item:last-child { margin-bottom: 0; }
+  .feed-top { display: flex; justify-content: space-between; font-size: 10.5px; color: #64748B; margin-bottom: 4px; }
+  .feed-title { font-size: 12.5px; font-weight: 800; color: #0F172A; margin-bottom: 3px; }
+  .feed-desc { font-size: 11.5px; color: #334155; margin-bottom: 7px; }
+  .vote-row { display: flex; gap: 8px; align-items: center; }
+  .vote-btn { border: 1px solid #CBD5E1; background: #fff; padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .vote-btn:hover { background: #EFF6FF; border-color: #3B82F6; }
+  .badge-exif { font-size: 10px; background: #ECFDF5; color: #047857; padding: 2px 7px; border-radius: 999px; font-weight: 700; margin-left: auto; }
+
+  /* Action Buttons (48px min touch target) */
+  .btn-primary {
+    width: 100%;
+    min-height: 48px;
+    background: var(--red-inacap);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 12px;
+  }
+  .btn-primary:hover { background: #B91C1C; }
+  .btn-amber { background: #B45309; }
+  .btn-amber:hover { background: #92400E; }
+  .btn-secondary {
+    width: 100%;
+    min-height: 42px;
+    background: #fff;
+    color: #334155;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  /* Forms */
+  label { font-size: 11.5px; font-weight: 700; color: #334155; display: block; margin-bottom: 4px; margin-top: 8px; }
+  select, textarea, input[type="text"] {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 12.5px;
+    background: #fff;
+  }
+
+  /* FaceID & Slider (Feedback V2 Upgrade) */
+  .faceid-box {
+    border: 2px dashed #94A3B8;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    background: #F8FAFC;
+    margin: 8px 0;
+  }
+  .faceid-box.ok { border-color: #15803D; background: #ECFDF5; }
+  .slider-wrap {
+    background: #FEE2E2;
+    border: 2px solid var(--red-inacap);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .slider-wrap input[type="range"] { width: 100%; accent-color: var(--red-inacap); height: 28px; cursor: pointer; }
+  .slider-hint { font-size: 11px; font-weight: 800; color: #991B1B; text-align: center; margin-top: 4px; }
+
+  /* Live Audit Side Panel */
+  .audit-panel {
+    width: 340px;
+    background: #020617;
+    color: #E2E8F0;
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid #334155;
+    font-size: 12px;
+  }
+  .audit-panel h3 { color: #fff; font-size: 13.5px; margin-bottom: 10px; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+  .log-entry { background: #0F172A; border-left: 3px solid #3B82F6; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.8px; line-height: 1.4; }
+  .log-entry.ok { border-left-color: #22C55E; }
+  .log-entry.crit { border-left-color: #EF4444; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0F172A;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border-left: 4px solid #22C55E;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    display: none;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="brand-pill">PROTOTIPO FUNCIONAL U2 · V2</span>
+    <div>
+      <h1>Alerta Sede — INACAP Sede Maipú</h1>
+      <span>Flujo Interactivo Doble Botón (4-Ojos) · Reporte GPS Sin EXIF · Responsive</span>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="role-btn active" onclick="setRole('estudiante')">1. Estudiante (PWA)</button>
+    <button class="role-btn" onclick="setRole('operaciones')">2. Operaciones (1.° Botón)</button>
+    <button class="role-btn" onclick="setRole('vicerrector')">3. Vicerrector (2.° Botón)</button>
+    <button class="role-btn" onclick="setRole('kiosco')">4. Kiosco Hall (Público)</button>
+    <span style="color:#475569">|</span>
+    <button class="view-btn active" id="btnMobile" onclick="setViewport('mobile')">📱 Móvil 390px</button>
+    <button class="view-btn" id="btnDesktop" onclick="setViewport('desktop')">🖥️ Desktop</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div id="device" class="device-frame mobile">
+    <div class="app-header">
+      <div class="logo"><span class="dot-red"></span> Alerta Sede · Maipú</div>
+      <div class="user-chip" id="userChip">Matías Rojas · Estudiante</div>
+    </div>
+    <div class="app-body" id="appBody"></div>
+  </div>
+
+  <div class="audit-panel">
+    <h3>🛡️ Bitácora en Vivo (Ley N° 21.663 &amp; KPI)</h3>
+    <div style="font-size:11px; color:#94A3B8; margin-bottom:10px;">
+      Estado actual: <strong id="globalState" style="color:#FBBF24">AMARILLA · PRECAUCIÓN</strong><br>
+      Población Sede Maipú: <strong>4.120 alumnos + 182 docentes</strong>
+    </div>
+    <div id="auditLog"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const state = {
+  role: 'estudiante',
+  viewport: 'mobile',
+  filter: 'Todas',
+  showReportModal: false,
+  alertStatus: 'AMARILLA_PRECAUCION', // AMARILLA_PRECAUCION | PENDIENTE_VISACION | DIFUNDIDA_MASIVA
+  medida: 'Paso a Clases Online (Microsoft Teams)',
+  mensaje: 'Lluvia intensa (14.2 mm/h) y anegamiento en Av. Pajaritos / Metro Santiago Bueras. Se mantiene monitoreo activo.',
+  hashB1: null,
+  hashB2: null,
+  timeB1: null,
+  timeB2: null,
+  faceIdOk: false,
+  reports: [
+    { id: 'REP-101', cat: 'Lluvia', title: 'Paso bajo nivel Santa Elena inundado', desc: 'Agua sobre la solera frente a acceso peatonal Av. Pajaritos.', time: 'Hace 6 min', votes: 14, dist: '0.6 km' },
+    { id: 'REP-102', cat: 'Metro', title: 'Estación Metro Santiago Bueras con acceso cerrado', desc: 'Congestión alta en paradero RED dirección Plaza Maipú.', time: 'Hace 11 min', votes: 9, dist: '0.4 km' },
+    { id: 'REP-103', cat: 'Tránsito', title: 'Colisión en Vespucio Sur c/ Pajaritos', desc: 'Desvíos en buses 401 y 506, demora +35 min.', time: 'Hace 16 min', votes: 6, dist: '1.1 km' },
+  ],
+  logs: [
+    { type: '', text: '[MS-01 INGESTA] Open-Meteo: 14.2 mm/h (> 5.0 mm/h). Semáforo AMARILLO activado.' },
+    { type: '', text: '[GATEWAY SSO] Sesión institucional INACAP validada (RBAC + Sede Maipú).' },
+  ]
+};
+
+function shortHash(seed) {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  return 'sha256:' + (h >>> 0).toString(16).padStart(8, '0') + '9f4a2e1c';
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3200);
+}
+
+function addLog(text, type = '') {
+  state.logs.unshift({ type, text });
+  renderAudit();
+}
+
+function setRole(role) {
+  state.role = role;
+  state.showReportModal = false;
+  document.querySelectorAll('.role-btn').forEach((b, idx) => {
+    const roles = ['estudiante', 'operaciones', 'vicerrector', 'kiosco'];
+    b.classList.toggle('active', roles[idx] === role);
+  });
+  render();
+}
+
+function setViewport(vp) {
+  state.viewport = vp;
+  const d = document.getElementById('device');
+  d.className = 'device-frame ' + vp;
+  document.getElementById('btnMobile').classList.toggle('active', vp === 'mobile');
+  document.getElementById('btnDesktop').classList.toggle('active', vp === 'desktop');
+}
+
+function renderSemaforoHtml() {
+  if (state.alertStatus === 'DIFUNDIDA_MASIVA') {
+    return `
+      <div class="semaforo rojo">
+        <span class="tag">🔴 ALERTA ROJA OFICIAL · SEDE MAIPÚ</span>
+        <h2>${state.medida}</h2>
+        <p>${state.mensaje}</p>
+        <div class="seals">
+          <span class="seal">✓ 1.° Botón: Operaciones (${state.timeB1})</span>
+          <span class="seal">🛡️ 2.° Botón: Vicerrector FaceID (${state.timeB2})</span>
+        </div>
+        <button class="btn-teams" onclick="toast('Abriendo sala oficial en Microsoft Teams...')">💻 Ingresar a Clase Online en Microsoft Teams</button>
+      </div>`;
+  }
+  if (state.alertStatus === 'PENDIENTE_VISACION') {
+    return `
+      <div class="semaforo amarillo">
+        <span class="tag">🟠 PRECAUCIÓN · EN EVALUACIÓN DIRECTIVA</span>
+        <h2>Monitoreo Reforzado en Sede Maipú</h2>
+        <p>Operaciones detectó contingencia perimetral (14.2 mm/h). La Vicerrectoría está evaluando resolución oficial.</p>
+        <div class="seals"><span class="seal">⚡ 1.° Botón firmado (${state.timeB1}) · Esperando 2.° Botón</span></div>
+      </div>`;
+  }
+  return `
+    <div class="semaforo amarillo">
+      <span class="tag">🟡 ALERTA AMARILLA PREVENTIVA · MAIPÚ</span>
+      <h2>Precipitaciones Activas (14.2 mm/h)</h2>
+      <p>Clases presenciales vigentes. Se recomienda prever 20 min extra en Av. Pajaritos y Metro Santiago Bueras.</p>
+    </div>`;
+}
+
+function renderPillarsHtml() {
+  return `
+    <div class="pillars">
+      <div class="pillar crit"><strong>🌧️ Lluvia</strong><span>14.2 mm/h (&gt;5)</span></div>
+      <div class="pillar crit"><strong>🚇 Metro L5</strong><span>Bueras cerrado</span></div>
+      <div class="pillar warn"><strong>🚗 Tránsito</strong><span>Vespucio +35m</span></div>
+      <div class="pillar warn"><strong>📰 SENAPRED</strong><span>Alerta Amarilla</span></div>
+      <div class="pillar"><strong>👥 Alumnos</strong><span>${state.reports.length} reportes GPS</span></div>
+    </div>`;
+}
+
+function renderEstudiante() {
+  document.getElementById('userChip').textContent = 'Matías Rojas · Estudiante (Maipú)';
+  const filtered = state.filter === 'Todas' ? state.reports : state.reports.filter(r => r.cat === state.filter);
+  const reportForm = state.showReportModal ? `
+    <div class="card" style="border:2px solid #0284C7; background:#F0F9FF">
+      <h3>📸 Reporte Rápido One-Tap <span style="font-size:10px;color:#047857">GPS 0.7 km ✓</span></h3>
+      <label>Categoría del Incidente</label>
+      <select id="repCat">
+        <option value="Lluvia">🌧️ Lluvia / Anegamiento</option>
+        <option value="Metro">🚇 Corte Metro / Paradero RED</option>
+        <option value="Tránsito">🚗 Accidente / Corte Vial</option>
+      </select>
+      <label>Descripción breve</label>
+      <input type="text" id="repDesc" value="Paradero Av. Pajaritos con agua acumulada" />
+      <div style="font-size:10.5px; color:#047857; margin:8px 0; font-weight:700">🔒 Privacidad (Ley 19.628): Compresión WebP + 100% borrado automático de metadatos EXIF.</div>
+      <button class="btn-primary" onclick="submitReport()">Enviar Reporte Verificado (&lt; 1.5 s)</button>
+      <button class="btn-secondary" onclick="state.showReportModal=false; render()">Cancelar</button>
+    </div>` : '';
+
+  return `
+    ${renderSemaforoHtml()}
+    ${reportForm}
+    <div class="card">
+      <h3>Radar Perimetral (5 Pilares)</h3>
+      ${renderPillarsHtml()}
+    </div>
+    <div class="card">
+      <h3>Feed Comunitario en Vivo <span style="font-size:10.5px;color:#64748B">Radio ≤ 1.5 km</span></h3>
+      <div class="filters" style="margin-bottom:8px">
+        ${['Todas','Lluvia','Metro','Tránsito'].map(c => `<button class="chip ${state.filter===c?'active':''}" onclick="state.filter='${c}';render()">${c}</button>`).join('')}
+      </div>
+      ${filtered.map(r => `
+        <div class="feed-item">
+          <div class="feed-top"><span><strong>${r.cat}</strong> · ${r.dist} de Sede</span><span>${r.time}</span></div>
+          <div class="feed-title">${r.title}</div>
+          <div class="feed-desc">${r.desc}</div>
+          <div class="vote-row">
+            <button class="vote-btn" onclick="voteReport('${r.id}', 1)">👍 Confirmar (${r.votes})</button>
+            <button class="vote-btn" onclick="voteReport('${r.id}', -1)">👎 Desmentir</button>
+            <span class="badge-exif">EXIF 0% ✓</span>
+          </div>
+        </div>`).join('')}
+    </div>
+    <button class="btn-primary" onclick="state.showReportModal=true; render()">📸 + REPORTAR INCIDENTE (ONE-TAP)</button>
+  `;
+}
+
+function renderOperaciones() {
+  document.getElementById('userChip').textContent = 'Patricio Gómez · Operaciones (B1)';
+  const alreadySent = state.alertStatus !== 'AMARILLA_PRECAUCION';
+  return `
+    <div class="card" style="border-left:4px solid #B45309">
+      <h3>⚡ Consola de Operaciones — 1.° Botón <span style="font-size:10px;color:#B45309">Paso 1 de 2</span></h3>
+      ${renderPillarsHtml()}
+    </div>
+    <div class="card">
+      <h3>Formulación de Determinación Operativa</h3>
+      <label>Medida Preventiva Propuesta</label>
+      <select id="opMedida">
+        <option ${state.medida.includes('Online')?'selected':''}>Paso a Clases Online (Microsoft Teams)</option>
+        <option ${state.medida.includes('Flexibilidad')?'selected':''}>Flexibilidad de Ingreso (+45 min)</option>
+        <option ${state.medida.includes('Suspensión')?'selected':''}>Suspensión Jornada Vespertina</option>
+      </select>
+      <label>Fundamento Técnico y Comunicado Oficial</label>
+      <textarea id="opMsg" rows="3">${state.mensaje}</textarea>
+      <div style="font-size:11px; color:#78350F; background:#FFFBEB; padding:8px; border-radius:8px; margin-top:8px;">
+        <strong>Principio de Cuatro Ojos:</strong> Este botón eleva la solicitud con tu firma SHA-256. <u>No envía push</u> hasta la visación FaceID del Vicerrector.
+      </div>
+      <button class="btn-primary btn-amber" style="margin-top:10px" onclick="executeB1()">
+        ${alreadySent ? '✓ 1.° BOTÓN ELEVADO — Re-enviar actualización' : '⚡ 1.° BOTÓN: DETERMINAR Y ELEVAR A VICERRECTORÍA'}
+      </button>
+    </div>
+  `;
+}
+
+function renderVicerrector() {
+  document.getElementById('userChip').textContent = 'Dr. C. Mendoza · Vicerrector (B2)';
+  if (state.alertStatus === 'AMARILLA_PRECAUCION') {
+    return `
+      <div class="card" style="text-align:center; padding:28px 16px;">
+        <div style="font-size:32px; margin-bottom:8px">🛡️</div>
+        <h3 style="justify-content:center">Sin solicitudes pendientes de visación</h3>
+        <p style="font-size:12px; color:#475569; margin:8px 0 14px">Primero Operaciones (Patricio Gómez) debe ejecutar el <strong>1.° Botón</strong> para activar el flujo de Cuatro Ojos.</p>
+        <button class="btn-primary btn-amber" onclick="setRole('operaciones')">Ir a Consola Operaciones (Paso 1)</button>
+      </div>`;
+  }
+  if (state.alertStatus === 'DIFUNDIDA_MASIVA') {
+    return `
+      ${renderSemaforoHtml()}
+      <div class="card">
+        <h3>✅ Despacho Masivo Completado</h3>
+        <p style="font-size:12px; color:#334155">Notificación entregada a <strong>4.302 usuarios</strong> en <strong>1.18 s</strong> (Meta &lt; 2.0 s) + Microsoft Teams + Kiosco Hall.</p>
+        <p style="font-size:11px; color:#64748B; margin-top:6px; font-family:monospace">B1: ${state.hashB1}<br>B2: ${state.hashB2}</p>
+        <button class="btn-secondary" onclick="resetDemo()">↺ Reiniciar Simulación</button>
+      </div>`;
+  }
+  return `
+    <div class="card" style="border:2px solid #D91E2A; background:#FEF2F2">
+      <h3>🚨 Solicitud Pendiente de Visación <span style="font-size:10px;color:#B91C1C">Paso 2 de 2</span></h3>
+      <p style="font-size:12px; color:#7F1D1D; margin-bottom:6px"><strong>Propuesta de Operaciones (${state.timeB1}):</strong> ${state.medida}</p>
+      <p style="font-size:11.5px; color:#334155; background:#fff; padding:8px; border-radius:8px; border:1px solid #FECACA">${state.mensaje}</p>
+      <div style="display:flex; justify-content:space-between; font-size:11px; margin-top:8px; font-weight:700; color:#991B1B">
+        <span>Impacto: 4.120 Alumnos + 182 Docentes</span>
+        <span>B1 ≠ B2 ✓</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>1. Validación Biométrica (Ley N° 21.663)</h3>
+      <div class="faceid-box ${state.faceIdOk ? 'ok' : ''}">
+        <div style="font-size:24px">${state.faceIdOk ? '✅' : '🪪'}</div>
+        <div style="font-size:12px; font-weight:800; margin:4px 0">${state.faceIdOk ? 'FaceID / WebAuthn Verificado Correctamente' : 'Requiere Verificación Biométrica FaceID'}</div>
+        ${state.faceIdOk ? '' : '<button class="btn-primary" style="min-height:38px; margin-top:6px; background:#0F172A" onclick="verifyFaceID()">Validar FaceID ahora</button>'}
+      </div>
+      <h3>2. Confirmación Deslizable Anti-Error (Mejora V2)</h3>
+      <div class="slider-wrap">
+        <input type="range" min="0" max="100" value="0" ${state.faceIdOk ? '' : 'disabled'} oninput="onSlideB2(this.value)" />
+        <div class="slider-hint">${state.faceIdOk ? '≫ DESLIZA AL 100% PARA AUTORIZAR Y DESPACHAR (4.302 u.)' : 'Primero valida FaceID arriba para desbloquear el deslizador'}</div>
+      </div>
+      <button class="btn-secondary" onclick="rejectB2()">✕ Desestimar / Rechazar Prealerta</button>
+    </div>`;
+}
+
+function renderKiosco() {
+  document.getElementById('userChip').textContent = 'Pantalla Pública · Sin Login';
+  return `
+    ${renderSemaforoHtml()}
+    <div class="card">
+      <h3>Estado Perimetral Sede Maipú — Tiempo Real</h3>
+      ${renderPillarsHtml()}
+    </div>
+    <div class="card" style="background:#0F172A; color:#E2E8F0; text-align:center">
+      <div style="font-size:12px; font-weight:800">MODO KIOSCO HALL CENTRAL · SOLO LECTURA</div>
+      <div style="font-size:11px; color:#94A3B8; margin-top:4px">Conexión WebSocket segura (WSS :443) · Cero exposición de datos personales (Ley N° 19.628)</div>
+    </div>`;
+}
+
+function submitReport() {
+  const cat = document.getElementById('repCat').value;
+  const desc = document.getElementById('repDesc').value.trim() || 'Reporte en terreno verificado';
+  state.reports.unshift({
+    id: 'REP-' + Math.floor(200 + Math.random() * 700),
+    cat, title: `Nuevo reporte comunitario (${cat})`, desc, time: 'Ahora mismo', votes: 1, dist: '0.7 km'
+  });
+  state.showReportModal = false;
+  addLog(`[MS-04 REPORTES] Foto WebP recibida (GPS 0.7 km ≤ 1.5 km). Metadatos EXIF eliminados 100%. Publicado en 0.84 s.`, 'ok');
+  toast('✅ Reporte publicado en 0.84 s (EXIF borrado 100%)');
+  render();
+}
+
+function voteReport(id, delta) {
+  const r = state.reports.find(x => x.id === id);
+  if (r) {
+    r.votes = Math.max(0, r.votes + delta);
+    addLog(`[NoSQL KV] Voto registrado en ${id} -> Total confirmaciones: ${r.votes}`);
+    render();
+  }
+}
+
+function executeB1() {
+  state.medida = document.getElementById('opMedida').value;
+  state.mensaje = document.getElementById('opMsg').value;
+  state.timeB1 = new Date().toTimeString().slice(0,5);
+  state.hashB1 = shortHash('B1-' + state.timeB1 + state.medida);
+  state.alertStatus = 'PENDIENTE_VISACION';
+  state.faceIdOk = false;
+  addLog(`[MS-02 BOTÓN 1] Operaciones firmó (${state.hashB1}). Estado: PENDIENTE_VISACION. Push enviado a Vicerrector.`, 'ok');
+  toast('⚡ 1.° Botón ejecutado. Cambiando a vista Vicerrector...');
+  setTimeout(() => setRole('vicerrector'), 900);
+}
+
+function verifyFaceID() {
+  state.faceIdOk = true;
+  addLog(`[GATEWAY WebAuthn] Biometría FaceID validada. Regla 4-Ojos (B1 ≠ B2) verificada.`, 'ok');
+  toast('✅ FaceID verificado. Desliza para autorizar.');
+  render();
+}
+
+function onSlideB2(val) {
+  if (Number(val) >= 98) {
+    state.timeB2 = new Date().toTimeString().slice(0,5);
+    state.hashB2 = shortHash('B2-' + state.timeB2 + state.hashB1);
+    state.alertStatus = 'DIFUNDIDA_MASIVA';
+    addLog(`[MS-02 BOTÓN 2] Vicerrector autorizó (${state.hashB2}). Auditoría SHA-256 sellada (Ley 21.663).`, 'crit');
+    addLog(`[MS-03 PUSH FCM] Despacho masivo a 4.302 dispositivos completado en 1.18 s (< 2.0 s) + MS Teams + Hall.`, 'ok');
+    toast('🚨 ALERTA DESPACHADA A 4.302 USUARIOS EN 1.18 s');
+    render();
+  }
+}
+
+function rejectB2() {
+  state.alertStatus = 'AMARILLA_PRECAUCION';
+  state.faceIdOk = false;
+  addLog(`[MS-02 ALTERNATIVO] Vicerrector desestimó prealerta. Sin despacho masivo.`, '');
+  toast('Prealerta desestimada. Operaciones notificado.');
+  render();
+}
+
+function resetDemo() {
+  state.alertStatus = 'AMARILLA_PRECAUCION';
+  state.faceIdOk = false;
+  addLog('[SIMULADOR] Escenario reiniciado.', '');
+  render();
+}
+
+function renderAudit() {
+  const gs = document.getElementById('globalState');
+  if (state.alertStatus === 'DIFUNDIDA_MASIVA') { gs.textContent = 'ROJA · DIFUNDIDA MASIVA'; gs.style.color = '#F87171'; }
+  else if (state.alertStatus === 'PENDIENTE_VISACION') { gs.textContent = 'PENDIENTE VISACIÓN (B1 OK)'; gs.style.color = '#FBBF24'; }
+  else { gs.textContent = 'AMARILLA · PRECAUCIÓN'; gs.style.color = '#FDE047'; }
+  document.getElementById('auditLog').innerHTML = state.logs.slice(0, 8).map(l => `<div class="log-entry ${l.type}">${l.text}</div>`).join('');
+}
+
+function render() {
+  const body = document.getElementById('appBody');
+  if (state.role === 'estudiante') body.innerHTML = renderEstudiante();
+  else if (state.role === 'operaciones') body.innerHTML = renderOperaciones();
+  else if (state.role === 'vicerrector') body.innerHTML = renderVicerrector();
+  else body.innerHTML = renderKiosco();
+  renderAudit();
+}
+
+render();
+</script>
+</body>
+</html>

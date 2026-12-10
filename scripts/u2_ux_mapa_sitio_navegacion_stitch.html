@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 760px;
+    background: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 14px;
+    color: #111111;
+    display: flex; flex-direction: column;
+  }
+  .frame {
+    border: 1.5px solid #222222;
+    flex: 1;
+    display: flex; flex-direction: column;
+    position: relative;
+    background: #FFFFFF;
+  }
+  .ea-tab {
+    display: inline-block;
+    border-right: 1.5px solid #222222;
+    border-bottom: 1.5px solid #222222;
+    background: #EFEFEF;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    width: fit-content;
+  }
+  svg {
+    width: 100%;
+    flex: 1;
+    display: block;
+  }
+</style></head>
+<body>
+  <div class="frame">
+    <div class="ea-tab">nav Mapa del Sitio y Diagrama de Navegación (6 Pantallas en APP INACAP)</div>
+    <svg viewBox="0 0 1160 680" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 1 1 L 9 5 L 1 9 z" fill="#222"/>
+        </marker>
+      </defs>
+
+      <!-- Inicio Sesión -->
+      <rect x="380" y="20" width="400" height="60" fill="#EFEFEF" stroke="#222" stroke-width="1.8"/>
+      <text x="580" y="45" text-anchor="middle" font-size="13" font-weight="bold">Inicio: Sesión Activa en APP INACAP (Sede Maipú)</text>
+      <text x="580" y="65" text-anchor="middle" font-size="11">El API Gateway identifica el Rol del usuario automáticamente</text>
+
+      <!-- Rama Izquierda: Alumno y Docente -->
+      <rect x="30" y="120" width="420" height="440" fill="#FAFAFA" stroke="#222" stroke-width="1.5" stroke-dasharray="6,4"/>
+      <rect x="30" y="120" width="420" height="32" fill="#EFEFEF" stroke="#222" stroke-width="1.5"/>
+      <text x="240" y="141" text-anchor="middle" font-size="12" font-weight="bold">FLUJO ALUMNO Y DOCENTE (4.302 usuarios)</text>
+
+      <rect x="55" y="180" width="370" height="135" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+      <rect x="55" y="180" width="370" height="28" fill="#EFEFEF" stroke="#222" stroke-width="1.4"/>
+      <text x="240" y="199" text-anchor="middle" font-size="12" font-weight="bold">Pantalla 1: Inicio APP INACAP</text>
+      <text x="70" y="226" font-size="11">• Banner Superior: Suspensión de Clases Presenciales</text>
+      <text x="70" y="246" font-size="11">• Tarjeta Horario: «Sin Clases - Evaluaciones reprogramadas»</text>
+      <text x="70" y="266" font-size="11">• Accesos Directos: Botón [Informar incidente]</text>
+      <text x="70" y="290" font-size="10.5" font-style="italic">(El alumno no ve el semáforo técnico para evitar pánico)</text>
+
+      <rect x="55" y="385" width="370" height="145" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+      <rect x="55" y="385" width="370" height="28" fill="#EFEFEF" stroke="#222" stroke-width="1.4"/>
+      <text x="240" y="404" text-anchor="middle" font-size="12" font-weight="bold">Pantalla 2: Informar Incidente (Cámara en Vivo)</text>
+      <text x="70" y="432" font-size="11">• Solo permite Cámara en Vivo (bloquea fotos de galería)</text>
+      <text x="70" y="452" font-size="11">• Valida radio GPS &lt;= 1,5 km y borra 100% datos EXIF</text>
+      <text x="70" y="472" font-size="11">• Envío de Uso Interno solo para Operaciones</text>
+      <text x="70" y="496" font-size="11" font-weight="bold">• Botón: [Abrir Cámara e Informar Incidente]</text>
+
+      <line x1="240" y1="315" x2="240" y2="385" stroke="#222" stroke-width="1.6" marker-end="url(#arr)"/>
+      <text x="248" y="355" font-size="10.5">Clic en «Informar incidente»</text>
+
+      <!-- Rama Derecha: Operaciones y Vicerrector -->
+      <rect x="490" y="120" width="640" height="440" fill="#FAFAFA" stroke="#222" stroke-width="1.5" stroke-dasharray="6,4"/>
+      <rect x="490" y="120" width="640" height="32" fill="#EFEFEF" stroke="#222" stroke-width="1.5"/>
+      <text x="810" y="141" text-anchor="middle" font-size="12" font-weight="bold">FLUJO INTERNO SEDE (Operaciones y Vicerrector)</text>
+
+      <rect x="510" y="180" width="285" height="150" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+      <rect x="510" y="180" width="285" height="28" fill="#EFEFEF" stroke="#222" stroke-width="1.4"/>
+      <text x="652" y="199" text-anchor="middle" font-size="12" font-weight="bold">Pantalla 3: Operaciones (1.° Botón)</text>
+      <text x="522" y="226" font-size="11">• Semáforo Interno 5 Pilares (Solo Sede)</text>
+      <text x="522" y="246" font-size="11">• Recibe y visa fotos internas sin EXIF</text>
+      <text x="522" y="266" font-size="11">• Link: «Ver por qué está en rojo»</text>
+      <text x="522" y="292" font-size="11" font-weight="bold">• [1.° BOTÓN: ELEVAR A VICERRECTOR]</text>
+
+      <rect x="825" y="180" width="285" height="150" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+      <rect x="825" y="180" width="285" height="28" fill="#EFEFEF" stroke="#222" stroke-width="1.4"/>
+      <text x="967" y="199" text-anchor="middle" font-size="12" font-weight="bold">Pantalla 6: Vicerrector (2.° Botón)</text>
+      <text x="837" y="226" font-size="11">• Ve 1.° Botón y 2 fotos ya visadas</text>
+      <text x="837" y="246" font-size="11">• Impacto: 118 secciones y 14 evaluaciones</text>
+      <text x="837" y="266" font-size="11">• Valida Regla 4-Ojos y FaceID</text>
+      <text x="837" y="292" font-size="11" font-weight="bold">• [2.° BOTÓN: AUTORIZAR Y PUSH]</text>
+
+      <rect x="510" y="385" width="285" height="145" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+      <rect x="510" y="385" width="285" height="28" fill="#EFEFEF" stroke="#222" stroke-width="1.4"/>
+      <text x="652" y="404" text-anchor="middle" font-size="12" font-weight="bold">Pantalla 4: Detalle Semáforo Rojo</text>
+      <text x="522" y="432" font-size="11">• Explica regla: &gt;= 2 Pilares Críticos</text>
+      <text x="522" y="452" font-size="11">• 1. Open-Meteo (6,4 mm/h - Crítico)</text>
+      <text x="522" y="472" font-size="11">• 2. Waze/UOCT (Corte Pajaritos - Crítico)</text>
+      <text x="522" y="496" font-size="11">• Link: «Ver datos de Waze en detalle»</text>
+
+      <rect x="825" y="385" width="285" height="145" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+      <rect x="825" y="385" width="285" height="28" fill="#EFEFEF" stroke="#222" stroke-width="1.4"/>
+      <text x="967" y="404" text-anchor="middle" font-size="12" font-weight="bold">Pantalla 5: Detalle Pilar Waze/UOCT</text>
+      <text x="837" y="432" font-size="11">• Corte Av. Pajaritos / Vespucio (0,42 km)</text>
+      <text x="837" y="452" font-size="11">• Velocidad: 4 km/h · Retraso: +28 min</text>
+      <text x="837" y="472" font-size="11">• 42 alertas Waze y desvío buses RED</text>
+      <text x="837" y="496" font-size="11">• Botón: [Volver al Detalle del Semáforo]</text>
+
+      <!-- Flechas limpias -->
+      <path d="M 480 80 L 480 100 L 240 100 L 240 120" fill="none" stroke="#222" stroke-width="1.6" marker-end="url(#arr)"/>
+      <path d="M 680 80 L 680 100 L 810 100 L 810 120" fill="none" stroke="#222" stroke-width="1.6" marker-end="url(#arr)"/>
+
+      <line x1="795" y1="255" x2="825" y2="255" stroke="#222" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="652" y1="330" x2="652" y2="385" stroke="#222" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="795" y1="455" x2="825" y2="455" stroke="#222" stroke-width="1.6" marker-end="url(#arr)"/>
+      <path d="M 425 455 L 470 455 L 470 255 L 510 255" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+
+      <!-- Nota Barra Inferior -->
+      <rect x="30" y="585" width="1100" height="60" fill="#FAFAFA" stroke="#222" stroke-width="1.4"/>
+      <text x="45" y="610" font-size="12" font-weight="bold">Barra Inferior Fija de la APP INACAP (Presente en las 6 pantallas):</text>
+      <text x="45" y="630" font-size="11.5">1. Inicio   |   2. Cursos   |   3. Mi Trayectoria   |   4. Servicios   |   5. Perfil   (Colores oficiales: Negro #000000, Azul INACAP #1B6CA8, Rojo #D91E2A)</text>
+    </svg>
+  </div>
+</body></html>

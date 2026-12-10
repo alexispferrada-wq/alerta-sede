@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+  body {
+    width: 1280px;
+    height: 830px;
+    background: #FFFFFF;
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #D91E2A;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .header h1 { font-size: 19.5px; color: #0F172A; font-weight: 800; }
+  .header .sub { font-size: 12px; color: #475569; margin-top: 2px; }
+  .badge { background: #FEF2F2; color: #B91C1C; border: 1.5px solid #FCA5A5; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+
+  .phones {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; }
+  .col-title { font-size: 12.5px; font-weight: 800; color: #0F172A; margin-bottom: 8px; }
+  .phone {
+    width: 340px;
+    height: 622px;
+    background: #F1F5F9;
+    border-radius: 30px;
+    border: 6px solid #0F172A;
+    overflow: hidden;
+    box-shadow: 0 14px 32px rgba(15,23,42,0.16);
+    display: flex;
+    flex-direction: column;
+  }
+  .p-head {
+    background: #0F172A;
+    color: #fff;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .p-logo { font-size: 13px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #D91E2A; display: inline-block; }
+  .p-role { font-size: 9.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #1E293B; color: #E2E8F0; border: 1px solid #475569; }
+  .p-body { padding: 11px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+
+  .sem-red { background: linear-gradient(135deg, #D91E2A, #991B1B); color: #fff; border-radius: 12px; padding: 11px 12px; }
+  .sem-tag { font-size: 9px; font-weight: 800; background: rgba(0,0,0,0.22); padding: 2px 7px; border-radius: 999px; display: inline-block; margin-bottom: 4px; }
+  .sem-red h2 { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+  .sem-red p { font-size: 10.5px; line-height: 1.35; opacity: .95; }
+  .seals { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .seal { font-size: 9px; font-weight: 700; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 5px; }
+  .teams-btn { margin-top: 7px; background: #fff; color: #991B1B; text-align: center; padding: 7px; border-radius: 8px; font-size: 10.5px; font-weight: 800; }
+
+  .card { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 10px; }
+  .card h4 { font-size: 11px; font-weight: 800; color: #0F172A; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .chips { display: flex; gap: 5px; margin-bottom: 7px; }
+  .chip { font-size: 9.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid #CBD5E1; background: #fff; color: #334155; }
+  .chip.on { background: #0F172A; color: #fff; border-color: #0F172A; }
+
+  .feed { border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 8px; padding: 7px 8px; margin-bottom: 6px; }
+  .feed-t { font-size: 10.5px; font-weight: 800; color: #0F172A; }
+  .feed-d { font-size: 9.5px; color: #475569; margin: 2px 0 4px; }
+  .feed-f { display: flex; justify-content: space-between; font-size: 9px; font-weight: 700; color: #1D4ED8; }
+  .exif { color: #047857; background: #ECFDF5; padding: 1px 6px; border-radius: 999px; }
+
+  .btn-main { background: #D91E2A; color: #fff; text-align: center; padding: 11px; border-radius: 10px; font-size: 11.5px; font-weight: 800; margin-top: auto; }
+  .btn-amber { background: #B45309; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pbox { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 7px; padding: 6px 7px; }
+  .pbox.crit { background: #FEF2F2; border-color: #FCA5A5; }
+  .pbox.warn { background: #FFFBEB; border-color: #FCD34D; }
+  .pbox strong { display: block; font-size: 10px; color: #0F172A; }
+  .pbox span { font-size: 9px; color: #475569; }
+
+  .field { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 7px; padding: 7px 8px; font-size: 10px; color: #0F172A; margin-top: 4px; }
+  .lbl { font-size: 9.5px; font-weight: 700; color: #475569; margin-top: 6px; }
+
+  .faceid { background: #ECFDF5; border: 2px solid #15803D; border-radius: 10px; padding: 10px; text-align: center; }
+  .slider { background: #FEE2E2; border: 2px solid #D91E2A; border-radius: 10px; padding: 8px; display: flex; align-items: center; gap: 8px; }
+  .thumb { background: #D91E2A; color: #fff; font-weight: 900; padding: 8px 12px; border-radius: 7px; font-size: 13px; }
+  .v2-tag { background: #DBEAFE; color: #1E40AF; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 4px; margin-top: 6px; }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #64748B;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 8px;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Mockups de Alta Fidelidad — Evolución desde Wireframes con Mejoras de Feedback V2</h1>
+      <div class="sub">Proyecto Alerta Sede · INACAP Sede Maipú · Paleta INACAP (#D91E2A), WCAG AA y Prototipo Interactivo Responsive</div>
+    </div>
+    <div class="badge">ALTA FIDELIDAD · PROTOTIPO V2</div>
+  </div>
+
+  <div class="phones">
+    <!-- MOCKUP 1: ESTUDIANTE -->
+    <div class="col">
+      <div class="col-title">Mockup 1 · App Estudiante / Docente (PWA)</div>
+      <div class="phone">
+        <div class="p-head">
+          <div class="p-logo"><span class="dot"></span> Alerta Sede · Maipú</div>
+          <div class="p-role">ESTUDIANTE</div>
+        </div>
+        <div class="p-body">
+          <div class="sem-red">
+            <span class="sem-tag">🔴 ALERTA ROJA OFICIAL · SEDE MAIPÚ</span>
+            <h2>Paso a Clases Online (Teams)</h2>
+            <p>Anegamiento severo en Av. Pajaritos (14.2 mm/h) y cierre en Metro Santiago Bueras. Jornada vespertina online.</p>
+            <div class="seals">
+              <span class="seal">✓ Op. (17:36)</span>
+              <span class="seal">🛡️ Vicerrector FaceID (17:44)</span>
+            </div>
+            <div class="teams-btn">💻 Ingresar a Clase en Microsoft Teams</div>
+          </div>
+
+          <div class="card">
+            <h4>Feed Comunitario <span style="color:#64748B;font-weight:600">Radio ≤ 1.5 km</span></h4>
+            <div class="chips">
+              <span class="chip on">Todas</span>
+              <span class="chip">Lluvia</span>
+              <span class="chip">Metro</span>
+              <span class="chip">Tránsito</span>
+            </div>
+            <div class="feed">
+              <div class="feed-t">Paso bajo nivel Santa Elena inundado</div>
+              <div class="feed-d">Agua sobre la solera frente a acceso peatonal Pajaritos.</div>
+              <div class="feed-f"><span>👍 14 confirmaciones · 0.6 km</span><span class="exif">EXIF 0% ✓</span></div>
+            </div>
+            <div class="feed" style="margin-bottom:0">
+              <div class="feed-t">Metro Santiago Bueras cerrado</div>
+              <div class="feed-d">Congestión en paradero RED hacia Plaza Maipú.</div>
+              <div class="feed-f"><span>👍 9 confirmaciones · 0.4 km</span><span class="exif">EXIF 0% ✓</span></div>
+            </div>
+          </div>
+
+          <div class="btn-main">📸 + REPORTAR INCIDENTE (ONE-TAP)</div>
+        </div>
+      </div>
+      <div class="v2-tag">✓ Mejora V2: Botón One-Tap + Sello Privacidad EXIF 0%</div>
+    </div>
+
+    <!-- MOCKUP 2: OPERACIONES -->
+    <div class="col">
+      <div class="col-title">Mockup 2 · Consola Operaciones (1.° Botón)</div>
+      <div class="phone">
+        <div class="p-head">
+          <div class="p-logo"><span class="dot"></span> Operaciones Maipú</div>
+          <div class="p-role" style="background:#78350F;color:#FEF3C7;border-color:#F59E0B">ADMIN B1</div>
+        </div>
+        <div class="p-body">
+          <div class="card" style="border-left:4px solid #B45309">
+            <h4>Radar Multi-Riesgo (5 Pilares) <span style="color:#B91C1C">CRÍTICO</span></h4>
+            <div class="grid2">
+              <div class="pbox crit"><strong>🌧️ Open-Meteo</strong><span>14.2 mm/h (&gt; 5.0)</span></div>
+              <div class="pbox crit"><strong>🚇 Metro L5</strong><span>Bueras cerrado</span></div>
+              <div class="pbox warn"><strong>🚗 Vespucio Sur</strong><span>Colisión +35 min</span></div>
+              <div class="pbox warn"><strong>📰 SENAPRED</strong><span>Alerta Amarilla</span></div>
+            </div>
+            <div class="pbox" style="margin-top:6px;background:#EFF6FF;border-color:#93C5FD">
+              <strong>👥 Reportes Alumnos en Terreno</strong><span>18 fotos verificadas (&lt; 1.5 km · sin EXIF)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Formulación Operativa (Paso 1 de 2)</h4>
+            <div class="lbl">Medida Preventiva Sugerida</div>
+            <div class="field">Paso a Clases Online (Microsoft Teams) ▾</div>
+            <div class="lbl">Comunicado Institucional</div>
+            <div class="field" style="line-height:1.35">Anegamiento en Pajaritos y cierre Metro Bueras. Se recomienda activar modalidad online vespertina.</div>
+            <div style="margin-top:8px;background:#FFFBEB;border:1px solid #FCD34D;border-radius:7px;padding:7px;font-size:9.5px;color:#78350F">
+              <strong>Principio 4-Ojos:</strong> Firma SHA-256 sin alertar alumnos hasta visación FaceID del Vicerrector.
+            </div>
+          </div>
+
+          <div class="btn-main btn-amber">⚡ 1.° BOTÓN: DETERMINAR Y ELEVAR</div>
+        </div>
+      </div>
+      <div class="v2-tag">✓ Mejora V2: 5 Pilares arriba + Flujo máx. 2 Clics</div>
+    </div>
+
+    <!-- MOCKUP 3: VICERRECTOR -->
+    <div class="col">
+      <div class="col-title">Mockup 3 · Vicerrector «Modo Dirección» (2.° Botón)</div>
+      <div class="phone">
+        <div class="p-head">
+          <div class="p-logo"><span class="dot"></span> Modo Dirección</div>
+          <div class="p-role" style="background:#7F1D1D;color:#FEE2E2;border-color:#EF4444">VICERRECTOR</div>
+        </div>
+        <div class="p-body">
+          <div class="card" style="background:#FEF2F2;border:1.5px solid #FCA5A5">
+            <h4 style="color:#991B1B">🚨 Solicitud #ALT-2026-088 <span style="color:#B91C1C">PASO 2 DE 2</span></h4>
+            <div style="font-size:10.2px;color:#7F1D1D;margin-bottom:5px"><strong>Elevada por Operaciones (17:36):</strong> Paso a Clases Online</div>
+            <div style="background:#fff;border:1px solid #FECACA;border-radius:7px;padding:7px;font-size:9.8px;color:#334155">
+              Lluvia 14.2 mm/h + Metro Bueras cerrado + 18 reportes validados en perímetro Sede Maipú.
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:9.5px;font-weight:800;color:#991B1B">
+              <span>Impacto: 4.120 Alumnos + 182 Docentes</span>
+              <span>B1 ≠ B2 ✓</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>1. Verificación Biométrica (Ley N° 21.663)</h4>
+            <div class="faceid">
+              <div style="font-size:20px">✅</div>
+              <div style="font-size:11px;font-weight:800;color:#166534">FaceID / WebAuthn Validado</div>
+              <div style="font-size:9.3px;color:#15803D">No repudio criptográfico SHA-256 activo</div>
+            </div>
+            <h4 style="margin-top:9px">2. Control Deslizable Anti-Toque Accidental</h4>
+            <div class="slider">
+              <div class="thumb">≫</div>
+              <div style="font-size:10px;font-weight:800;color:#991B1B;line-height:1.3">
+                DESLIZAR PARA AUTORIZAR<br>
+                <span style="font-weight:600;font-size:9px">Despacho Push &lt; 2.0 s a 4.302 disp. + Teams</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1.5px solid #CBD5E1;color:#334155;text-align:center;padding:9px;border-radius:10px;font-size:11px;font-weight:700;margin-top:auto">
+            ✕ Desestimar / Editar Comunicado
+          </div>
+        </div>
+      </div>
+      <div class="v2-tag">✓ Mejora V2: Deslizador Anti-Error + FaceID</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Autor: Alexis Ferrada Pérez · Proyecto Integrado (TIHV43) · INACAP Sede Maipú</span>
+    <span>Prototipo Interactivo Funcional ejecutable en navegador: docs/Prototipo_Interactivo_U2_Alerta_Sede.html (Móvil 390px + Desktop Responsive)</span>
+  </div>
+</body>
+</html>

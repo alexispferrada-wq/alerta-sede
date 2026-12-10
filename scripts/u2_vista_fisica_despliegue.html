@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 760px;
+    background: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 14px;
+    color: #111111;
+    display: flex; flex-direction: column;
+  }
+  .frame {
+    border: 1.5px solid #222222;
+    flex: 1;
+    display: flex; flex-direction: column;
+    position: relative;
+    background: #FFFFFF;
+  }
+  .ea-tab {
+    display: inline-block;
+    border-right: 1.5px solid #222222;
+    border-bottom: 1.5px solid #222222;
+    background: #EFEFEF;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    width: fit-content;
+  }
+  svg {
+    width: 100%;
+    flex: 1;
+    display: block;
+  }
+</style></head>
+<body>
+  <div class="frame">
+    <div class="ea-tab">dep Vista Física - Diagrama de Despliegue (Alerta Sede)</div>
+    <svg viewBox="0 0 1160 680" xmlns="http://www.w3.org/2000/svg">
+      <!-- Helper function via SVG groups for clean 3D UML Node cubes -->
+      <!-- Node 1 (Top Left): Celulares Alumnos y Docentes -->
+      <g transform="translate(40, 70)">
+        <polygon points="0,14 14,0 284,0 270,14" fill="#E8E8E8" stroke="#222" stroke-width="1.6"/>
+        <polygon points="270,14 284,0 284,186 270,200" fill="#D8D8D8" stroke="#222" stroke-width="1.6"/>
+        <rect x="0" y="14" width="270" height="186" fill="#FFFFFF" stroke="#222" stroke-width="1.6"/>
+        <text x="135" y="42" text-anchor="middle" font-size="11">«dispositivo móvil»</text>
+        <text x="135" y="62" text-anchor="middle" font-size="13" font-weight="bold">Celulares Alumnos y Docentes</text>
+        <text x="135" y="80" text-anchor="middle" font-size="11.5">(4.302 usuarios Sede Maipú)</text>
+        <rect x="20" y="100" width="230" height="76" fill="#FAFAFA" stroke="#222" stroke-width="1.3"/>
+        <text x="135" y="124" text-anchor="middle" font-size="12" font-weight="bold">APP INACAP (Módulo Alerta)</text>
+        <text x="135" y="144" text-anchor="middle" font-size="11">• Ver Banner Oficial y Horario</text>
+        <text x="135" y="162" text-anchor="middle" font-size="11">• Cámara en Vivo (GPS &lt;= 1,5 km)</text>
+      </g>
+
+      <!-- Node 2 (Bottom Left): Equipos Dirección y Operaciones Sede -->
+      <g transform="translate(40, 370)">
+        <polygon points="0,14 14,0 284,0 270,14" fill="#E8E8E8" stroke="#222" stroke-width="1.6"/>
+        <polygon points="270,14 284,0 284,196 270,210" fill="#D8D8D8" stroke="#222" stroke-width="1.6"/>
+        <rect x="0" y="14" width="270" height="196" fill="#FFFFFF" stroke="#222" stroke-width="1.6"/>
+        <text x="135" y="42" text-anchor="middle" font-size="11">«dispositivo sede»</text>
+        <text x="135" y="62" text-anchor="middle" font-size="13" font-weight="bold">Equipos Operaciones y Dirección</text>
+        <text x="135" y="80" text-anchor="middle" font-size="11.5">(PC Operaciones + Celular Vicerrector)</text>
+        <rect x="20" y="100" width="230" height="86" fill="#FAFAFA" stroke="#222" stroke-width="1.3"/>
+        <text x="135" y="124" text-anchor="middle" font-size="12" font-weight="bold">Panel Interno Doble Botón</text>
+        <text x="135" y="144" text-anchor="middle" font-size="11">• Semáforo 5 Pilares y 1.° Botón</text>
+        <text x="135" y="162" text-anchor="middle" font-size="11">• 2.° Botón con Biometría FaceID</text>
+      </g>
+
+      <!-- Node 3 (Center): Servidor Cloud Cloudflare -->
+      <g transform="translate(415, 45)">
+        <polygon points="0,16 16,0 386,0 370,16" fill="#E8E8E8" stroke="#222" stroke-width="1.8"/>
+        <polygon points="370,16 386,0 386,554 370,570" fill="#D8D8D8" stroke="#222" stroke-width="1.8"/>
+        <rect x="0" y="16" width="370" height="554" fill="#FFFFFF" stroke="#222" stroke-width="1.8"/>
+        <text x="185" y="42" text-anchor="middle" font-size="11">«servidor cloud · Capa Gratuita $0»</text>
+        <text x="185" y="62" text-anchor="middle" font-size="14" font-weight="bold">Nube Cloudflare (Workers + Base SQL)</text>
+
+        <!-- Sub-box 1: API Gateway -->
+        <rect x="22" y="82" width="326" height="72" fill="#EFEFEF" stroke="#222" stroke-width="1.4"/>
+        <text x="185" y="106" text-anchor="middle" font-size="12" font-weight="bold">API Gateway (Puerta de Entrada)</text>
+        <text x="185" y="126" text-anchor="middle" font-size="11">Valida Login SSO INACAP y Permisos por Rol</text>
+        <text x="185" y="142" text-anchor="middle" font-size="10.5">(Funcionalidad transversal, no microservicio)</text>
+
+        <!-- Sub-box 2: 4 Microservicios -->
+        <rect x="22" y="174" width="326" height="195" fill="#FAFAFA" stroke="#222" stroke-width="1.4"/>
+        <text x="185" y="196" text-anchor="middle" font-size="12" font-weight="bold">4 Microservicios (Cloudflare Workers)</text>
+
+        <rect x="36" y="210" width="142" height="66" fill="#FFF" stroke="#222" stroke-width="1.2"/>
+        <text x="107" y="232" text-anchor="middle" font-size="11" font-weight="bold">MS-01: Ingesta</text>
+        <text x="107" y="250" text-anchor="middle" font-size="10">5 Pilares y Pesos</text>
+
+        <rect x="192" y="210" width="142" height="66" fill="#FFF" stroke="#222" stroke-width="1.2"/>
+        <text x="263" y="232" text-anchor="middle" font-size="11" font-weight="bold">MS-02: Doble Botón</text>
+        <text x="263" y="250" text-anchor="middle" font-size="10">4-Ojos y SHA-256</text>
+
+        <rect x="36" y="288" width="142" height="66" fill="#FFF" stroke="#222" stroke-width="1.2"/>
+        <text x="107" y="310" text-anchor="middle" font-size="11" font-weight="bold">MS-03: Push</text>
+        <text x="107" y="328" text-anchor="middle" font-size="10">Lotes 500 (&lt; 2,0 s)</text>
+
+        <rect x="192" y="288" width="142" height="66" fill="#FFF" stroke="#222" stroke-width="1.2"/>
+        <text x="263" y="310" text-anchor="middle" font-size="11" font-weight="bold">MS-04: Reportes</text>
+        <text x="263" y="328" text-anchor="middle" font-size="10">Cámara &lt;= 1,5 km</text>
+
+        <!-- Sub-box 3: Base de Datos SQL Única -->
+        <rect x="22" y="390" width="326" height="156" fill="#FAFAFA" stroke="#222" stroke-width="1.4"/>
+        <text x="185" y="412" text-anchor="middle" font-size="12" font-weight="bold">Almacenamiento de Datos</text>
+
+        <rect x="36" y="424" width="298" height="52" fill="#FFF" stroke="#222" stroke-width="1.2"/>
+        <text x="185" y="445" text-anchor="middle" font-size="11.5" font-weight="bold">Base de Datos SQL Única (Cloudflare D1)</text>
+        <text x="185" y="463" text-anchor="middle" font-size="10.5">6 Tablas 3FN + Columna JSON + Índices B-Tree (&lt; 200 ms)</text>
+
+        <rect x="36" y="484" width="298" height="50" fill="#FFF" stroke="#222" stroke-width="1.2"/>
+        <text x="185" y="505" text-anchor="middle" font-size="11.5" font-weight="bold">Repositorio de Fotos (Cloudflare R2)</text>
+        <text x="185" y="523" text-anchor="middle" font-size="10.5">Fotos WebP de Cámara en Vivo (100% Sin EXIF)</text>
+      </g>
+
+      <!-- Node 4 (Top Right): Firebase Push -->
+      <g transform="translate(880, 90)">
+        <polygon points="0,14 14,0 244,0 230,14" fill="#E8E8E8" stroke="#222" stroke-width="1.6"/>
+        <polygon points="230,14 244,0 244,156 230,170" fill="#D8D8D8" stroke="#222" stroke-width="1.6"/>
+        <rect x="0" y="14" width="230" height="156" fill="#FFFFFF" stroke="#222" stroke-width="1.6"/>
+        <text x="115" y="42" text-anchor="middle" font-size="11">«servicio externo»</text>
+        <text x="115" y="64" text-anchor="middle" font-size="13" font-weight="bold">Firebase Push (FCM)</text>
+        <text x="115" y="94" text-anchor="middle" font-size="11">Despacha los avisos Push</text>
+        <text x="115" y="114" text-anchor="middle" font-size="11">a los 4.302 celulares</text>
+        <text x="115" y="134" text-anchor="middle" font-size="11" font-weight="bold">en menos de 2,0 segundos</text>
+      </g>
+
+      <!-- Node 5 (Bottom Right): APIs Externas -->
+      <g transform="translate(880, 380)">
+        <polygon points="0,14 14,0 244,0 230,14" fill="#E8E8E8" stroke="#222" stroke-width="1.6"/>
+        <polygon points="230,14 244,0 244,176 230,190" fill="#D8D8D8" stroke="#222" stroke-width="1.6"/>
+        <rect x="0" y="14" width="230" height="176" fill="#FFFFFF" stroke="#222" stroke-width="1.6"/>
+        <text x="115" y="42" text-anchor="middle" font-size="11">«apis públicas»</text>
+        <text x="115" y="64" text-anchor="middle" font-size="13" font-weight="bold">APIs de los 5 Pilares</text>
+        <text x="115" y="94" text-anchor="middle" font-size="11">• Open-Meteo (Lluvia mm/h)</text>
+        <text x="115" y="114" text-anchor="middle" font-size="11">• Waze / UOCT (Cortes viales)</text>
+        <text x="115" y="134" text-anchor="middle" font-size="11">• Metro L5 / Buses RED</text>
+        <text x="115" y="154" text-anchor="middle" font-size="11">• Alertas SENAPRED</text>
+      </g>
+
+      <!-- Connections -->
+      <line x1="324" y1="165" x2="415" y2="165" stroke="#222" stroke-width="1.8"/>
+      <text x="369" y="155" text-anchor="middle" font-size="10.5" font-weight="bold">HTTPS</text>
+
+      <line x1="324" y1="470" x2="415" y2="470" stroke="#222" stroke-width="1.8"/>
+      <text x="369" y="460" text-anchor="middle" font-size="10.5" font-weight="bold">HTTPS</text>
+
+      <line x1="801" y1="175" x2="880" y2="175" stroke="#222" stroke-width="1.8"/>
+      <text x="840" y="165" text-anchor="middle" font-size="10.5" font-weight="bold">HTTP/2</text>
+
+      <line x1="801" y1="470" x2="880" y2="470" stroke="#222" stroke-width="1.8"/>
+      <text x="840" y="460" text-anchor="middle" font-size="10.5" font-weight="bold">JSON / HTTPS</text>
+    </svg>
+  </div>
+</body></html>

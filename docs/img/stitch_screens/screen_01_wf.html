@@ -1,0 +1,359 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio APP INACAP · Alerta Sede</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'top-bar': '#000000',
+        'on-top-bar': '#FFFFFF',
+        'primary': '#1B6CA8',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EEF3F7',
+        'on-primary-soft': '#111827',
+        'primary-bar': '#4A89BC',
+        'alert': '#D91E2A',
+        'on-alert': '#FFFFFF',
+        'alert-rose': '#D85B83',
+        'on-alert-rose': '#1F1F1F',
+        'alert-soft': '#FDE8E8',
+        'on-alert-soft': '#930013',
+        'highlight-rose': '#F4D5E3',
+        'on-highlight-rose': '#111827',
+        'rose-accent': '#9E1D4B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#78350F',
+        'surface-app': '#F7F9FB',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'tile-mail': '#E8ECFD',
+        'on-tile-mail': '#4338CA',
+        'tile-trayectoria': '#FFF0E5',
+        'on-tile-trayectoria': '#C2410C',
+        'tile-ambiente': '#FCE8F0',
+        'on-tile-ambiente': '#BE185D',
+        'tile-estudia': '#FAF7E8',
+        'tile-estudia-circle': '#FFF5CC',
+        'on-tile-estudia': '#B45309',
+        'tile-horario': '#E6F2FA',
+        'on-tile-horario': '#1B6CA8',
+        'tile-credencial': '#FCE8EE',
+        'on-tile-credencial': '#D31D29',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+
+    <style>
+      * {
+        filter: grayscale(100%) !important;
+        box-shadow: none !important;
+      }
+      body {
+        background: #F1F5F9 !important;
+      }
+      header {
+        background: #334155 !important;
+        border-bottom: 2px solid #0F172A !important;
+      }
+      section, div.bg-white, article {
+        border: 1.5px dashed #64748B !important;
+      }
+      button {
+        border: 2px solid #1E293B !important;
+      }
+    </style>
+    
+</head>
+<body class="bg-surface-app text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface-app flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 h-14 bg-top-bar text-on-top-bar px-gutter-lg flex items-center justify-between">
+      <button type="button" aria-label="Configuración" class="w-9 h-9 rounded-full flex items-center justify-center text-on-top-bar hover:opacity-80 transition-opacity duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+      </button>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md tracking-wide uppercase text-on-top-bar">APP INACAP</h1>
+      <button type="button" aria-label="Notificaciones con alerta activa" class="relative w-9 h-9 rounded-full flex items-center justify-center text-on-top-bar hover:opacity-80 transition-opacity duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">notifications</span>
+        <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Alerta activa" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-alert border border-top-bar"></span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Top Emergency Alert Card -->
+      <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface rounded-lg p-gutter-lg shadow-sm border-2 border-alert flex flex-col gap-gutter-xs">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex-1 flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Suspensión de Clases Presenciales · Sede Maipú</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-pretty">Hoy lunes 23 nov. se suspenden las clases presenciales. Revisa tu Ambiente de Aprendizaje para continuar tus actividades.</p>
+          </div>
+          <div class="shrink-0 w-10 h-10 rounded-full bg-alert text-on-alert flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">e911_emergency</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Últimas Notas publicadas -->
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="notas-heading">
+        <h2 id="notas-heading" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Últimas Notas publicadas</h2>
+        <div class="flex gap-gutter-md overflow-x-auto pb-gutter-xs">
+          <article class="shrink-0 w-44 rounded-md bg-primary-soft p-gutter-md flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-soft truncate">Aplicaciones Móviles...</h3>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-1 h-4 rounded-full bg-primary-bar shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-soft tabular-nums">Última nota: <strong class="font-semibold">7.0</strong></span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-1 h-4 rounded-full bg-primary-bar shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-soft tabular-nums">Asistencia: <strong class="font-semibold">51%</strong></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="shrink-0 w-44 rounded-md bg-primary-soft p-gutter-md flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-soft truncate">Ingeniería de Softwa...</h3>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-1 h-4 rounded-full bg-primary-bar shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-soft tabular-nums">Última nota: <strong class="font-semibold">6.1</strong></span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-1 h-4 rounded-full bg-primary-bar shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-soft tabular-nums">Asistencia: <strong class="font-semibold">84%</strong></span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Segmented Pill Tabs: Horario / Próximas Evaluaciones -->
+      <section data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="bg-surface rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <div role="tablist" aria-label="Agenda académica" class="grid grid-cols-2 bg-surface-app rounded-md p-gutter-xs">
+          <button role="tab" id="tab-horario" aria-selected="true" aria-controls="panel-horario" tabindex="0" class="py-gutter-sm px-gutter-sm rounded-md bg-primary text-on-primary text-center transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Horario</span>
+          </button>
+          <button role="tab" id="tab-evaluaciones" aria-selected="false" aria-controls="panel-evaluaciones" tabindex="-1" class="py-gutter-sm px-gutter-sm rounded-md bg-surface-app text-on-surface text-center transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Próximas Evaluaciones</span>
+          </button>
+        </div>
+
+        <div role="tabpanel" id="panel-horario" aria-labelledby="tab-horario" tabindex="0" class="flex flex-col gap-gutter-md">
+          <div class="rounded-md bg-highlight-rose p-gutter-md flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-rose-accent">Lunes</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-highlight-rose tabular-nums">23 nov.</span>
+            </div>
+            <span class="material-symbols-outlined text-title-lg text-rose-accent" aria-hidden="true">arrow_forward</span>
+          </div>
+          <div class="py-gutter-sm text-center">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Sin Clases</span>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-evaluaciones" aria-labelledby="tab-evaluaciones" tabindex="0" hidden class="py-gutter-md text-center">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Evaluaciones presenciales reprogramadas por Alerta Roja Sede Maipú.</span>
+        </div>
+      </section>
+
+      <!-- Accesos Directos -->
+      <section class="flex flex-col gap-gutter-md" aria-labelledby="accesos-heading">
+        <h2 id="accesos-heading" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Accesos Directos</h2>
+
+        <!-- Top row: 2 wide cards -->
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <a href="#" class="bg-surface rounded-lg p-gutter-md shadow-sm flex items-center gap-gutter-sm hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="w-10 h-10 rounded-full bg-tile-mail text-on-tile-mail flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mail</span>
+            </span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">INACAP Mail</span>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="px-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">13</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary block truncate">13 correos sin le...</span>
+            </div>
+          </a>
+
+          <a href="#" class="bg-surface rounded-lg p-gutter-md shadow-sm flex items-center gap-gutter-sm hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="w-10 h-10 rounded-full bg-tile-trayectoria text-on-tile-trayectoria flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">trending_up</span>
+            </span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Mi Trayectoria</span>
+          </a>
+        </div>
+
+        <!-- Bottom row: 4 square cards (matching official APP INACAP) -->
+        <div class="grid grid-cols-4 gap-gutter-sm items-stretch">
+          <a href="#" class="bg-surface rounded-lg p-gutter-sm shadow-sm flex flex-col items-center justify-center gap-gutter-xs text-center hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="w-10 h-10 rounded-full bg-tile-ambiente text-on-tile-ambiente flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">cast</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface leading-tight">Ambiente de Aprendizaje</span>
+          </a>
+
+          <a href="#" class="relative bg-tile-estudia rounded-lg p-gutter-sm shadow-sm flex flex-col items-center justify-center gap-gutter-xs text-center hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="absolute -top-1.5 right-1 px-gutter-xs rounded-full bg-warning text-on-warning font-label text-label-sm">AI</span>
+            <span class="w-10 h-10 rounded-full bg-tile-estudia-circle text-on-tile-estudia flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface leading-tight">EstudIA</span>
+          </a>
+
+          <a href="#" class="bg-surface rounded-lg p-gutter-sm shadow-sm flex flex-col items-center justify-center gap-gutter-xs text-center hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="w-10 h-10 rounded-full bg-tile-horario text-on-tile-horario flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_today</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface leading-tight">Horario</span>
+          </a>
+
+          <a href="#" class="bg-surface rounded-lg p-gutter-sm shadow-sm flex flex-col items-center justify-center gap-gutter-xs text-center hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="w-10 h-10 rounded-full bg-tile-credencial text-on-tile-credencial flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_2</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface leading-tight">Credencial Virtual</span>
+          </a>
+
+          <a href="../modulo-alerta-sede/ModuloAlertaSedeSemaforo.html" class="bg-surface rounded-lg p-gutter-sm shadow-sm flex flex-col items-center justify-center gap-gutter-xs text-center hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="w-10 h-10 rounded-full bg-primary-soft text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">photo_camera</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface leading-tight">Informar incidente</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline">
+      <div class="max-w-md mx-auto h-16 px-gutter-sm grid grid-cols-5 items-center">
+        <a href="InicioAppInacapAlertaSede.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs text-primary">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inicio</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bookmark</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Cursos</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_view</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mi Trayectoria</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">list_alt</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Servicios</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9IiMxQjZDQTgiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjI0IiByPSIxMiIgZmlsbD0iI0ZERTY4QSIvPjxwYXRoIGQ9Ik0xMiA1OCBDMTIgNDIgNTIgNDIgNTIgNTggWiIgZmlsbD0iI0UyRThGMCIvPjwvc3ZnPg==" alt="Perfil de estudiante" class="w-6 h-6 rounded-full object-cover border border-outline-strong">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Perfil</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const tabHorario = document.getElementById('tab-horario');
+      const tabEval = document.getElementById('tab-evaluaciones');
+      const panelHorario = document.getElementById('panel-horario');
+      const panelEval = document.getElementById('panel-evaluaciones');
+
+      function selectTab(activeTab, inactiveTab, activePanel, inactivePanel) {
+        activeTab.setAttribute('aria-selected', 'true');
+        activeTab.setAttribute('tabindex', '0');
+        activeTab.classList.remove('bg-surface-app', 'text-on-surface');
+        activeTab.classList.add('bg-primary', 'text-on-primary');
+
+        inactiveTab.setAttribute('aria-selected', 'false');
+        inactiveTab.setAttribute('tabindex', '-1');
+        inactiveTab.classList.remove('bg-primary', 'text-on-primary');
+        inactiveTab.classList.add('bg-surface-app', 'text-on-surface');
+
+        activePanel.hidden = false;
+        inactivePanel.hidden = true;
+      }
+
+      tabHorario.addEventListener('click', function () {
+        selectTab(tabHorario, tabEval, panelHorario, panelEval);
+      });
+      tabEval.addEventListener('click', function () {
+        selectTab(tabEval, tabHorario, panelEval, panelHorario);
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1440px; height: 920px;
+    background: #F4F3EE;
+    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+    padding: 12px 16px;
+    border: 2px solid #6E6B5E;
+    display: flex; flex-direction: column;
+  }
+  .header {
+    background: linear-gradient(180deg, #EFECE2 0%, #DFD9C8 100%);
+    border: 1.5px solid #8A8474;
+    padding: 6px 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .header h1 { font-size: 16px; color: #1F1F1F; font-weight: 800; }
+  .header .sub { font-size: 11px; color: #3F3D37; margin-top: 2px; }
+  .badge {
+    background: #FBF6E5; color: #5C4028; border: 1.5px solid #9A7B56;
+    padding: 4px 10px; font-size: 10.5px; font-weight: 700; border-radius: 3px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    flex: 1;
+    background: #FFFFFF;
+    border: 1.5px solid #7A7568;
+    padding: 10px;
+  }
+  .card {
+    display: flex; flex-direction: column;
+    border: 1.5px solid #CBD5E1;
+    background: #F8FAFC;
+    padding: 6px;
+    border-radius: 8px;
+  }
+  .card-title {
+    font-size: 10.5px; font-weight: 800; color: #FFFFFF;
+    background: #000000;
+    padding: 5px 6px; text-align: center; margin-bottom: 5px; border-radius: 4px;
+  }
+  .role-pill {
+    font-size: 9.2px; color: #0F172A;
+    background: #EEF3F7; border-left: 3px solid #1B6CA8;
+    padding: 4px 5px; margin-bottom: 6px; line-height: 1.25;
+  }
+  .img-wrap {
+    flex: 1; display: flex; justify-content: center; align-items: center;
+    overflow: hidden; border: 1px solid #E2E8F0; background: #F7F9FB; border-radius: 6px;
+  }
+  .img-wrap img {
+    width: 100%; height: 100%; object-fit: contain;
+  }
+  .ux-footer {
+    font-size: 8.8px; color: #334155;
+    margin-top: 5px; padding-top: 4px; border-top: 1px solid #CBD5E1;
+    line-height: 1.25;
+  }
+  .ux-footer b { color: #D91E2A; }
+  .footer {
+    background: #EAE6DA; border: 1px solid #9E9888;
+    padding: 5px 10px; font-size: 10.5px; color: #33312B;
+    display: flex; justify-content: space-between; margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>[ui] Mockups de Alta Fidelidad en Google Stitch — Integración Nativa «APP INACAP · Alerta Sede»</h1>
+      <div class="sub">Flujo Completo de 6 Pantallas: Comunidad Estudiantil (Sin Pánico) + Gobernanza Interna Sede Maipú (1.° Botón, Detalle 5 Pilares/Waze y 2.° Botón FaceID)</div>
+    </div>
+    <div class="badge">GOOGLE STITCH · MOCKUPS ALTA FIDELIDAD · WCAG AA</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">1. Inicio APP INACAP (Alumno)</div>
+      <div class="role-pill"><b>Rol:</b> Estudiante y Docente (4.302)<br>Banner Oficial + Horario «Sin Clases»</div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_screen_01.png"></div>
+      <div class="ux-footer"><b>Mejora de Flujo:</b> El alumno ve el aviso oficial y el botón «Informar incidente» sin muros de rumores.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Reportar (Cámara en Vivo)</div>
+      <div class="role-pill"><b>Rol:</b> Estudiante Verificado<br>Captura en vivo ≤ 1,5 km sin galería</div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_screen_02.png"></div>
+      <div class="ux-footer"><b>Privacidad y Control:</b> Borra 100% EXIF y envía la foto solo a Operaciones (uso interno).</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Operaciones (1.° Botón)</div>
+      <div class="role-pill"><b>Rol:</b> Jefe Operaciones (Solo Sede)<br>Semáforo 5 Pilares + Visar Evidencia</div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_screen_03.png"></div>
+      <div class="ux-footer"><b>Gobernanza B1:</b> Valida fotos internas sin EXIF y eleva prealerta al Vicerrector en 2 clics.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. Detalle Semáforo Rojo</div>
+      <div class="role-pill"><b>Rol:</b> Operaciones / Vicerrector<br>Regla: ≥ 2 Pilares Críticos activos</div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_screen_04.png"></div>
+      <div class="ux-footer"><b>Transparencia Técnica:</b> Desglosa Open-Meteo, Waze/UOCT, Metro L5, SENAPRED y Terreno.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">5. Detalle Pilar Waze / UOCT</div>
+      <div class="role-pill"><b>Rol:</b> Operaciones / Vicerrector<br>Métricas viales Av. Pajaritos</div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_screen_05.png"></div>
+      <div class="ux-footer"><b>Evidencia No Climática:</b> 4 km/h, +28 min retraso, Nivel 5/5 y desvío Red RM (WZ-SCL-88412).</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">6. Vicerrector (2.° Botón FaceID)</div>
+      <div class="role-pill"><b>Rol:</b> Vicerrector (Modo Dirección)<br>118 secciones · 14 evaluaciones hoy</div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_screen_06.png"></div>
+      <div class="ux-footer"><b>Doble Firma Legal:</b> Regla 4-Ojos + FaceID + Push &lt; 2,0 s + Sello SHA-256 (Ley 21.663).</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Autor: Alexis Ferrada Pérez · Proyecto Integrado (TIHV43) · INACAP Sede Maipú</span>
+    <span>Diseño generado en Google Stitch siguiendo la línea visual exacta de APP INACAP (#000000 Top Bar, #1B6CA8 Azul INACAP, #D91E2A Rojo Alerta)</span>
+  </div>
+</body>
+</html>

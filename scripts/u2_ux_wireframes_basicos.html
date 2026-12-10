@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1400px; height: 860px;
+    background: #FFFFFF;
+    font-family: "Comic Sans MS", "Bradley Hand", "Chalkboard SE", "Segoe UI", sans-serif;
+    padding: 14px 18px;
+    color: #222222;
+    display: flex; flex-direction: column;
+  }
+  .title-bar {
+    border-bottom: 2px solid #222;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .title-bar h1 { font-size: 17px; font-weight: bold; }
+  .title-bar span { font-size: 12px; color: #555; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    flex: 1;
+  }
+  .wf-col {
+    display: flex; flex-direction: column;
+  }
+  .trace-tag {
+    border: 1.5px dashed #333;
+    background: #F9F9F9;
+    padding: 4px 6px;
+    font-size: 10px;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .phone {
+    flex: 1;
+    border: 2.5px solid #222;
+    border-radius: 16px;
+    padding: 8px;
+    display: flex; flex-direction: column;
+    gap: 7px;
+    background: #FFF;
+  }
+  .top-bar {
+    border: 2px solid #222;
+    background: #E5E5E5;
+    padding: 5px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: bold;
+    display: flex; justify-content: space-between;
+  }
+  .box {
+    border: 1.5px solid #333;
+    padding: 6px;
+    font-size: 9.5px;
+    background: #FFF;
+  }
+  .box-gray {
+    border: 1.5px solid #333;
+    padding: 6px;
+    font-size: 9.5px;
+    background: #EFEFEF;
+  }
+  .box-dashed {
+    border: 1.5px dashed #444;
+    padding: 6px;
+    font-size: 9.2px;
+    background: #FAFAFA;
+  }
+  .img-placeholder {
+    border: 1.5px solid #333;
+    height: 46px;
+    position: relative;
+    background: #F5F5F5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: bold;
+    margin-bottom: 4px;
+  }
+  /* Diagonal X lines inside placeholder */
+  .img-placeholder::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(to top right, transparent calc(50% - 1px), #777, transparent calc(50% + 1px)),
+      linear-gradient(to bottom right, transparent calc(50% - 1px), #777, transparent calc(50% + 1px));
+  }
+  .img-placeholder span {
+    background: #FFF; padding: 1px 4px; border: 1px solid #555; z-index: 1;
+  }
+  .btn {
+    border: 2px solid #111;
+    background: #DCDCDC;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: bold;
+    border-radius: 4px;
+  }
+  .btn-sec {
+    border: 1.5px solid #444;
+    background: #FFF;
+    padding: 4px;
+    text-align: center;
+    font-size: 9px;
+    border-radius: 4px;
+  }
+  .row2 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  }
+  .row4 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  }
+  .nav-bar {
+    margin-top: auto;
+    border-top: 2px solid #222;
+    padding-top: 5px;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    font-size: 8px; text-align: center;
+  }
+  .ctrl-note {
+    font-size: 9px; color: #333; margin-top: 5px;
+    border-top: 1px dotted #666; padding-top: 3px;
+  }
+</style>
+</head>
+<body>
+  <div class="title-bar">
+    <h1>Bocetos de Wireframes Básicos (Baja Fidelidad · Blanco y Negro) y Trazabilidad «trace» a Casos de Uso</h1>
+    <span>Estructura de controles sin diseño visual ni colores (Cadena: HDU → RF → Caso de Uso → Wireframe)</span>
+  </div>
+
+  <div class="grid">
+    <!-- WF-01 -->
+    <div class="wf-col">
+      <div class="trace-tag"><b>WF-01: Inicio APP INACAP</b><br>«trace» → CU-00, CU-01, CU-05</div>
+      <div class="phone">
+        <div class="top-bar"><span>[Cfg]</span><span>APP INACAP</span><span>[Avisos]</span></div>
+        <div class="box-gray">
+          <b>[Banner Alerta Oficial]</b><br>
+          Suspensión Clases Sede Maipú<br>
+          <small>(Texto comunicado oficial)</small>
+        </div>
+        <div class="box">
+          <b>[Carrusel: Últimas Notas]</b>
+          <div class="row2" style="margin-top:4px;">
+            <div class="box-dashed">Ramo 1<br>Nota: 7.0</div>
+            <div class="box-dashed">Ramo 2<br>Nota: 6.1</div>
+          </div>
+        </div>
+        <div class="box">
+          <div class="row2">
+            <div class="btn">[Tab: Horario]</div>
+            <div class="btn-sec">[Evaluaciones]</div>
+          </div>
+          <div class="box-dashed" style="margin-top:5px; text-align:center;">
+            <b>Lunes 23 nov.</b><br>[Estado: Sin Clases]
+          </div>
+        </div>
+        <div class="box">
+          <b>[Grilla: Accesos Directos]</b>
+          <div class="row4" style="margin-top:4px;">
+            <div class="box-dashed">[AAI]</div>
+            <div class="box-dashed">[EstudIA]</div>
+            <div class="box-dashed">[Horario]</div>
+            <div class="btn">[+ Informar]</div>
+          </div>
+        </div>
+        <div class="nav-bar"><span>[Inicio]</span><span>[Cursos]</span><span>[Trayect.]</span><span>[Serv.]</span><span>[Perfil]</span></div>
+      </div>
+      <div class="ctrl-note">Controles: [BannerCard], [ListView], [Tabs], [Button: Informar].</div>
+    </div>
+
+    <!-- WF-02 -->
+    <div class="wf-col">
+      <div class="trace-tag"><b>WF-02: Reportar Incidente</b><br>«trace» → CU-06 (Cámara ≤1,5km)</div>
+      <div class="phone">
+        <div class="top-bar"><span>[Cfg]</span><span>REPORTAR</span><span>[Avisos]</span></div>
+        <div class="box-dashed">[Label: Alumno Verificado · Sede Maipú]</div>
+        <div class="box">
+          <b>¿Alertar incidente en el área?</b><br>
+          <small>Anegamientos o cortes cercanos.</small>
+        </div>
+        <div class="img-placeholder"><span>[ X ] Visor Cámara en Vivo</span></div>
+        <div class="box-gray">
+          <b>[Regla: Solo Cámara en Vivo]</b><br>
+          • Radio GPS ≤ 1,5 km<br>
+          • Sin subir desde galería<br>
+          • Borrado 100% datos EXIF
+        </div>
+        <div class="box-dashed">
+          <b>[Aviso: Uso Interno Sede]</b><br>
+          Llega solo a Operaciones (no suspende clases por sí solo).
+        </div>
+        <div class="btn">[Botón: Abrir Cámara e Informar]</div>
+        <div class="box-dashed" style="text-align:center;">[Mensaje: Gracias por informar]</div>
+        <div class="nav-bar"><span>[Inicio]</span><span>[Cursos]</span><span>[Trayect.]</span><span>[Serv.]</span><span>[Perfil]</span></div>
+      </div>
+      <div class="ctrl-note">Controles: [CameraInput], [GPSCheck], [SubmitButton].</div>
+    </div>
+
+    <!-- WF-03 -->
+    <div class="wf-col">
+      <div class="trace-tag"><b>WF-03: Operaciones (1.° Botón)</b><br>«trace» → CU-02, CU-03</div>
+      <div class="phone">
+        <div class="top-bar"><span>[Cfg]</span><span>OPERACIONES</span><span>[Avisos]</span></div>
+        <div class="row2">
+          <div class="btn">[1.° Operaciones]</div>
+          <div class="btn-sec">[2.° Vicerrector]</div>
+        </div>
+        <div class="box-gray">
+          <b>[Semáforo 5 Pilares · Solo Sede]</b><br>
+          • Lluvia Open-Meteo: 6,4 mm/h<br>
+          • Metro L5: Acceso Controlado<br>
+          • Av. Pajaritos: Corte Vial<br>
+          • SENAPRED: Alerta Amarilla<br>
+          • Cámara en Vivo (≤1,5km): 14<br>
+          <u>[Link: Ver por qué está en rojo →]</u>
+        </div>
+        <div class="box">
+          <b>[Lista: Evidencia Interna]</b>
+          <div class="img-placeholder" style="height:34px; margin-top:4px;"><span>[ X ] Foto 1 (0,4 km · Sin EXIF)</span></div>
+          <div class="btn-sec">[CheckBox: Validar evidencia]</div>
+        </div>
+        <div class="box-dashed">
+          Operador: P. Gómez (Regla 4-Ojos)<br>
+          Impacto: 4.120 alum. / 182 doc.
+        </div>
+        <div class="btn">[1.° BOTÓN: ELEVAR A VICERRECTOR]</div>
+        <div class="nav-bar"><span>[Inicio]</span><span>[Cursos]</span><span>[Trayect.]</span><span>[Serv.]</span><span>[Perfil]</span></div>
+      </div>
+      <div class="ctrl-note">Controles: [5PillarList], [ImageCard], [CheckBox], [Button1].</div>
+    </div>
+
+    <!-- WF-04 -->
+    <div class="wf-col">
+      <div class="trace-tag"><b>WF-04: Detalle Semáforo</b><br>«trace» → CU-02 (Regla ≥2 Pilares)</div>
+      <div class="phone">
+        <div class="top-bar"><span>[←]</span><span>DETALLE SEMÁFORO</span><span>[Avisos]</span></div>
+        <div class="box-gray">
+          <b>[Regla de Activación]</b><br>
+          Se marca Rojo cuando ≥ 2 pilares superan su umbral crítico (≥ 60 pts).
+        </div>
+        <div class="box">
+          <b>1. Open-Meteo [CRÍTICO]</b><br>
+          Actual: 6,4 mm/h (Umbral ≥ 5,0)
+        </div>
+        <div class="box">
+          <b>2. Waze / UOCT [CRÍTICO]</b><br>
+          Corte Av. Pajaritos (≤ 1,0 km)<br>
+          <u>[Link: Ver detalle Waze/UOCT →]</u>
+        </div>
+        <div class="box-dashed">
+          <b>3. Metro L5 [ADVERTENCIA]</b><br>
+          Bueras: Acceso controlado
+        </div>
+        <div class="box-dashed">
+          <b>4. SENAPRED [ADVERTENCIA]</b><br>
+          Alerta Amarilla Maipú
+        </div>
+        <div class="box">
+          <b>5. Cámara en Vivo [VALIDADO]</b><br>
+          14 reportes · 2 visados sin EXIF
+        </div>
+        <div class="btn-sec">[← Volver a Operaciones]</div>
+        <div class="nav-bar"><span>[Inicio]</span><span>[Cursos]</span><span>[Trayect.]</span><span>[Serv.]</span><span>[Perfil]</span></div>
+      </div>
+      <div class="ctrl-note">Controles: [RuleBox], [StatusList 1..5], [DrillDownLink].</div>
+    </div>
+
+    <!-- WF-05 -->
+    <div class="wf-col">
+      <div class="trace-tag"><b>WF-05: Detalle Waze / UOCT</b><br>«trace» → CU-02 (Pilar Vialidad)</div>
+      <div class="phone">
+        <div class="top-bar"><span>[←]</span><span>PILAR 2 · WAZE</span><span>[Avisos]</span></div>
+        <div class="box-gray">
+          <b>[Estado: CRÍTICO · 07:36 hrs]</b><br>
+          Corte total Av. Pajaritos / Vespucio a ≤ 1,0 km de Sede Maipú.
+        </div>
+        <div class="box">
+          <b>[Métricas Waze for Cities]</b>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px; margin-top:4px; text-align:center;">
+            <div class="box-dashed">Veloc.<br><b>4 km/h</b></div>
+            <div class="box-dashed">Retraso<br><b>+28m</b></div>
+            <div class="box-dashed">Dist.<br><b>0,42km</b></div>
+          </div>
+        </div>
+        <div class="box">
+          <b>[Incidente 1: Nivel 5/5]</b><br>
+          Anegamiento Pajaritos/Vespucio (42 alertas Waze).
+        </div>
+        <div class="box">
+          <b>[Incidente 2: Desvío Red RM]</b><br>
+          Paraderos 12 y 13 sin detención.
+        </div>
+        <div class="box-dashed">
+          [Trazabilidad API: WZ-SCL-88412]<br>
+          Lat/Lon: -33.5094, -70.7571
+        </div>
+        <div class="btn">[← Volver al Semáforo]</div>
+        <div class="nav-bar"><span>[Inicio]</span><span>[Cursos]</span><span>[Trayect.]</span><span>[Serv.]</span><span>[Perfil]</span></div>
+      </div>
+      <div class="ctrl-note">Controles: [MetricBoxes], [IncidentList], [BackButton].</div>
+    </div>
+
+    <!-- WF-06 -->
+    <div class="wf-col">
+      <div class="trace-tag"><b>WF-06: Vicerrector (2.° Botón)</b><br>«trace» → CU-04, CU-05, CU-08</div>
+      <div class="phone">
+        <div class="top-bar"><span>[Cfg]</span><span>MODO DIRECCIÓN</span><span>[Avisos]</span></div>
+        <div class="row2">
+          <div class="btn-sec">[1.° Operaciones]</div>
+          <div class="btn">[2.° Vicerrector]</div>
+        </div>
+        <div class="box-gray">
+          <b>[✓ 1.° BOTÓN EJECUTADO]</b><br>
+          Op: P. Gómez · 2 fotos visadas<br>
+          Estado: PENDIENTE_VISACION
+        </div>
+        <div class="box">
+          <b>[Impacto Académico Hoy]</b>
+          <div class="row2" style="margin-top:4px; text-align:center;">
+            <div class="box-dashed">Secciones<br><b>118</b></div>
+            <div class="box-dashed">Evaluac.<br><b>14</b></div>
+          </div>
+        </div>
+        <div class="box-dashed">
+          <b>[Vista Previa Push Oficial]</b><br>
+          "Suspensión de Clases Presenciales..."
+        </div>
+        <div class="box">
+          [✓ Regla 4-Ojos: Op. B1 ≠ Dir. B2]<br>
+          <b>[Control Biométrico: FaceID OK]</b>
+        </div>
+        <div class="btn">[2.° BOTÓN: AUTORIZAR Y PUSH]</div>
+        <div class="btn-sec">[Botón: Rechazar con Motivo]</div>
+        <div class="box-dashed" style="font-size:8px; text-align:center;">[Hash SHA-256: 8f9c2a...4e1b]</div>
+        <div class="nav-bar"><span>[Inicio]</span><span>[Cursos]</span><span>[Trayect.]</span><span>[Serv.]</span><span>[Perfil]</span></div>
+      </div>
+      <div class="ctrl-note">Controles: [ImpactGrid], [BiometricBox], [Button2_Push].</div>
+    </div>
+  </div>
+</body>
+</html>

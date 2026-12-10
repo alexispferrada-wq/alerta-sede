@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 760px;
+    background: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 14px;
+    color: #111111;
+    display: flex; flex-direction: column;
+  }
+  .frame {
+    border: 1.5px solid #222222;
+    flex: 1;
+    display: flex; flex-direction: column;
+    position: relative;
+    background: #FFFFFF;
+  }
+  .ea-tab {
+    display: inline-block;
+    border-right: 1.5px solid #222222;
+    border-bottom: 1.5px solid #222222;
+    background: #EFEFEF;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    width: fit-content;
+  }
+  svg {
+    width: 100%;
+    flex: 1;
+    display: block;
+  }
+</style></head>
+<body>
+  <div class="frame">
+    <div class="ea-tab">class Vista Lógica - Diagrama de Clases (Alerta Sede)</div>
+    <svg viewBox="0 0 1160 680" xmlns="http://www.w3.org/2000/svg">
+      <!-- Class 1: Sede -->
+      <g transform="translate(25, 25)">
+        <rect width="270" height="175" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="270" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="135" y="20" text-anchor="middle" font-size="13" font-weight="bold">Sede</text>
+        <text x="12" y="50" font-size="11.5">- idSede: int</text>
+        <text x="12" y="68" font-size="11.5">- nombre: String</text>
+        <text x="12" y="86" font-size="11.5">- latitud: double</text>
+        <text x="12" y="104" font-size="11.5">- longitud: double</text>
+        <text x="12" y="122" font-size="11.5">- radioMaximoKm: double</text>
+        <line x1="0" y1="134" x2="270" y2="134" stroke="#222" stroke-width="1.2"/>
+        <text x="12" y="156" font-size="11.5" font-weight="bold">+ validarDistanciaGPS(): boolean</text>
+      </g>
+
+      <!-- Class 2: Usuario -->
+      <g transform="translate(365, 25)">
+        <rect width="280" height="190" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="280" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="140" y="20" text-anchor="middle" font-size="13" font-weight="bold">Usuario</text>
+        <text x="12" y="50" font-size="11.5">- idUsuario: int</text>
+        <text x="12" y="68" font-size="11.5">- rutEncriptado: String</text>
+        <text x="12" y="86" font-size="11.5">- nombre: String</text>
+        <text x="12" y="104" font-size="11.5">- rol: String (Alumno / Operaciones / VR)</text>
+        <text x="12" y="122" font-size="11.5">- tokenPush: String</text>
+        <line x1="0" y1="134" x2="280" y2="134" stroke="#222" stroke-width="1.2"/>
+        <text x="12" y="154" font-size="11.5" font-weight="bold">+ iniciarSesionINACAP(): boolean</text>
+        <text x="12" y="174" font-size="11.5" font-weight="bold">+ validarPermisoPorRol(): boolean</text>
+      </g>
+
+      <!-- Class 3: ReporteIncidente -->
+      <g transform="translate(725, 25)">
+        <rect width="300" height="190" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="300" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="150" y="20" text-anchor="middle" font-size="13" font-weight="bold">ReporteIncidente</text>
+        <text x="12" y="50" font-size="11.5">- idReporte: int</text>
+        <text x="12" y="68" font-size="11.5">- categoria: String</text>
+        <text x="12" y="86" font-size="11.5">- distanciaKm: double (&lt;= 1.5)</text>
+        <text x="12" y="104" font-size="11.5">- fotoCamaraEnVivo: boolean</text>
+        <text x="12" y="122" font-size="11.5">- datosExifBorrados: boolean</text>
+        <line x1="0" y1="134" x2="300" y2="134" stroke="#222" stroke-width="1.2"/>
+        <text x="12" y="154" font-size="11.5" font-weight="bold">+ borrarDatosEXIF(): void</text>
+        <text x="12" y="174" font-size="11.5" font-weight="bold">+ visarPorOperaciones(): boolean</text>
+      </g>
+
+      <!-- Class 4: Alerta -->
+      <g transform="translate(365, 255)">
+        <rect width="280" height="195" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="280" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="140" y="20" text-anchor="middle" font-size="13" font-weight="bold">Alerta</text>
+        <text x="12" y="50" font-size="11.5">- idAlerta: int</text>
+        <text x="12" y="68" font-size="11.5">- colorSemaforo: String (Verde/Amarillo/Rojo)</text>
+        <text x="12" y="86" font-size="11.5">- estado: String</text>
+        <text x="12" y="104" font-size="11.5">- puntajePesos: int (0 a 100 pts)</text>
+        <text x="12" y="122" font-size="11.5">- seccionesAfectadas: int</text>
+        <line x1="0" y1="134" x2="280" y2="134" stroke="#222" stroke-width="1.2"/>
+        <text x="12" y="154" font-size="11.5" font-weight="bold">+ calcularPuntaje5Pilares(): int</text>
+        <text x="12" y="174" font-size="11.5" font-weight="bold">+ cambiarEstado(): void</text>
+      </g>
+
+      <!-- Class 5: DobleBotonAutorizacion -->
+      <g transform="translate(725, 255)">
+        <rect width="300" height="195" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="300" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="150" y="20" text-anchor="middle" font-size="13" font-weight="bold">DobleBotonAutorizacion</text>
+        <text x="12" y="50" font-size="11.5">- idAutorizacion: int</text>
+        <text x="12" y="68" font-size="11.5">- idOperadorBoton1: int</text>
+        <text x="12" y="86" font-size="11.5">- idVicerrectorBoton2: int</text>
+        <text x="12" y="104" font-size="11.5">- faceIdVerificado: boolean</text>
+        <text x="12" y="122" font-size="11.5">- cuatroOjosCumplido: boolean</text>
+        <line x1="0" y1="134" x2="300" y2="134" stroke="#222" stroke-width="1.2"/>
+        <text x="12" y="154" font-size="11.5" font-weight="bold">+ activarBoton1Operaciones(): void</text>
+        <text x="12" y="174" font-size="11.5" font-weight="bold">+ activarBoton2Vicerrector(): boolean</text>
+      </g>
+
+      <!-- Class 6: FuenteExterna -->
+      <g transform="translate(25, 490)">
+        <rect width="270" height="165" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="270" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="135" y="20" text-anchor="middle" font-size="13" font-weight="bold">FuenteExterna (5 Pilares)</text>
+        <text x="12" y="50" font-size="11.5">- idFuente: int</text>
+        <text x="12" y="68" font-size="11.5">- nombrePilar: String (Clima/Waze/Metro)</text>
+        <text x="12" y="86" font-size="11.5">- pesoMaximo: int</text>
+        <text x="12" y="104" font-size="11.5">- datosJson: String</text>
+        <line x1="0" y1="118" x2="270" y2="118" stroke="#222" stroke-width="1.2"/>
+        <text x="12" y="142" font-size="11.5" font-weight="bold">+ consultarAPI(): String</text>
+      </g>
+
+      <!-- Class 7: DespachoPush -->
+      <g transform="translate(365, 490)">
+        <rect width="280" height="165" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="280" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="140" y="20" text-anchor="middle" font-size="13" font-weight="bold">DespachoPush</text>
+        <text x="12" y="50" font-size="11.5">- idDespacho: int</text>
+        <text x="12" y="68" font-size="11.5">- totalUsuarios: int (4302)</text>
+        <text x="12" y="86" font-size="11.5">- tamanoLote: int (500)</text>
+        <text x="12" y="104" font-size="11.5">- tiempoEnvioMs: int (&lt; 2000)</text>
+        <line x1="0" y1="118" x2="280" y2="118" stroke="#222" stroke-width="1.2"/>
+        <text x="12" y="142" font-size="11.5" font-weight="bold">+ enviarNotificacionPush(): boolean</text>
+      </g>
+
+      <!-- Class 8: AuditoriaInmutable -->
+      <g transform="translate(725, 490)">
+        <rect width="300" height="165" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="300" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="150" y="20" text-anchor="middle" font-size="13" font-weight="bold">AuditoriaInmutable</text>
+        <text x="12" y="50" font-size="11.5">- idAuditoria: int</text>
+        <text x="12" y="68" font-size="11.5">- accion: String</text>
+        <text x="12" y="86" font-size="11.5">- hashAnterior: String</text>
+        <text x="12" y="104" font-size="11.5">- hashActualSHA256: String</text>
+        <line x1="0" y1="118" x2="300" y2="118" stroke="#222" stroke-width="1.2"/>
+        <text x="12" y="142" font-size="11.5" font-weight="bold">+ generarSelloSHA256(): String</text>
+      </g>
+
+      <!-- Relationships -->
+      <line x1="295" y1="110" x2="365" y2="110" stroke="#222" stroke-width="1.6"/>
+      <text x="305" y="102" font-size="11">1</text>
+      <text x="342" y="102" font-size="11">1..*</text>
+
+      <line x1="645" y1="110" x2="725" y2="110" stroke="#222" stroke-width="1.6"/>
+      <text x="655" y="102" font-size="11">1</text>
+      <text x="700" y="102" font-size="11">0..*</text>
+
+      <path d="M 160 200 L 160 350 L 365 350" fill="none" stroke="#222" stroke-width="1.6"/>
+      <text x="170" y="218" font-size="11">1</text>
+      <text x="342" y="342" font-size="11">0..*</text>
+
+      <!-- Composition Alerta -> DobleBotonAutorizacion -->
+      <polygon points="645,350 657,343 669,350 657,357" fill="#222"/>
+      <line x1="669" y1="350" x2="725" y2="350" stroke="#222" stroke-width="1.6"/>
+      <text x="675" y="340" font-size="11">1</text>
+      <text x="710" y="340" font-size="11">1</text>
+
+      <line x1="505" y1="450" x2="505" y2="490" stroke="#222" stroke-width="1.6"/>
+      <text x="515" y="465" font-size="11">1</text>
+      <text x="515" y="484" font-size="11">1..*</text>
+
+      <line x1="875" y1="450" x2="875" y2="490" stroke="#222" stroke-width="1.6"/>
+      <text x="885" y="465" font-size="11">1</text>
+      <text x="885" y="484" font-size="11">1..*</text>
+
+      <line x1="295" y1="570" x2="330" y2="570" stroke="#222" stroke-width="1.4" stroke-dasharray="5,4"/>
+      <line x1="330" y1="570" x2="330" y2="390" stroke="#222" stroke-width="1.4" stroke-dasharray="5,4"/>
+      <line x1="330" y1="390" x2="365" y2="390" stroke="#222" stroke-width="1.4" stroke-dasharray="5,4"/>
+    </svg>
+  </div>
+</body></html>

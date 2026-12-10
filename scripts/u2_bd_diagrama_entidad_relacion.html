@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 760px;
+    background: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 14px;
+    color: #111111;
+    display: flex; flex-direction: column;
+  }
+  .frame {
+    border: 1.5px solid #222222;
+    flex: 1;
+    display: flex; flex-direction: column;
+    position: relative;
+    background: #FFFFFF;
+  }
+  .ea-tab {
+    display: inline-block;
+    border-right: 1.5px solid #222222;
+    border-bottom: 1.5px solid #222222;
+    background: #EFEFEF;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    width: fit-content;
+  }
+  svg {
+    width: 100%;
+    flex: 1;
+    display: block;
+  }
+</style></head>
+<body>
+  <div class="frame">
+    <div class="ea-tab">erd Modelo Entidad-Relación (Base de Datos SQL en 3FN - 6 Tablas)</div>
+    <svg viewBox="0 0 1160 680" xmlns="http://www.w3.org/2000/svg">
+      <!-- Tabla 1: sedes -->
+      <g transform="translate(30, 35)">
+        <rect width="310" height="175" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="310" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="155" y="20" text-anchor="middle" font-size="13" font-weight="bold">Tabla: sedes</text>
+        <text x="12" y="52" font-size="11.5" font-weight="bold">PK  id_sede : INT</text>
+        <text x="12" y="72" font-size="11.5">    nombre : VARCHAR(80)</text>
+        <text x="12" y="92" font-size="11.5">    latitud : DECIMAL(9,6)</text>
+        <text x="12" y="112" font-size="11.5">    longitud : DECIMAL(9,6)</text>
+        <text x="12" y="132" font-size="11.5">    radio_geocerca_km : DECIMAL(3,1) [1.5]</text>
+        <text x="12" y="152" font-size="11.5">    total_usuarios : INT [4302]</text>
+      </g>
+
+      <!-- Tabla 2: usuarios -->
+      <g transform="translate(30, 290)">
+        <rect width="310" height="195" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="310" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="155" y="20" text-anchor="middle" font-size="13" font-weight="bold">Tabla: usuarios</text>
+        <text x="12" y="52" font-size="11.5" font-weight="bold">PK  id_usuario : INT</text>
+        <text x="12" y="72" font-size="11.5" font-weight="bold">FK  id_sede : INT</text>
+        <text x="12" y="92" font-size="11.5">    rut_hash : VARCHAR(64)</text>
+        <text x="12" y="112" font-size="11.5">    nombre_completo : VARCHAR(100)</text>
+        <text x="12" y="132" font-size="11.5">    rol : VARCHAR(25)</text>
+        <text x="12" y="152" font-size="11.5">    token_fcm : VARCHAR(255)</text>
+        <text x="12" y="174" font-size="10.5" font-weight="bold">Índice B-Tree: idx_usuarios_sede (&lt; 200 ms)</text>
+      </g>
+
+      <!-- Tabla 3: alertas -->
+      <g transform="translate(420, 35)">
+        <rect width="320" height="210" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="320" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="160" y="20" text-anchor="middle" font-size="13" font-weight="bold">Tabla: alertas</text>
+        <text x="12" y="52" font-size="11.5" font-weight="bold">PK  id_alerta : INT</text>
+        <text x="12" y="72" font-size="11.5" font-weight="bold">FK  id_sede : INT</text>
+        <text x="12" y="92" font-size="11.5">    color_semaforo : VARCHAR(15)</text>
+        <text x="12" y="112" font-size="11.5">    estado : VARCHAR(25)</text>
+        <text x="12" y="132" font-size="11.5">    puntaje_pesos : INT [0 a 100 pts]</text>
+        <text x="12" y="152" font-size="11.5">    secciones_afectadas : INT [118]</text>
+        <text x="12" y="172" font-size="11.5" font-weight="bold">    datos_pilares_json : JSON (Clima y Waze)</text>
+        <text x="12" y="194" font-size="10.5" font-weight="bold">Índice B-Tree: idx_alertas_estado (&lt; 200 ms)</text>
+      </g>
+
+      <!-- Tabla 4: reportes_incidentes -->
+      <g transform="translate(420, 290)">
+        <rect width="320" height="210" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="320" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="160" y="20" text-anchor="middle" font-size="13" font-weight="bold">Tabla: reportes_incidentes</text>
+        <text x="12" y="52" font-size="11.5" font-weight="bold">PK  id_reporte : INT</text>
+        <text x="12" y="72" font-size="11.5" font-weight="bold">FK  id_usuario : INT</text>
+        <text x="12" y="92" font-size="11.5" font-weight="bold">FK  id_sede : INT</text>
+        <text x="12" y="112" font-size="11.5">    categoria : VARCHAR(30)</text>
+        <text x="12" y="132" font-size="11.5">    distancia_km : DECIMAL(4,2) [&lt;= 1.5]</text>
+        <text x="12" y="152" font-size="11.5">    camara_en_vivo : BOOLEAN [TRUE]</text>
+        <text x="12" y="172" font-size="11.5">    exif_eliminado : BOOLEAN [TRUE]</text>
+        <text x="12" y="192" font-size="11.5">    visado_operaciones : BOOLEAN</text>
+      </g>
+
+      <!-- Tabla 5: doble_boton_autorizaciones -->
+      <g transform="translate(820, 35)">
+        <rect width="310" height="210" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="310" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="155" y="20" text-anchor="middle" font-size="13" font-weight="bold">Tabla: doble_boton_autorizaciones</text>
+        <text x="12" y="52" font-size="11.5" font-weight="bold">PK  id_autorizacion : INT</text>
+        <text x="12" y="72" font-size="11.5" font-weight="bold">FK  id_alerta : INT</text>
+        <text x="12" y="92" font-size="11.5" font-weight="bold">FK  id_operador_boton1 : INT</text>
+        <text x="12" y="112" font-size="11.5" font-weight="bold">FK  id_vicerrector_boton2 : INT</text>
+        <text x="12" y="132" font-size="11.5">    faceid_verificado : BOOLEAN</text>
+        <text x="12" y="152" font-size="11.5">    tiempo_push_ms : INT [&lt; 2000]</text>
+        <text x="12" y="176" font-size="10.5" font-weight="bold">Regla SQL: id_operador_boton1 &lt;&gt; id_vicerrector_boton2</text>
+      </g>
+
+      <!-- Tabla 6: auditoria_inmutable -->
+      <g transform="translate(820, 290)">
+        <rect width="310" height="210" fill="#FFF" stroke="#222" stroke-width="1.6"/>
+        <rect width="310" height="30" fill="#EFEFEF" stroke="#222" stroke-width="1.6"/>
+        <text x="155" y="20" text-anchor="middle" font-size="13" font-weight="bold">Tabla: auditoria_inmutable</text>
+        <text x="12" y="52" font-size="11.5" font-weight="bold">PK  id_auditoria : INT</text>
+        <text x="12" y="72" font-size="11.5" font-weight="bold">FK  id_autorizacion : INT</text>
+        <text x="12" y="92" font-size="11.5">    evento : VARCHAR(40)</text>
+        <text x="12" y="112" font-size="11.5">    hash_anterior_sha256 : CHAR(64)</text>
+        <text x="12" y="132" font-size="11.5">    hash_actual_sha256 : CHAR(64)</text>
+        <text x="12" y="152" font-size="11.5">    fecha_hora : TIMESTAMP</text>
+        <text x="12" y="176" font-size="10.5" font-weight="bold">Ley 21.663: No permite editar ni borrar filas</text>
+      </g>
+
+      <!-- Relaciones -->
+      <line x1="185" y1="210" x2="185" y2="290" stroke="#222" stroke-width="1.6"/>
+      <text x="195" y="230" font-size="11">1</text>
+      <text x="195" y="280" font-size="11">1..*</text>
+
+      <line x1="340" y1="125" x2="420" y2="125" stroke="#222" stroke-width="1.6"/>
+      <text x="350" y="118" font-size="11">1</text>
+      <text x="395" y="118" font-size="11">0..*</text>
+
+      <line x1="340" y1="395" x2="420" y2="395" stroke="#222" stroke-width="1.6"/>
+      <text x="350" y="388" font-size="11">1</text>
+      <text x="395" y="388" font-size="11">0..*</text>
+
+      <line x1="740" y1="125" x2="820" y2="125" stroke="#222" stroke-width="1.6"/>
+      <text x="750" y="118" font-size="11">1</text>
+      <text x="795" y="118" font-size="11">0..1</text>
+
+      <line x1="975" y1="245" x2="975" y2="290" stroke="#222" stroke-width="1.6"/>
+      <text x="985" y="262" font-size="11">1</text>
+      <text x="985" y="284" font-size="11">1..*</text>
+
+      <!-- Nota simple abajo -->
+      <rect x="30" y="545" width="1100" height="75" fill="#FAFAFA" stroke="#222" stroke-width="1.4"/>
+      <text x="45" y="570" font-size="12" font-weight="bold">Nota de Diseño (1 sola Base de Datos SQL):</text>
+      <text x="45" y="592" font-size="11.5">• Todas las claves primarias (PK) y foráneas (FK) usan números enteros simples (INT) y están en Tercera Forma Normal (3FN).</text>
+      <text x="45" y="610" font-size="11.5">• El archivo JSON que mandan las APIs de Open-Meteo y Waze se guarda dentro de la columna datos_pilares_json de la tabla alertas.</text>
+    </svg>
+  </div>
+</body></html>

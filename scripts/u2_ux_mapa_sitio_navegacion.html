@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1260px;
+    height: 820px;
+    background: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 24px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #D91E2A;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  .header h1 { font-size: 20px; color: #0F172A; font-weight: 800; }
+  .header .sub { font-size: 12px; color: #475569; margin-top: 2px; }
+  .badge {
+    background: #F0F9FF;
+    color: #0369A1;
+    border: 1.5px solid #7DD3FC;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  svg { width: 100%; height: 700px; display: block; }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #64748B;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 8px;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Diseño UX/UI — Mapa del Sitio y Modelo de Navegación en Árbol (UWE / OOHDM)</h1>
+      <div class="sub">Proyecto Alerta Sede · INACAP Sede Maipú · Jerarquía de 2 Clics Máx. (RNF05) + Guía de Estilo Responsive</div>
+    </div>
+    <div class="badge">MODELO EN ÁRBOL · UX/UI</div>
+  </div>
+
+  <svg viewBox="0 0 1212 695" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="sh" x="-4%" y="-4%" width="108%" height="108%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.07"/>
+      </filter>
+      <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="#475569"/>
+      </marker>
+    </defs>
+
+    <!-- LEVEL LABELS (Left Margin) -->
+    <rect x="6" y="18" width="76" height="58" rx="6" fill="#0F172A"/>
+    <text x="44" y="44" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">NIVEL 0</text>
+    <text x="44" y="60" text-anchor="middle" font-size="9" fill="#94A3B8">Entrada</text>
+
+    <rect x="6" y="122" width="76" height="62" rx="6" fill="#334155"/>
+    <text x="44" y="150" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">NIVEL 1</text>
+    <text x="44" y="166" text-anchor="middle" font-size="9" fill="#CBD5E1">Por Rol</text>
+
+    <rect x="6" y="242" width="76" height="122" rx="6" fill="#64748B"/>
+    <text x="44" y="298" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">NIVEL 2</text>
+    <text x="44" y="314" text-anchor="middle" font-size="9" fill="#E2E8F0">Vistas</text>
+    <text x="44" y="327" text-anchor="middle" font-size="9" fill="#E2E8F0">(1 Clic)</text>
+
+    <rect x="6" y="416" width="76" height="94" rx="6" fill="#D91E2A"/>
+    <text x="44" y="458" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">NIVEL 3</text>
+    <text x="44" y="474" text-anchor="middle" font-size="9" fill="#FEE2E2">Acciones</text>
+    <text x="44" y="487" text-anchor="middle" font-size="9" fill="#FEE2E2">(2.° Clic)</text>
+
+    <!-- ===================== NIVEL 0 (ROOT) ===================== -->
+    <g filter="url(#sh)">
+      <rect x="372" y="14" width="530" height="64" rx="10" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+      <text x="637" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">0.0 · Acceso Institucional App INACAP (SSO Automático)</text>
+      <text x="637" y="57" text-anchor="middle" font-size="10.5" fill="#93C5FD">Detecta RUT, Rol RBAC y Sede Maipú automáticamente sin formularios (HDU-01 / RF01)</text>
+    </g>
+
+    <!-- Tree Trunk Connectors Nivel 0 -> Nivel 1 -->
+    <line x1="637" y1="78" x2="637" y2="100" stroke="#334155" stroke-width="2"/>
+    <line x1="226" y1="100" x2="1068" y2="100" stroke="#334155" stroke-width="2"/>
+    <line x1="226" y1="100" x2="226" y2="120" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="510" y1="100" x2="510" y2="120" stroke="#B45309" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="794" y1="100" x2="794" y2="120" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="1068" y1="100" x2="1068" y2="120" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- ===================== NIVEL 1 (4 ROLE BRANCHES) ===================== -->
+    <!-- Branch 1: Estudiante / Docente -->
+    <g filter="url(#sh)">
+      <rect x="102" y="124" width="248" height="58" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+      <text x="226" y="147" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">1.1 · Estudiante / Docente</text>
+      <text x="226" y="165" text-anchor="middle" font-size="10" fill="#1D4ED8">App PWA Móvil (4.302 usuarios)</text>
+    </g>
+
+    <!-- Branch 2: Operaciones Sede -->
+    <g filter="url(#sh)">
+      <rect x="386" y="124" width="248" height="58" rx="8" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+      <text x="510" y="147" text-anchor="middle" font-size="12" font-weight="800" fill="#92400E">1.2 · Operaciones Sede</text>
+      <text x="510" y="165" text-anchor="middle" font-size="10" fill="#B45309">Consola 5 Pilares (P. Gómez)</text>
+    </g>
+
+    <!-- Branch 3: Vicerrector Sede -->
+    <g filter="url(#sh)">
+      <rect x="670" y="124" width="248" height="58" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2"/>
+      <text x="794" y="147" text-anchor="middle" font-size="12" font-weight="800" fill="#991B1B">1.3 · Vicerrector Sede</text>
+      <text x="794" y="165" text-anchor="middle" font-size="10" fill="#B91C1C">App Móvil «Modo Dirección»</text>
+    </g>
+
+    <!-- Branch 4: Kiosco & Admin TI -->
+    <g filter="url(#sh)">
+      <rect x="954" y="124" width="248" height="58" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="2"/>
+      <text x="1078" y="147" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">1.4 · Hall &amp; Admin TI</text>
+      <text x="1078" y="165" text-anchor="middle" font-size="10" fill="#475569">Kiosco Público + Configuración</text>
+    </g>
+
+    <!-- ===================== NIVEL 2 (MAIN SCREENS) ===================== -->
+    <!-- Connectors N1 -> N2 -->
+    <line x1="226" y1="182" x2="226" y2="216" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="510" y1="182" x2="510" y2="216" stroke="#B45309" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="794" y1="182" x2="794" y2="216" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="1078" y1="182" x2="1078" y2="216" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- N2 Col 1 -->
+    <g filter="url(#sh)">
+      <rect x="102" y="220" width="248" height="164" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.6"/>
+      <rect x="114" y="232" width="224" height="40" rx="6" fill="#EFF6FF"/>
+      <text x="226" y="249" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">2.1 Semáforo y Alerta Activa</text>
+      <text x="226" y="264" text-anchor="middle" font-size="9.3" fill="#475569">Doble firma + Enlace directo Teams</text>
+
+      <rect x="114" y="280" width="224" height="42" rx="6" fill="#EFF6FF"/>
+      <text x="226" y="297" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">2.2 Feed Filtrable (5 Pilares)</text>
+      <text x="226" y="312" text-anchor="middle" font-size="9.3" fill="#475569">Lluvia · Protesta · Metro · Choque</text>
+
+      <rect x="114" y="330" width="224" height="42" rx="6" fill="#E0F2FE" stroke="#0284C7"/>
+      <text x="226" y="347" text-anchor="middle" font-size="10.5" font-weight="800" fill="#075985">2.3 Botón One-Tap «Reportar»</text>
+      <text x="226" y="362" text-anchor="middle" font-size="9.3" fill="#0369A1">Mejora Feedback V2 · Pulgar rápido</text>
+    </g>
+
+    <!-- N2 Col 2 -->
+    <g filter="url(#sh)">
+      <rect x="386" y="220" width="248" height="164" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.6"/>
+      <rect x="398" y="232" width="224" height="44" rx="6" fill="#FFFBEB"/>
+      <text x="510" y="250" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">2.4 Radar 5 Pilares en Vivo</text>
+      <text x="510" y="266" text-anchor="middle" font-size="9.3" fill="#78350F">Open-Meteo mm/h · Metro · Fotos</text>
+
+      <rect x="398" y="284" width="224" height="42" rx="6" fill="#FFFBEB"/>
+      <text x="510" y="301" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">2.5 Moderación de Reportes</text>
+      <text x="510" y="316" text-anchor="middle" font-size="9.3" fill="#78350F">Validar o descartar fotos en mapa</text>
+
+      <rect x="398" y="334" width="224" height="38" rx="6" fill="#FEF3C7" stroke="#B45309"/>
+      <text x="510" y="357" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400E">2.6 Redactor Propuesta Crisis</text>
+    </g>
+
+    <!-- N2 Col 3 -->
+    <g filter="url(#sh)">
+      <rect x="670" y="220" width="248" height="164" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.6"/>
+      <rect x="682" y="232" width="224" height="44" rx="6" fill="#FEF2F2"/>
+      <text x="794" y="250" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991B1B">2.7 Bandeja de Visación Urgente</text>
+      <text x="794" y="266" text-anchor="middle" font-size="9.3" fill="#7F1D1D">Propuesta firmada por Operaciones</text>
+
+      <rect x="682" y="284" width="224" height="42" rx="6" fill="#FEF2F2"/>
+      <text x="794" y="301" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991B1B">2.8 Vista Impacto Sede Maipú</text>
+      <text x="794" y="316" text-anchor="middle" font-size="9.3" fill="#7F1D1D">4.120 Alumnos + 182 Docentes</text>
+
+      <rect x="682" y="334" width="224" height="38" rx="6" fill="#FEE2E2" stroke="#D91E2A"/>
+      <text x="794" y="357" text-anchor="middle" font-size="10.5" font-weight="800" fill="#991B1B">2.9 Historial Auditoría Legal</text>
+    </g>
+
+    <!-- N2 Col 4 -->
+    <g filter="url(#sh)">
+      <rect x="954" y="220" width="248" height="164" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+      <rect x="966" y="232" width="224" height="44" rx="6" fill="#F8FAFC"/>
+      <text x="1078" y="250" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">2.10 Pantalla Kiosco Hall</text>
+      <text x="1078" y="266" text-anchor="middle" font-size="9.3" fill="#475569">Solo lectura · Sin login ni PII</text>
+
+      <rect x="966" y="284" width="224" height="42" rx="6" fill="#F8FAFC"/>
+      <text x="1078" y="301" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">2.11 Mantenedor de Umbrales</text>
+      <text x="1078" y="316" text-anchor="middle" font-size="9.3" fill="#475569">Ajuste lluvia (&gt;5 mm/h) y viento</text>
+
+      <rect x="966" y="334" width="224" height="38" rx="6" fill="#E2E8F0" stroke="#475569"/>
+      <text x="1078" y="357" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">2.12 Simulador de Temporal</text>
+    </g>
+
+    <!-- ===================== NIVEL 3 (CRITICAL 2ND-CLICK ACTIONS) ===================== -->
+    <line x1="226" y1="384" x2="226" y2="412" stroke="#0284C7" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="510" y1="384" x2="510" y2="412" stroke="#B45309" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="794" y1="384" x2="794" y2="412" stroke="#D91E2A" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="1078" y1="384" x2="1078" y2="412" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <g filter="url(#sh)">
+      <rect x="102" y="416" width="248" height="92" rx="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="2"/>
+      <text x="226" y="440" text-anchor="middle" font-size="11" font-weight="800" fill="#075985">3.1 Captura Foto + GPS 1.5 km</text>
+      <text x="226" y="458" text-anchor="middle" font-size="9.6" fill="#334155">Compresión WebP + Borrado EXIF</text>
+      <text x="226" y="474" text-anchor="middle" font-size="9.6" fill="#334155">Votar +1 / -1 en reportes pares</text>
+      <text x="226" y="494" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0284C7">Publicación &lt; 1.5 s (OE 5)</text>
+    </g>
+
+    <g filter="url(#sh)">
+      <rect x="386" y="416" width="248" height="92" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
+      <text x="510" y="440" text-anchor="middle" font-size="11" font-weight="800" fill="#92400E">3.2 ⚡ 1.° BOTÓN: ELEVAR</text>
+      <text x="510" y="458" text-anchor="middle" font-size="9.6" fill="#78350F">Firma SHA-256 Operaciones</text>
+      <text x="510" y="474" text-anchor="middle" font-size="9.6" fill="#78350F">o Descartar con Motivo</text>
+      <text x="510" y="494" text-anchor="middle" font-size="9.2" font-weight="700" fill="#B45309">Máx. 2 Clics (RNF05)</text>
+    </g>
+
+    <g filter="url(#sh)">
+      <rect x="670" y="416" width="248" height="92" rx="8" fill="#FEE2E2" stroke="#D91E2A" stroke-width="2.4"/>
+      <text x="794" y="440" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">3.3 🛡️ 2.° BOTÓN: DESLIZAR</text>
+      <text x="794" y="458" text-anchor="middle" font-size="9.6" fill="#7F1D1D">Control Deslizable + FaceID</text>
+      <text x="794" y="474" text-anchor="middle" font-size="9.6" fill="#7F1D1D">(Mejora Feedback Anti-Error)</text>
+      <text x="794" y="494" text-anchor="middle" font-size="9.2" font-weight="700" fill="#B91C1C">Despacho 4.302 u. &lt; 2.0 s</text>
+    </g>
+
+    <g filter="url(#sh)">
+      <rect x="954" y="416" width="248" height="92" rx="8" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+      <text x="1078" y="440" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">3.4 Ejecutar Simulacro Seguro</text>
+      <text x="1078" y="458" text-anchor="middle" font-size="9.6" fill="#334155">Modo Sandbox aislado de alumnos</text>
+      <text x="1078" y="474" text-anchor="middle" font-size="9.6" fill="#334155">Verifica umbrales y fallback KV</text>
+      <text x="1078" y="494" text-anchor="middle" font-size="9.2" font-weight="700" fill="#475569">Cero Falsas Alarmas</text>
+    </g>
+
+    <!-- ===================== BOTTOM BAR: DESIGN SYSTEM & RESPONSIVE GUIDE ===================== -->
+    <rect x="6" y="534" width="1196" height="150" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.6"/>
+    <text x="22" y="556" font-size="11.5" font-weight="800" fill="#0F172A">GUÍA DE ESTILO UI (DESIGN SYSTEM) Y ADAPTABILIDAD RESPONSIVE (CRITERIO 2.1.3.6)</text>
+
+    <!-- Swatches -->
+    <rect x="22" y="570" width="94" height="44" rx="6" fill="#D91E2A"/>
+    <text x="69" y="590" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">INACAP Red</text>
+    <text x="69" y="604" text-anchor="middle" font-size="9" fill="#FEE2E2">#D91E2A</text>
+
+    <rect x="126" y="570" width="94" height="44" rx="6" fill="#0F172A"/>
+    <text x="173" y="590" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">Slate Dark</text>
+    <text x="173" y="604" text-anchor="middle" font-size="9" fill="#CBD5E1">#0F172A</text>
+
+    <rect x="230" y="570" width="94" height="44" rx="6" fill="#15803D"/>
+    <text x="277" y="590" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">Verde OK</text>
+    <text x="277" y="604" text-anchor="middle" font-size="9" fill="#DCFCE7">#15803D</text>
+
+    <rect x="334" y="570" width="94" height="44" rx="6" fill="#D97706"/>
+    <text x="381" y="590" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">Ámbar Prev.</text>
+    <text x="381" y="604" text-anchor="middle" font-size="9" fill="#FEF3C7">#D97706</text>
+
+    <rect x="438" y="570" width="94" height="44" rx="6" fill="#B91C1C"/>
+    <text x="485" y="590" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">Rojo Crisis</text>
+    <text x="485" y="604" text-anchor="middle" font-size="9" fill="#FEE2E2">#B91C1C</text>
+
+    <text x="22" y="636" font-size="10" font-weight="700" fill="#334155">Accesibilidad WCAG 2.1 AA (Contraste ≥ 4.5:1) · Iconografía + Texto (apto para daltonismo)</text>
+    <text x="22" y="654" font-size="10" fill="#475569">Tipografía: SF Pro / Inter / Segoe UI (Sans-serif legibilidad rápida en lluvia y movimiento)</text>
+    <text x="22" y="671" font-size="10" fill="#475569">Área táctil mínima en botones críticos (1.° y 2.° Botón / One-Tap): 48 × 48 px</text>
+
+    <!-- Breakpoints Panel -->
+    <rect x="572" y="568" width="612" height="102" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="590" y="588" font-size="11" font-weight="800" fill="#0F172A">Breakpoints Responsive (Enfoque Mobile-First · RNF08)</text>
+    <rect x="590" y="600" width="182" height="56" rx="6" fill="#EFF6FF" stroke="#93C5FD"/>
+    <text x="681" y="619" text-anchor="middle" font-size="10.2" font-weight="800" fill="#1E3A8A">📱 Móvil (375–430 px)</text>
+    <text x="681" y="635" text-anchor="middle" font-size="9.2" fill="#334155">1 columna · Navegación inferior</text>
+    <text x="681" y="648" text-anchor="middle" font-size="9" fill="#1D4ED8">iOS 16+ / Android 12+</text>
+
+    <rect x="786" y="600" width="182" height="56" rx="6" fill="#FFFBEB" stroke="#FCD34D"/>
+    <text x="877" y="619" text-anchor="middle" font-size="10.2" font-weight="800" fill="#92400E">💻 Tablet (768–1024 px)</text>
+    <text x="877" y="635" text-anchor="middle" font-size="9.2" fill="#334155">Grid 2 columnas · Paneles</text>
+    <text x="877" y="648" text-anchor="middle" font-size="9" fill="#B45309">Operaciones / Dirección</text>
+
+    <rect x="982" y="600" width="186" height="56" rx="6" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="1075" y="619" text-anchor="middle" font-size="10.2" font-weight="800" fill="#0F172A">🖥️ Desktop / TV (≥ 1280 px)</text>
+    <text x="1075" y="635" text-anchor="middle" font-size="9.2" fill="#334155">Dashboard 3 col. / Kiosco</text>
+    <text x="1075" y="648" text-anchor="middle" font-size="9" fill="#475569">Hall Central Sede Maipú</text>
+  </svg>
+
+  <div class="footer">
+    <span>Autor: Alexis Ferrada Pérez · Proyecto Integrado (TIHV43) · INACAP Sede Maipú</span>
+    <span>Modelo de Navegación Jerárquica en Árbol (UWE / OOHDM): Flujos críticos resueltos en máximo 2 clics desde la pantalla principal</span>
+  </div>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo Alerta Sede · Semáforo 5 Pilares</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'top-bar': '#000000',
+        'on-top-bar': '#FFFFFF',
+        'primary': '#1B6CA8',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EEF3F7',
+        'on-primary-soft': '#111827',
+        'primary-bar': '#4A89BC',
+        'alert': '#D91E2A',
+        'on-alert': '#FFFFFF',
+        'alert-rose': '#D85B83',
+        'on-alert-rose': '#1F1F1F',
+        'alert-soft': '#FDE8E8',
+        'on-alert-soft': '#930013',
+        'highlight-rose': '#F4D5E3',
+        'on-highlight-rose': '#111827',
+        'rose-accent': '#9E1D4B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#78350F',
+        'surface-app': '#F7F9FB',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'tile-mail': '#E8ECFD',
+        'on-tile-mail': '#4338CA',
+        'tile-trayectoria': '#FFF0E5',
+        'on-tile-trayectoria': '#C2410C',
+        'tile-ambiente': '#FCE8F0',
+        'on-tile-ambiente': '#BE185D',
+        'tile-estudia': '#FAF7E8',
+        'tile-estudia-circle': '#FFF5CC',
+        'on-tile-estudia': '#B45309',
+        'tile-horario': '#E6F2FA',
+        'on-tile-horario': '#1B6CA8',
+        'tile-credencial': '#FCE8EE',
+        'on-tile-credencial': '#D31D29',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+
+    <style>
+      * {
+        filter: grayscale(100%) !important;
+        box-shadow: none !important;
+      }
+      body {
+        background: #F1F5F9 !important;
+      }
+      header {
+        background: #334155 !important;
+        border-bottom: 2px solid #0F172A !important;
+      }
+      section, div.bg-white, article {
+        border: 1.5px dashed #64748B !important;
+      }
+      button {
+        border: 2px solid #1E293B !important;
+      }
+    </style>
+    
+</head>
+<body class="bg-surface-app text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface-app flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 h-14 bg-top-bar text-on-top-bar px-gutter-lg flex items-center justify-between">
+      <button type="button" aria-label="Configuración" class="w-9 h-9 rounded-full flex items-center justify-center text-on-top-bar hover:opacity-80 transition-opacity duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+      </button>
+      <h1 data-design-text-token="title-md" class="font-headline text-title-md tracking-wide uppercase text-on-top-bar text-center">APP INACAP · REPORTAR INCIDENTE</h1>
+      <button type="button" aria-label="Notificaciones con alerta activa" class="relative w-9 h-9 rounded-full flex items-center justify-center text-on-top-bar hover:opacity-80 transition-opacity duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">notifications</span>
+        <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Alerta activa" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-alert border border-top-bar"></span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-md flex flex-col gap-gutter-lg">
+
+      <!-- Automatic Session Banner -->
+      <div class="rounded-full bg-primary-soft px-gutter-md py-gutter-sm flex items-center justify-center gap-gutter-sm">
+        <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-soft text-center">Sede Maipú · Alumno Verificado (Sesión Activa)</span>
+      </div>
+
+      <!-- Soft Student Incident Reporting Card -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-lg p-gutter-lg shadow-sm border border-outline flex flex-col gap-gutter-md" aria-labelledby="reportar-title">
+        <div class="flex items-start gap-gutter-md">
+          <span class="w-11 h-11 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">photo_camera</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="reportar-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface text-balance">¿Quieres alertar algún incidente en el área?</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-pretty">Si observas anegamientos, cortes de tránsito o problemas en los accesos cercanos a Sede Maipú, puedes informarlo al equipo de Operaciones.</p>
+          </div>
+        </div>
+
+        <!-- Clear Rules & Disclaimers -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="rounded-md bg-primary-soft p-gutter-md flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">linked_camera</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-soft">Foto directa desde tu cámara (≤ 1,5 km)</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-soft">Para asegurar que el reporte sea real y actual, la captura se realiza directo desde la cámara de la app (sin galería) y se eliminan los metadatos EXIF por privacidad.</span>
+            </div>
+          </div>
+
+          <div class="rounded-md bg-surface-app p-gutter-md border border-outline flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-on-surface-muted shrink-0" aria-hidden="true">info</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Uso informativo para la Sede</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">La información que envíes llega de forma interna a Sede Maipú para evaluación preventiva y no necesariamente aplica para suspender las clases.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Button -->
+        <button id="btn-open-camera" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-primary text-on-primary shadow-sm hover:opacity-90 active:scale-[0.99] transition-opacity duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">photo_camera</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Abrir Cámara e Informar Incidente</span>
+        </button>
+
+        <!-- Thank-You Message -->
+        <div id="thanks-banner" class="rounded-md bg-success-soft p-gutter-md flex items-start gap-gutter-sm text-on-success-soft">
+          <span class="material-symbols-outlined text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-pretty">Muchas gracias por informar estas incidencias alrededor de la sede. Tu aporte ayuda a cuidar a toda la comunidad INACAP.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline">
+      <div class="max-w-md mx-auto h-16 px-gutter-sm grid grid-cols-5 items-center">
+        <a href="../inicio-alerta-sede/InicioAppInacapAlertaSede.html" class="flex flex-col items-center justify-center gap-gutter-xs text-primary">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inicio</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bookmark</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Cursos</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_view</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mi Trayectoria</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">list_alt</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Servicios</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9IiMxQjZDQTgiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjI0IiByPSIxMiIgZmlsbD0iI0ZERTY4QSIvPjxwYXRoIGQ9Ik0xMiA1OCBDMTIgNDIgNTIgNDIgNTIgNTggWiIgZmlsbD0iI0UyRThGMCIvPjwvc3ZnPg==" alt="Perfil de estudiante" class="w-6 h-6 rounded-full object-cover border border-outline-strong">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Perfil</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const btnCam = document.getElementById('btn-open-camera');
+      const thanksBanner = document.getElementById('thanks-banner');
+      btnCam.addEventListener('click', function () {
+        btnCam.classList.remove('bg-primary', 'text-on-primary');
+        btnCam.classList.add('bg-success', 'text-on-success');
+        btnCam.querySelector('[data-design-text-token]').textContent = 'Reporte enviado a Sede Maipú';
+        thanksBanner.querySelector('p').textContent = '¡Recibido! Muchas gracias por informar esta incidencia alrededor de la sede. El equipo de Operaciones ya puede revisarla.';
+      });
+    })();
+  </script>
+
+
+</body></html>

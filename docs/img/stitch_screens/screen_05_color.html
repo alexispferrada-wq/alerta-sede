@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle Pilar Vialidad · UOCT / Waze</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'top-bar': '#000000',
+        'on-top-bar': '#FFFFFF',
+        'primary': '#1B6CA8',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EEF3F7',
+        'on-primary-soft': '#111827',
+        'primary-bar': '#4A89BC',
+        'alert': '#D91E2A',
+        'on-alert': '#FFFFFF',
+        'alert-rose': '#D85B83',
+        'on-alert-rose': '#1F1F1F',
+        'alert-soft': '#FDE8E8',
+        'on-alert-soft': '#930013',
+        'highlight-rose': '#F4D5E3',
+        'on-highlight-rose': '#111827',
+        'rose-accent': '#9E1D4B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#78350F',
+        'surface-app': '#F7F9FB',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'tile-mail': '#E8ECFD',
+        'on-tile-mail': '#4338CA',
+        'tile-trayectoria': '#FFF0E5',
+        'on-tile-trayectoria': '#C2410C',
+        'tile-ambiente': '#FCE8F0',
+        'on-tile-ambiente': '#BE185D',
+        'tile-estudia': '#FAF7E8',
+        'tile-estudia-circle': '#FFF5CC',
+        'on-tile-estudia': '#B45309',
+        'tile-horario': '#E6F2FA',
+        'on-tile-horario': '#1B6CA8',
+        'tile-credencial': '#FCE8EE',
+        'on-tile-credencial': '#D31D29',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-app text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface-app flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Top App Bar -->
+    <header class="sticky top-0 z-30 h-14 bg-top-bar text-on-top-bar px-gutter-lg flex items-center justify-between">
+      <a href="../detalle-semaforo-rojo/DetalleSemaforoRojo.html" aria-label="Volver al Detalle del Semáforo" class="w-9 h-9 rounded-full flex items-center justify-center text-on-top-bar hover:opacity-80 transition-opacity duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-design-text-token="title-md" class="font-headline text-title-md tracking-wide uppercase text-on-top-bar text-center">PILAR 2 · WAZE / UOCT</h1>
+      <button type="button" aria-label="Notificaciones con alerta activa" class="relative w-9 h-9 rounded-full flex items-center justify-center text-on-top-bar hover:opacity-80 transition-opacity duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">notifications</span>
+        <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Alerta activa" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-alert border border-top-bar"></span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-md flex flex-col gap-gutter-lg">
+
+      <!-- Decision Rule Card -->
+      <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface rounded-lg p-gutter-lg shadow-sm border-2 border-alert flex flex-col gap-gutter-sm" aria-labelledby="waze-decision-title">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-alert text-on-alert w-fit">
+            <span class="material-symbols-outlined text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">traffic</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">CRÍTICO · UMBRAL SUPERADO</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">07:36 hrs</span>
+        </div>
+        <h2 id="waze-decision-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface text-balance">Corte total en Av. Pajaritos / A. Vespucio</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-pretty">Se marcó en Crítico porque hay un corte vial confirmado en el eje troncal de acceso a ≤ 1,0 km de Sede Maipú con congestión nivel 5/5 sostenida por más de 15 minutos.</p>
+      </section>
+
+      <!-- Real-Time Waze / UOCT Metrics -->
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="metricas-waze-title">
+        <h2 id="metricas-waze-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Métricas en Tiempo Real · Waze for Cities</h2>
+        <div class="grid grid-cols-3 gap-gutter-sm items-stretch">
+          <article class="bg-surface rounded-lg p-gutter-md shadow-sm border border-outline flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Velocidad</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-alert tabular-nums">4 km/h</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Normal: 38</span>
+          </article>
+
+          <article class="bg-surface rounded-lg p-gutter-md shadow-sm border border-outline flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Retraso</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-alert tabular-nums">+28 min</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Acceso Sur</span>
+          </article>
+
+          <article class="bg-surface rounded-lg p-gutter-md shadow-sm border border-outline flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Distancia</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">0,42 km</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Límite: 1,0</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- Detected Events Feed -->
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="eventos-waze-title">
+        <h2 id="eventos-waze-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Incidentes Detectados en la Fuente</h2>
+
+        <article class="bg-surface rounded-lg p-gutter-md shadow-sm border border-outline flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Corte Vial por Anegamiento</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-alert-soft text-on-alert-soft font-label text-label-sm tabular-nums">Nivel 5/5</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Av. Pajaritos esq. Américo Vespucio · Confirmado por UOCT + 42 alertas activas de conductores Waze.</p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums pt-gutter-xs">Inicio incidente: 07:14 hrs · Activo</span>
+        </article>
+
+        <article class="bg-surface rounded-lg p-gutter-md shadow-sm border border-outline flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Desvío Transporte Público</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Red RM</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Paraderos 12 y 13 de Av. Pajaritos sin detención por acumulación de agua en pista derecha.</p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums pt-gutter-xs">Reportado: 07:34 hrs</span>
+        </article>
+      </section>
+
+      <!-- Audit Traceability -->
+      <section class="rounded-lg bg-primary-soft p-gutter-md border border-outline flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-soft">Trazabilidad de Fuente</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary-soft tabular-nums">API: Waze Partner Feed + UOCT RM · ID: WZ-SCL-88412</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary-soft tabular-nums">Sync: 07:36:14 hrs · Lat/Lon: -33.5094, -70.7571</span>
+      </section>
+
+      <!-- Return Action -->
+      <a href="../detalle-semaforo-rojo/DetalleSemaforoRojo.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-primary text-on-primary shadow-sm hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Volver al Detalle del Semáforo</span>
+      </a>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline">
+      <div class="max-w-md mx-auto h-16 px-gutter-sm grid grid-cols-5 items-center">
+        <a href="../inicio-alerta-sede/InicioAppInacapAlertaSede.html" class="flex flex-col items-center justify-center gap-gutter-xs text-primary">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inicio</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bookmark</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Cursos</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_view</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mi Trayectoria</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">list_alt</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Servicios</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9IiMxQjZDQTgiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjI0IiByPSIxMiIgZmlsbD0iI0ZERTY4QSIvPjxwYXRoIGQ9Ik0xMiA1OCBDMTIgNDIgNTIgNDIgNTIgNTggWiIgZmlsbD0iI0UyRThGMCIvPjwvc3ZnPg==" alt="Perfil de administrador" class="w-6 h-6 rounded-full object-cover border border-outline-strong">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Perfil</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

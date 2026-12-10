@@ -1,0 +1,46 @@
+============================================================================
+ REPORTE OFICIAL DE EJECUCIÓN DE PRUEBAS — ALERTA SEDE (UNIDAD 2 - TIHV43)
+ Fecha: 2026-12-10T15:25:24.205Z | Entorno: Node.js v26.13.0 (darwin)
+ Resultado Global: 18/18 APROBADAS (100%)
+============================================================================
+
+[PASS] PU-01 | Unitaria              |  14.98 ms | Valores límite umbral lluvia Open-Meteo (4.9 mm/h Normal vs 5.1 mm/h Alerta)
+       -> 4.9 mm/h -> VERDE_NORMAL; 5.1 mm/h -> AMARILLA_PRECAUCION
+[PASS] PU-02 | Unitaria              |   0.77 ms | Validación estricta de dominios institucionales INACAP
+       -> Solo @inacapmail.cl y @inacap.cl aceptados
+[PASS] PU-03 | Unitaria              |   0.05 ms | Validación de geocerca perimetral Sede Maipú
+       -> INACAP Maipú aceptado; coordenadas externas rechazadas
+[PASS] PU-04 | Unitaria              |   0.55 ms | Depuración 100% de metadatos EXIF en evidencia fotográfica (Ley 19.628)
+       -> 4 etiquetas EXIF privadas eliminadas -> rep_d4e5377173a60317.webp (WebP)
+[PASS] PU-05 | Unitaria              |   0.12 ms | Cifrado autenticado AES-256-GCM para RUT y datos sensibles
+       -> Cifrado y descifrado íntegro AES-256-GCM verificado
+[PASS] PU-06 | Unitaria              |   0.04 ms | Validación lógica del Principio de Cuatro Ojos (Four-Eyes)
+       -> Requiere dos actores distintos + verificación biométrica WebAuthn/FaceID
+[PASS] PI-01 | Integración           |   0.82 ms | Persistencia Políglota: Ingesta NoSQL JSON -> Alerta SQL -> Consulta Unificada
+       -> Alerta SQL ALT-CE0DA560 vinculada a doc NoSQL ingesta_open-meteo+metro:79e81412-2c6a-4082-b527-8df42e2a0493 y caché KV
+[PASS] PI-02 | Integración           |   3.28 ms | Flujo End-to-End Doble Botón (Patricio B1 -> Vicerrector B2 -> Push + Teams + Auditoría)
+       -> Ciclo completo 4-Ojos ejecutado -> 4.302 despachos + 3 registros en cadena hash SHA-256
+[PASS] PI-03 | Integración           |   1.04 ms | Sincronización NoSQL Votación Comunitaria -> Escalado Estado SQL (5 votos)
+       -> Reporte REP-72A29214 alcanzó 5 votos únicos en NoSQL y sincronizó a VERIFICADO_COMUNIDAD en SQL
+[PASS] PI-04 | Integración           |   0.54 ms | Integridad Referencial SQL (Foreign Key Enforcement)
+       -> Restricción FOREIGN KEY bloqueó inserción huérfana correctamente
+[PASS] PS-01 | Seguridad OWASP A01   |   0.56 ms | Broken Access Control: Estudiante intenta ejecutar Botón 1 o Botón 2
+       -> HTTP 403 Forbidden emitido ante escalamiento de privilegios
+[PASS] PS-02 | Seguridad OWASP A01   |    0.7 ms | Violación Four-Eyes: Mismo usuario intenta firmar Botón 1 y Botón 2
+       -> Bloqueado intento de auto-aprobación (operador == directivo)
+[PASS] PS-03 | Seguridad OWASP A03   |   0.02 ms | Bloqueo de SQL Injection en entradas de texto
+       -> Payload SQLi detectado y rechazado antes de alcanzar capa de persistencia
+[PASS] PS-04 | Seguridad OWASP A03   |   0.02 ms | Neutralización de XSS Stored en reportes colaborativos
+       -> Etiquetas <script> escapadas de forma segura (HTML entity encoding)
+[PASS] PS-05 | Seguridad OWASP A04   |   0.49 ms | Bloqueo de GPS Spoofing (reporte fuera de comuna de Maipú)
+       -> Coordenadas de Concepción (-36.82, -73.04) bloqueadas por geocerca
+[PASS] PS-06 | Seguridad OWASP A05   |   0.08 ms | Gestión segura de errores (sin fuga de stack trace ni rutas internas)
+       -> Respuesta sanitizada HTTP 500 con correlationId=1d0d24ec-8ba7-4319-9ff3-bf13a999b3d7
+[PASS] PR-01 | Rendimiento ISO 25010 |  15.35 ms | Despacho Push Masivo Concurrente a 4.302 usuarios (Meta < 2.000 ms)
+       -> Motor local P95=2.66 ms (Promedio=0.5 ms); Proyección E2E con RTT FCM Santiago=382.66 ms < 2.000 ms
+[PASS] PR-02 | Rendimiento ISO 25010 |  24.64 ms | 500 Consultas SQL Indexadas (Alertas + Doble Botón) (Meta < 200 ms)
+       -> 500 queries B-Tree ejecutadas: Promedio=0.028 ms, P95=0.033 ms, P99=0.068 ms (Meta < 200 ms)
+
+--- MÉTRICAS DE RENDIMIENTO ISO/IEC 25010 ---
+Push Masivo (4.302 usuarios, 20 corridas): Motor P95=2.66 ms | Proyección E2E FCM=382.66 ms (Meta < 2.000 ms)
+Consultas SQL B-Tree (500 ejecuciones):    Promedio=0.028 ms | P95=0.033 ms | P99=0.068 ms (Meta < 200 ms)

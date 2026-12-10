@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1440px; height: 920px;
+    background: #F4F3EE;
+    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+    padding: 12px 16px;
+    border: 2px solid #525252;
+    display: flex; flex-direction: column;
+  }
+  .header {
+    background: #E5E5E5;
+    border: 1.5px solid #525252;
+    padding: 6px 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .header h1 { font-size: 16px; color: #171717; font-weight: 800; }
+  .header .sub { font-size: 11px; color: #404040; margin-top: 2px; }
+  .badge {
+    background: #FFFFFF; color: #171717; border: 1.5px solid #404040;
+    padding: 4px 10px; font-size: 10.5px; font-weight: 700;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    flex: 1;
+    background: #FFFFFF;
+    border: 1.5px solid #737373;
+    padding: 10px;
+  }
+  .card {
+    display: flex; flex-direction: column;
+    border: 1.5px dashed #525252;
+    background: #FAFAFA;
+    padding: 6px;
+    border-radius: 6px;
+  }
+  .card-title {
+    font-size: 10.5px; font-weight: 800; color: #171717;
+    background: #E5E5E5; border: 1px solid #737373;
+    padding: 4px 6px; text-align: center; margin-bottom: 5px;
+  }
+  .trace-box {
+    font-size: 9.2px; color: #262626;
+    background: #F5F5F5; border: 1px solid #A3A3A3;
+    padding: 4px 5px; margin-bottom: 6px; line-height: 1.25;
+  }
+  .trace-box b { color: #000000; }
+  .img-wrap {
+    flex: 1; display: flex; justify-content: center; align-items: center;
+    overflow: hidden; border: 1px solid #A3A3A3; background: #FFF;
+  }
+  .img-wrap img {
+    width: 100%; height: 100%; object-fit: contain;
+  }
+  .ctrl-footer {
+    font-size: 8.8px; color: #404040;
+    margin-top: 5px; padding-top: 4px; border-top: 1px dashed #A3A3A3;
+    line-height: 1.25;
+  }
+  .footer {
+    background: #E5E5E5; border: 1px solid #737373;
+    padding: 5px 10px; font-size: 10.5px; color: #262626;
+    display: flex; justify-content: space-between; margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>[wf] Wireframes Estructurales en Escala de Grises y Trazabilidad «trace» a Casos de Uso (6 Pantallas)</h1>
+      <div class="sub">Cumplimiento Metodológico: Cadena HDU → RF → Caso de Uso → Wireframe (Sin Color / Puro Control Estructural) → Mockup Stitch</div>
+    </div>
+    <div class="badge">WIREFRAMES MONOCROMÁTICOS · TRAZABILIDAD «trace»</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">WF-01 · Inicio APP INACAP</div>
+      <div class="trace-box">
+        <b>«trace» CU-00, CU-01, CU-05</b><br>
+        HDU-01, HDU-04 → RF01, RF06, RF07
+      </div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_wf_01.png"></div>
+      <div class="ctrl-footer">
+        <b>Controles:</b> [TopBar], [EmergencyBannerCard], [SegmentedTabs: Horario], [ShortcutTile: Informar incidente], [BottomNav5].
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">WF-02 · Cámara en Vivo (Alumno)</div>
+      <div class="trace-box">
+        <b>«trace» CU-06 «extend» CU-02</b><br>
+        HDU-05 → RF08 · RNF04 (Ley 19.628)
+      </div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_wf_02.png"></div>
+      <div class="ctrl-footer">
+        <b>Controles:</b> [SessionPill], [LiveCameraRuleBox ≤1,5km], [InternalUseNotice], [Button: Abrir Cámara Sin Galería].
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">WF-03 · Operaciones (1.° Botón)</div>
+      <div class="trace-box">
+        <b>«trace» CU-02, CU-03, CU-08</b><br>
+        HDU-02, HDU-03 → RF02, RF03, RF04
+      </div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_wf_03.png"></div>
+      <div class="ctrl-footer">
+        <b>Controles:</b> [RoleTabs], [5PillarListView SoloSede], [InternalEvidenceCards + Validar], [Button1: Activar Prealerta].
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">WF-04 · Detalle Semáforo Rojo</div>
+      <div class="trace-box">
+        <b>«trace» CU-02 (Regla ≥2 Pilares)</b><br>
+        HDU-02 → RF02, RF03 · RNF06
+      </div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_wf_04.png"></div>
+      <div class="ctrl-footer">
+        <b>Controles:</b> [RuleHeaderCard: 2 Pilares Críticos], [PillarBreakdownList 1..5], [DrillDownLink: Waze/UOCT].
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">WF-05 · Detalle Pilar Waze/UOCT</div>
+      <div class="trace-box">
+        <b>«trace» CU-02 (Pilar Vialidad)</b><br>
+        HDU-02 → RF02 · Patrón Adaptador
+      </div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_wf_05.png"></div>
+      <div class="ctrl-footer">
+        <b>Controles:</b> [KPI3Grid: 4km/h, +28m, 0,42km], [IncidentCard: Nivel 5/5 + Red RM], [APITraceBox: WZ-SCL-88412].
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">WF-06 · Vicerrector (2.° Botón)</div>
+      <div class="trace-box">
+        <b>«trace» CU-04, CU-05, CU-08</b><br>
+        HDU-03, HDU-04 → RF05, RF06, RF09
+      </div>
+      <div class="img-wrap"><img src="file:///Users/alexisferrada/alerta-sede/docs/img/stitch_screens/stitch_wf_06.png"></div>
+      <div class="ctrl-footer">
+        <b>Controles:</b> [B1VerifiedCard], [ImpactGrid: 118 secc / 14 eval], [FourEyesCheck], [FaceIDWidget], [Button2 + SHA256].
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Autor: Alexis Ferrada Pérez · Proyecto Integrado (TIHV43) · INACAP Sede Maipú</span>
+    <span>Estándar Wireframe: 100% Escala de Grises (Sin color ni distracciones visuales) con trazabilidad directa a Casos de Uso Nivel 0</span>
+  </div>
+</body>
+</html>

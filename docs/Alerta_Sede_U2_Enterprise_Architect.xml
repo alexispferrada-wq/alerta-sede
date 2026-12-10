@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmi:version="2.1" xmlns:uml="http://schema.omg.org/spec/UML/2.1" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1" xmlns:thecustomprofile="http://www.sparxsystems.com/profiles/thecustomprofile/1.0" xmlns:BPMN2.0="http://www.sparxsystems.com/profiles/BPMN2.0/1.0">
+  <xmi:Documentation exporter="Enterprise Architect" exporterVersion="6.5" exporterID="1628"/>
+  <uml:Model xmi:type="uml:Model" name="EA_Model" visibility="public">
+    <packagedElement xmi:type="uml:Package" xmi:id="EAPK_ALERTA_SEDE_ROOT" name="Alerta Sede - Arquitectura 4+1 (INACAP Sede Maipú)" visibility="public">
+
+      <!-- ========================================================================= -->
+      <!-- 1. VISTA DE ESCENARIOS (+1): CASOS DE USO NIVEL 0                         -->
+      <!-- ========================================================================= -->
+      <packagedElement xmi:type="uml:Package" xmi:id="EAPK_VISTA_ESCENARIOS" name="1. Vista de Escenarios (Caso de Uso Cero)" visibility="public">
+        <packagedElement xmi:type="uml:Actor" xmi:id="EAID_ACT_ESTUDIANTE" name="Estudiante / Docente (4.302)" visibility="public"/>
+        <packagedElement xmi:type="uml:Actor" xmi:id="EAID_ACT_OPERACIONES" name="Jefe de Operaciones Sede" visibility="public"/>
+        <packagedElement xmi:type="uml:Actor" xmi:id="EAID_ACT_VICERRECTOR" name="Vicerrector de Sede Maipú" visibility="public"/>
+        <packagedElement xmi:type="uml:Actor" xmi:id="EAID_ACT_ADMINTI" name="Administrador TI" visibility="public"/>
+        <packagedElement xmi:type="uml:Actor" xmi:id="EAID_ACT_APIS" name="APIs 5 Pilares (Open-Meteo / Metro / SENAPRED)" visibility="public"/>
+        <packagedElement xmi:type="uml:Actor" xmi:id="EAID_ACT_FCM" name="Firebase FCM v1 / Banner APP INACAP" visibility="public"/>
+
+        <packagedElement xmi:type="uml:UseCase" xmi:id="EAID_CU00" name="CU-00: Autenticar SSO Institucional y Segmentar Sede (RBAC)" visibility="public"/>
+        <packagedElement xmi:type="uml:UseCase" xmi:id="EAID_CU01" name="CU-01: Consultar Semáforo y Banner Oficial en APP INACAP" visibility="public"/>
+        <packagedElement xmi:type="uml:UseCase" xmi:id="EAID_CU02" name="CU-02: Monitorear 5 Pilares y Semáforo de Riesgo" visibility="public"/>
+        <packagedElement xmi:type="uml:UseCase" xmi:id="EAID_CU03" name="CU-03: Ejecutar 1.° Botón (Determinar y Elevar Prealerta)" visibility="public">
+          <include xmi:type="uml:Include" xmi:id="EAID_INC_03_00" addition="EAID_CU00"/>
+          <include xmi:type="uml:Include" xmi:id="EAID_INC_03_08" addition="EAID_CU08"/>
+        </packagedElement>
+        <packagedElement xmi:type="uml:UseCase" xmi:id="EAID_CU04" name="CU-04: Ejecutar 2.° Botón (Autorizar con FaceID y Despachar)" visibility="public">
+          <include xmi:type="uml:Include" xmi:id="EAID_INC_04_00" addition="EAID_CU00"/>
+          <include xmi:type="uml:Include" xmi:id="EAID_INC_04_05" addition="EAID_CU05"/>
+          <include xmi:type="uml:Include" xmi:id="EAID_INC_04_08" addition="EAID_CU08"/>
+        </packagedElement>
+        <packagedElement xmi:type="uml:UseCase" xmi:id="EAID_CU05" name="CU-05: Difundir Alerta Push Masiva (&lt; 2,0 s) y Activar Banner App" visibility="public"/>
+        <packagedElement xmi:type="uml:UseCase" xmi:id="EAID_CU06" name="CU-06: Enviar Reporte Colaborativo GPS (&lt;= 1,5 km, sin EXIF)" visibility="public">
+          <include xmi:type="uml:Include" xmi:id="EAID_INC_06_00" addition="EAID_CU00"/>
+          <extend xmi:type="uml:Extend" xmi:id="EAID_EXT_06_02" extendedCase="EAID_CU02"/>
+        </packagedElement>
+        <packagedElement xmi:type="uml:UseCase" xmi:id="EAID_CU07" name="CU-07: Configurar Umbrales y Simular Temporal" visibility="public">
+          <include xmi:type="uml:Include" xmi:id="EAID_INC_07_00" addition="EAID_CU00"/>
+        </packagedElement>
+        <packagedElement xmi:type="uml:UseCase" xmi:id="EAID_CU08" name="CU-08: Registrar Auditoría Inmutable SHA-256 (Ley N° 21.663)" visibility="public"/>
+      </packagedElement>
+
+      <!-- ========================================================================= -->
+      <!-- 2. VISTA LÓGICA: DIAGRAMA DE CLASES                                       -->
+      <!-- ========================================================================= -->
+      <packagedElement xmi:type="uml:Package" xmi:id="EAPK_VISTA_LOGICA" name="2. Vista Lógica (Diagrama de Clases)" visibility="public">
+        <packagedElement xmi:type="uml:Enumeration" xmi:id="EAID_ENUM_ROL" name="RolUsuario" visibility="public">
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_R1" name="ESTUDIANTE"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_R2" name="DOCENTE"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_R3" name="OPERACIONES_SEDE"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_R4" name="VICERRECTOR_SEDE"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_R5" name="ADMIN_TI"/>
+        </packagedElement>
+        <packagedElement xmi:type="uml:Enumeration" xmi:id="EAID_ENUM_SEV" name="NivelSeveridad" visibility="public">
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_S1" name="VERDE_NORMAL"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_S2" name="AMARILLO_PREVENTIVO"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_S3" name="ROJO_CRITICO"/>
+        </packagedElement>
+        <packagedElement xmi:type="uml:Enumeration" xmi:id="EAID_ENUM_EST" name="EstadoAlerta" visibility="public">
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_E1" name="PREALERTA_DETECTADA"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_E2" name="PENDIENTE_VISACION"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_E3" name="AUTORIZADA_FIRMA2"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_E4" name="DIFUNDIDA_MASIVA"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_E5" name="RECHAZADA_DIRECCION"/>
+          <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="EAID_LIT_E6" name="CERRADA"/>
+        </packagedElement>
+
+        <packagedElement xmi:type="uml:Class" xmi:id="EAID_CLS_SEDE" name="Sede" visibility="public">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_S1" name="idSede" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_S2" name="nombre" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_S3" name="latitud" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Real"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_S4" name="longitud" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Real"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_S5" name="radioGeocercaKm" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Real"/></ownedAttribute>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_S1" name="validarDentroGeocerca" visibility="public"/>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_S2" name="obtenerPoblacionActiva" visibility="public"/>
+        </packagedElement>
+
+        <packagedElement xmi:type="uml:Class" xmi:id="EAID_CLS_USUARIO" name="Usuario" visibility="public">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_U1" name="idUsuario" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_U2" name="rutHash" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_U3" name="nombreCompleto" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_U4" name="rol" visibility="private" type="EAID_ENUM_ROL"/>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_U5" name="tokenFCM" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_U6" name="biometriaHabilitada" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Boolean"/></ownedAttribute>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_U1" name="autenticarSSO" visibility="public"/>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_U2" name="verificarFaceID" visibility="public"/>
+        </packagedElement>
+
+        <packagedElement xmi:type="uml:Class" xmi:id="EAID_CLS_ALERTA" name="Alerta" visibility="public">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_A1" name="idAlerta" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_A2" name="codigoProtocolo" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_A3" name="titulo" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_A4" name="severidad" visibility="private" type="EAID_ENUM_SEV"/>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_A5" name="estado" visibility="private" type="EAID_ENUM_EST"/>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_A6" name="lluviaMmHora" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Real"/></ownedAttribute>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_A1" name="evaluarRiesgoMultiPilar" visibility="public"/>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_A2" name="elevarABoton1" visibility="public"/>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_A3" name="autorizarBoton2" visibility="public"/>
+        </packagedElement>
+
+        <packagedElement xmi:type="uml:Class" xmi:id="EAID_CLS_DOBLEBOTON" name="DobleBotonAutorizacion" visibility="public">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_D1" name="idAutorizacion" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_D2" name="idOperadorBoton1" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_D3" name="tsBoton1" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_D4" name="idDirectivoBoton2" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_D5" name="firmaWebAuthnFaceID" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_D6" name="hashCadenaSHA256" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_D1" name="validarCuatroOjos" visibility="public"/>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_D2" name="sellarFirmaBiometrica" visibility="public"/>
+        </packagedElement>
+
+        <packagedElement xmi:type="uml:Class" xmi:id="EAID_CLS_AUDITORIA" name="AuditoriaInmutable" visibility="public">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_AU1" name="idLog" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_AU2" name="hashPrevio" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_AU3" name="hashActualSHA256" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_AU4" name="selloTiempoRFC3161" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_AU1" name="calcularHashEncadenado" visibility="public"/>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_AU2" name="verificarIntegridad" visibility="public"/>
+        </packagedElement>
+
+        <packagedElement xmi:type="uml:Class" xmi:id="EAID_CLS_PUSH" name="DespachoPush" visibility="public">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_P1" name="idDespacho" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_P2" name="totalDestinatarios" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Integer"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_P3" name="tamanoLoteBatch" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Integer"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_P4" name="latenciaTotalMs" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Integer"/></ownedAttribute>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_P1" name="despacharLotesFCM" visibility="public"/>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_P2" name="activarBannerAppInacap" visibility="public"/>
+        </packagedElement>
+
+        <packagedElement xmi:type="uml:Class" xmi:id="EAID_CLS_REPORTE" name="ReporteColaborativo" visibility="public">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_R1" name="idReporte" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_R2" name="categoria" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_R3" name="urlFotoWebP" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_R4" name="exifEliminado" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Boolean"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_R5" name="distanciaSedeKm" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Real"/></ownedAttribute>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_R1" name="depurarMetadatosEXIF" visibility="public"/>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_R2" name="validarGeocerca15Km" visibility="public"/>
+        </packagedElement>
+
+        <packagedElement xmi:type="uml:Class" xmi:id="EAID_CLS_FUENTE" name="FuenteExterna" visibility="public">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_F1" name="idFuente" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_F2" name="pilar" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#String"/></ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_AT_F3" name="ttlCacheSeg" visibility="private"><type xmi:type="uml:PrimitiveType" href="http://schema.omg.org/spec/UML/2.1/uml.xml#Integer"/></ownedAttribute>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_F1" name="consultarAPI" visibility="public"/>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_OP_F2" name="obtenerFallbackKV" visibility="public"/>
+        </packagedElement>
+      </packagedElement>
+
+      <!-- ========================================================================= -->
+      <!-- 3. VISTA DE DESARROLLO: DIAGRAMA DE COMPONENTES (4 MICROSERVICIOS)        -->
+      <!-- ========================================================================= -->
+      <packagedElement xmi:type="uml:Package" xmi:id="EAPK_VISTA_DESARROLLO" name="3. Vista de Desarrollo (4 Microservicios + Gateway SSO)" visibility="public">
+        <packagedElement xmi:type="uml:Component" xmi:id="EAID_CMP_GW" name="Cloudflare Edge API Gateway &amp; WAF (Middleware Login SSO &amp; RBAC)" visibility="public"/>
+        <packagedElement xmi:type="uml:Component" xmi:id="EAID_CMP_MS01" name="MS-01: Ingesta 5 Pilares (Open-Meteo, Metro/RED, Tránsito, SENAPRED)" visibility="public"/>
+        <packagedElement xmi:type="uml:Component" xmi:id="EAID_CMP_MS02" name="MS-02: Escalamiento Doble Botón (Regla 4-Ojos + Auditoría SHA-256)" visibility="public"/>
+        <packagedElement xmi:type="uml:Component" xmi:id="EAID_CMP_MS03" name="MS-03: Difusión Push Masiva (FCM HTTP/2 &lt; 2,0 s + Banner APP INACAP)" visibility="public"/>
+        <packagedElement xmi:type="uml:Component" xmi:id="EAID_CMP_MS04" name="MS-04: Reportes Colaborativos GPS (Geocerca &lt;= 1,5 km + Limpieza EXIF)" visibility="public"/>
+        <packagedElement xmi:type="uml:Component" xmi:id="EAID_CMP_D1" name="Cloudflare D1 (SQLite Relacional 3FN)" visibility="public"/>
+        <packagedElement xmi:type="uml:Component" xmi:id="EAID_CMP_KV" name="Cloudflare KV (NoSQL Caché &amp; Semáforo)" visibility="public"/>
+        <packagedElement xmi:type="uml:Component" xmi:id="EAID_CMP_R2" name="Cloudflare R2 (Fotos WebP sin EXIF)" visibility="public"/>
+      </packagedElement>
+
+      <!-- ========================================================================= -->
+      <!-- 4. VISTA DE PROCESOS: BPMN 2.0 (FLUJO DOBLE BOTÓN)                        -->
+      <!-- ========================================================================= -->
+      <packagedElement xmi:type="uml:Package" xmi:id="EAPK_VISTA_PROCESOS" name="4. Vista de Procesos (BPMN 2.0)" visibility="public">
+        <packagedElement xmi:type="uml:Activity" xmi:id="EAID_BPMN_POOL" name="Pool: Gestión de Crisis y Alerta Temprana — Alerta Sede (INACAP Maipú)" visibility="public">
+          <group xmi:type="uml:ActivityPartition" xmi:id="EAID_LANE1" name="Carril 1: Sistema Automático (MS-01 Ingesta)"/>
+          <group xmi:type="uml:ActivityPartition" xmi:id="EAID_LANE2" name="Carril 2: Operaciones Sede Maipú (1.° Botón)"/>
+          <group xmi:type="uml:ActivityPartition" xmi:id="EAID_LANE3" name="Carril 3: Vicerrector de Sede (2.° Botón · FaceID)"/>
+          <group xmi:type="uml:ActivityPartition" xmi:id="EAID_LANE4" name="Carril 4: Motor Push y Auditoría (MS-03 / MS-02)"/>
+        </packagedElement>
+      </packagedElement>
+
+      <!-- ========================================================================= -->
+      <!-- 5. VISTA FÍSICA: DIAGRAMA DE DESPLIEGUE                                   -->
+      <!-- ========================================================================= -->
+      <packagedElement xmi:type="uml:Package" xmi:id="EAPK_VISTA_FISICA" name="5. Vista Física (Diagrama de Despliegue)" visibility="public">
+        <packagedElement xmi:type="uml:Node" xmi:id="EAID_NOD_APP" name="Smartphones Alumnos y Docentes (4.302 · APP INACAP)" visibility="public"/>
+        <packagedElement xmi:type="uml:Node" xmi:id="EAID_NOD_VR" name="Smartphone Vicerrector (Modo Dirección · FaceID WebAuthn)" visibility="public"/>
+        <packagedElement xmi:type="uml:Node" xmi:id="EAID_NOD_OPS" name="Consola Web Operaciones &amp; Kiosco Hall (WSS)" visibility="public"/>
+        <packagedElement xmi:type="uml:Node" xmi:id="EAID_NOD_EDGE" name="Cloudflare Edge PoP Santiago (API Gateway SSO + 4 Workers MS-01..MS-04)" visibility="public"/>
+        <packagedElement xmi:type="uml:Node" xmi:id="EAID_NOD_DB" name="Persistencia Políglota Cloudflare (D1 SQL + KV NoSQL + R2 Object Storage)" visibility="public"/>
+        <packagedElement xmi:type="uml:Node" xmi:id="EAID_NOD_FCM" name="Firebase Cloud Messaging (FCM v1 HTTP/2)" visibility="public"/>
+        <packagedElement xmi:type="uml:Node" xmi:id="EAID_NOD_SSO" name="Ecosistema INACAP (SSO Entra ID &amp; Banner Oficial APP INACAP)" visibility="public"/>
+        <packagedElement xmi:type="uml:Node" xmi:id="EAID_NOD_APIS" name="APIs Externas 5 Pilares (Open-Meteo, Metro/RED, SENAPRED)" visibility="public"/>
+      </packagedElement>
+
+    </packagedElement>
+  </uml:Model>
+</xmi:XMI>
