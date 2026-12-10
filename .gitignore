@@ -1,5 +1,47 @@
+# --- Dependencias y build ---
 node_modules/
 .wrangler/
+dist/
+build/
+*.tsbuildinfo
+
+# --- Secretos y credenciales (NUNCA commitear) ---
+.env
+.env.*
+!.env.example
 .dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+.ssh/
+credentials*.json
+serviceAccountKey*.json
+
+# --- Bases de datos locales y respaldos (NO son código fuente) ---
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.duckdb
+*.bundle
+
+# --- Copias de Antigravity / herramientas de IA ---
+.gemini/
+.antigravity/
+
+# --- Entornos excluidos por el alumno (otra asignatura / datos legales) ---
+SII/
+REDISA/
+TrackAI*/
+
+# --- Sistema operativo y editores ---
 .DS_Store
 ~$*
+*.swp
+.idea/
+.vscode/
