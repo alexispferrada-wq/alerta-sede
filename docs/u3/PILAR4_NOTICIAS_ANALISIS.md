@@ -28,7 +28,7 @@
 |---|---|---|
 | **GDACS RSS** (desastres global, ONU/UE) | GET `gdacs.org/xml/rss.xml` | ✅ 200, ~583 KB. JSON/RSS parseable, sin clave |
 | **SENAPRED** (web alertas vigentes) | GET página pública | ⚠️ 200 pero sin texto de alertas extraíble por fetch simple (357 KB, probable render JS/redirección, 0 coincidencias “alerta amarilla/roja”) |
-| **ReliefWeb API** v2 | POST consulta Chile | ❌ HTTP 400 con el formato de prueba (corregible, no verificado) |
+| **ReliefWeb API** v2 | GET/POST de prueba (12-dic, re-verificado) | ❌ **403 `AccessDenied`**: exige una `appname` **aprobada por ReliefWeb** (solicitud por correo); el nombre inventado no está aprobado. Además el formato de campos dio 400. Descartada para este plazo: GDACS cubre la misma función sin clave |
 | **Enel / SMAPA** | — | Sin API pública simple conocida: se tratan como señal por noticias + confirmación de Operaciones |
 
 Conclusión: **GDACS es capturable hoy**; SENAPRED requiere dedicarle una prueba de scraping acotada (timebox) y, si falla, ingreso manual validado por Operaciones en la consola. Ninguna de las dos exige cuenta paga.
