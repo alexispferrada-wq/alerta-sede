@@ -50,4 +50,9 @@
 - Pendiente solo revisión visual final del documento antes de subirlo a la plataforma (15-dic, objetivo interno 21:00).
 
 ## Siguiente paso único al retomar
-**App Android Studio (Kotlin)** que consume `GET /api/semaforo` y muestra los 5 pilares con nivel+motivo (sin lógica duplicada: el servidor manda). Antes: decidir exposición pública de la API (dominio `alertasede.tusitioya.cl` + proxy inverso + token) o prueba local por túnel/SSH. Después: Worker Cloudflare IA para fotos de reportes (diseño en `PILAR5_IA_VERIFICACION.md`).
+**Paso 27 (pendiente, estaba en curso):** en Android Studio, proyecto `android-app/` ya creado y versionado (commit c41c01e, permiso INTERNET agregado), AVD `Medium_Phone` existente → Alexis presiona **Run ▶** y confirma que la plantilla corre en el emulador. De ahí: código Kotlin que consume `GET /api/semaforo` (vía túnel SSH `10.0.2.2:8091`), pantalla de 5 pilares, y conexión total con la cadena IA ya verificada.
+
+## Avance Sistema Completo (12-dic-2026, modo participativo paso a paso)
+- **Fase 1 API completa ✅** (ejecutada por Alexis en su Terminal): login @correoinacap.cl (alumno1-5/admin/vicerrector), reporte #6 creado y verificado por comunidad (5 votos), Doble Botón AUTORIZADA con auditoría, SENAPRED manual AMARILLA→NINGUNA→VERDE.
+- **Fase 2 Worker IA ✅**: `alerta-sede-ia` desplegado (visión 0,85 + detección + hash KV anti-reuso); cadena completa verificada: foto nueva → APROBADA → API difumina rostros (Pillow) → reporte #7 APROBADA anonimizado. R2 pendiente de habilitar en Dashboard (no bloquea). Setup Cloudflare en OpenCode: skills instaladas + MCP registrado (auth MCP pendiente de completar desde la app al reiniciar; Wrangler ya funciona).
+- **Fase 3 Android ⏳**: proyecto creado por Alexis en `android-app/` (versionado), emulador listo; falta Run de prueba (Paso 27) y el código de pantalla.
