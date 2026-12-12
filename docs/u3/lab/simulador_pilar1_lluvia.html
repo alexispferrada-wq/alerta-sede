@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulador Pilar 1 · Lluvia — Laboratorio Alerta Sede</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --surface:#ffffff; --border:#e3e6ea; --text:#1a1d21; --muted:#5c6470;
+    --green:#1b7a3d; --green-soft:#e6f4ea; --yellow:#9a6a00; --yellow-soft:#fff3cd;
+    --red:#c62828; --red-soft:#fdeaea; --grey:#5c6470; --grey-soft:#eceff1;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .brand{font-weight:800;font-size:18px}
+  .brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .tag{background:#fff3cd;color:#8a6100;border:1px solid #ffe08a;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700}
+  main{max-width:980px;margin:0 auto;padding:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:0 1px 3px rgba(16,24,40,.08)}
+  h1{font-size:20px;margin:0 0 4px}
+  .desc{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .preset{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer}
+  .preset:hover{background:var(--bg)}
+  .control{margin-bottom:18px}
+  .control label{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px}
+  .control .val{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+  .control input[type=range]{width:100%}
+  .hint{font-size:12px;color:var(--muted);margin-top:3px}
+  .semaforo-wrap{text-align:center}
+  .circle{width:150px;height:150px;border-radius:50%;margin:8px auto 14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:21px;line-height:1.25;padding:14px;transition:background .2s ease;text-align:center}
+  .c-verde{background:var(--green)} .c-amarilla{background:#e6a817;color:#3d2c00} .c-roja{background:var(--red)} .c-sin{background:repeating-linear-gradient(45deg,#90a4ae,#90a4ae 12px,#78909c 12px,#78909c 24px)}
+  .estado{font-size:24px;font-weight:800}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .reasons{text-align:left;margin-top:18px}
+  .reasons li{margin-bottom:7px;font-size:14px}
+  .formula{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:16px;text-align:left}
+  .ok{color:var(--green);font-weight:700}.no{color:var(--grey);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Alerta Sede · Simulador Pilar 1<small>Lluvia y eventos climáticos — INACAP Sede Maipú</small></div>
+  <span class="tag">LABORATORIO · No es parte del entregable</span>
+</header>
+<main>
+  <div class="grid">
+    <section class="card">
+      <h1>Mueve los datos y mira el semáforo</h1>
+      <p class="desc">La API entrega precipitación de los últimos 15 minutos. Su intensidad ≈ valor × 4 (mm/h).</p>
+
+      <div class="presets">
+        <button class="preset" data-preset="real">☁️ Hoy real</button>
+        <button class="preset" data-preset="stitch">Stitch 6,4 mm/h</button>
+        <button class="preset" data-preset="hdu">HDU-02 · 45 mm/24h</button>
+        <button class="preset" data-preset="proto">Prototipo 14,2 mm/h</button>
+        <button class="preset" data-preset="borde">Borde 5,0 mm/h</button>
+      </div>
+
+      <div class="control">
+        <label>Precipitación últimos 15 min <span class="val" id="v-prec">1,08 mm</span></label>
+        <input type="range" id="prec" min="0" max="5" step="0.01" value="1.08">
+        <div class="hint">Intensidad ≈ <b id="intensidad">4,32 mm/h</b> (valor × 4)</div>
+      </div>
+
+      <div class="control">
+        <label>Acumulado 3 horas <span class="val" id="v-a3">3,0 mm</span></label>
+        <input type="range" id="a3" min="0" max="40" step="0.1" value="3">
+      </div>
+
+      <div class="control">
+        <label>Acumulado 24 horas <span class="val" id="v-a24">13,0 mm</span></label>
+        <input type="range" id="a24" min="0" max="60" step="0.1" value="13">
+      </div>
+
+      <div class="control">
+        <label>Ráfagas de viento <span class="val" id="v-viento">21 km/h</span></label>
+        <input type="range" id="viento" min="0" max="80" step="1" value="21">
+        <div class="hint">Solo informativo: no cambia el color.</div>
+      </div>
+
+      <div class="control">
+        <label>Minutos desde la última muestra <span class="val" id="v-min">5 min</span></label>
+        <input type="range" id="minutos" min="0" max="120" step="1" value="5">
+        <div class="hint">Si pasa de 30 min: “Sin datos” (nunca Verde por defecto).</div>
+      </div>
+    </section>
+
+    <section class="card semaforo-wrap">
+      <div class="circle c-verde" id="circulo">VERDE</div>
+      <div class="estado" id="estado">Pilar 1 en Verde</div>
+      <div class="sub" id="resumen">Sin umbrales superados.</div>
+
+      <ul class="reasons" id="razones"></ul>
+
+      <div class="formula">
+        <b>Regla propuesta:</b><br>
+        🔴 Roja si intensidad ≥12 mm/h **o** acumulado 24 h ≥40 mm<br>
+        🟡 Amarilla si intensidad &gt;5 mm/h **o** acumulado 3 h &gt;15 mm **o** acumulado 24 h ≥20 mm<br>
+        🟢 Verde en el resto (con datos frescos ≤30 min)
+      </div>
+    </section>
+  </div>
+  <p class="desc" style="text-align:center;margin-top:16px">Simulador para entender la regla del Pilar 1 antes de implementarla. El semáforo global combina los 5 pilares (se ve con los Pilares 2–5).</p>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = (n,d=2)=> n.toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+  function actualizar(){
+    const prec = parseFloat($('prec').value);
+    const a3 = parseFloat($('a3').value);
+    const a24 = parseFloat($('a24').value);
+    const viento = parseFloat($('viento').value);
+    const minutos = parseFloat($('minutos').value);
+    const intensidad = prec*4;
+
+    $('v-prec').textContent = fmt(prec)+' mm';
+    $('intensidad').textContent = fmt(intensidad)+' mm/h';
+    $('v-a3').textContent = fmt(a3,1)+' mm';
+    $('v-a24').textContent = fmt(a24,1)+' mm';
+    $('v-viento').textContent = fmt(viento,0)+' km/h';
+    $('v-min').textContent = fmt(minutos,0)+' min';
+
+    const reglas = [
+      {ok: intensidad>=12, txt:`Intensidad ≥12 mm/h → Roja del pilar (hoy ${fmt(intensidad)} mm/h)`},
+      {ok: a24>=40, txt:`Acumulado 24 h ≥40 mm → Roja del pilar (hoy ${fmt(a24,1)} mm)`},
+      {ok: intensidad>5, txt:`Intensidad >5 mm/h → Amarilla (hoy ${fmt(intensidad)} mm/h)`},
+      {ok: a3>15, txt:`Acumulado 3 h >15 mm → Amarilla (hoy ${fmt(a3,1)} mm)`},
+      {ok: a24>=20, txt:`Acumulado 24 h ≥20 mm → Amarilla (hoy ${fmt(a24,1)} mm)`},
+    ];
+
+    let nivel, clase, texto, resumen;
+    if (minutos>30){
+      nivel='SIN DATOS'; clase='c-sin'; texto='SIN<br>DATOS'; resumen='Última muestra hace '+fmt(minutos,0)+' min: no se puede afirmar Verde.';
+    } else if (reglas[0].ok || reglas[1].ok){
+      nivel='ROJA'; clase='c-roja'; texto='ROJO'; resumen='Umbral extremo de lluvia superado. Genera prealerta para revisión del Admin.';
+    } else if (reglas[2].ok || reglas[3].ok || reglas[4].ok){
+      nivel='AMARILLA'; clase='c-amarilla'; texto='AMARILLO'; resumen='Umbral preventivo superado. El Admin revisa el detalle de los 5 pilares.';
+    } else {
+      nivel='VERDE'; clase='c-verde'; texto='VERDE'; resumen='Sin umbrales superados.';
+    }
+
+    const c=$('circulo'); c.className='circle '+clase; c.innerHTML=texto;
+    $('estado').textContent='Pilar 1: '+nivel;
+    $('resumen').textContent=resumen;
+
+    $('razones').innerHTML = reglas.map(r=>
+      `<li><span class="${r.ok?'ok':'no'}">${r.ok?'✖ DISPARA':'— no'}</span> · ${r.txt}</li>`
+    ).join('') + `<li><span class="no">— info</span> · Ráfagas ${fmt(viento,0)} km/h: solo contexto, no cambia el color.</li>`;
+  }
+
+  const presets = {
+    real:   {prec:1.08, a3:3, a24:13, viento:21, minutos:5},
+    stitch: {prec:1.60, a3:5, a24:10, viento:18, minutos:5},   // 6,4 mm/h
+    hdu:    {prec:0.50, a3:8, a24:45, viento:25, minutos:5},   // 45 mm/24h
+    proto:  {prec:3.55, a3:20, a24:30, viento:44, minutos:5},  // 14,2 mm/h
+    borde:  {prec:1.25, a3:4, a24:12, viento:10, minutos:5},   // exactamente 5,0 mm/h
+  };
+  document.querySelectorAll('.preset').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const p=presets[b.dataset.preset];
+      $('prec').value=p.prec; $('a3').value=p.a3; $('a24').value=p.a24; $('viento').value=p.viento; $('minutos').value=p.minutos;
+      actualizar();
+    });
+  });
+  document.querySelectorAll('input[type=range]').forEach(i=>i.addEventListener('input',actualizar));
+  actualizar();
+</script>
+</body>
+</html>
