@@ -1,0 +1,16 @@
+name = "alerta-sede-ia"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "HASHES"
+# id: reemplazar por el namespace creado con `wrangler kv namespace create HASHES`
+id = "728cfb471ae641908af1cdc8b2f7e0a0"
+
+# R2 (imagenes anonimizadas): descomentar al crear el bucket
+# [[r2_buckets]]
+# binding = "REPORTES"
+# bucket_name = "alerta-sede-reportes"
