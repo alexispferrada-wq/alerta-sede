@@ -32,7 +32,7 @@
 | 5 Reportes alumnos | ≥3 alumnos distintos agrupados (≤3 h, foto) = Amarilla; ≥1 verificado comunidad (CU-06, ≥5 votos) = Roja; **distancia GPS + rostros/patentes difuminados por IA obligatorios** (Ley 21.719); **foto verificada por IA antes de publicar** (real, ahora, ahí) vía Cloudflare Workers AI — diseño en `PILAR5_IA_VERIFICACION.md` | `PILAR5_REPORTES_ANALISIS.md` | `lab/simulador_pilar5_reportes.html` | ✅ `evaluaciones_pilar5` + `reportes_colaborativos` con columnas IA (vacía hasta la app/Worker; alimenta P2/P3) | #30 **Terminado** |
 
 ## Infraestructura viva (VPS)
-- Contenedores: `alerta-pg` (Postgres 16, healthy, sin puerto público), `alerta-capturador` (clima cada 5 min + evalúa P1/P2/P3/P4), `alerta-noticias` (Google News RSS cada 15 min, Pilares 2–3), `alerta-oficiales` (GDACS/SENAPRED cada 60 min, Pilar 4).
+- Contenedores: `alerta-pg` (Postgres 16, healthy, sin puerto público), `alerta-capturador` (clima cada 5 min + evalúa P1/P2/P3/P4/P5), `alerta-noticias` (Google News RSS cada 15 min, Pilares 2–3), `alerta-oficiales` (GDACS/SENAPRED cada 60 min, Pilar 4), `alerta-api` (solo lectura, `127.0.0.1:8091`, ver `API_SEMAFORO.md`).
 - Tablas: `capturas` (clima), `noticias` (222 P2 + 266 ciclo P3 = 488 al implementar P3), `evaluaciones_pilar1/2/3/4/5`, `alertas_oficiales` (191 GDACS primera corrida), `reportes_colaborativos` (vacía hasta la app).
 - Clave DB solo en VPS `~/alerta-sede/infra/vps/.env` (600). Nunca en Git/chat.
 - Captura local del Mac: pausada (VPS es única fuente).
@@ -49,4 +49,4 @@
 - Pendiente solo revisión visual final del documento antes de subirlo a la plataforma (15-dic, objetivo interno 21:00).
 
 ## Siguiente paso único al retomar
-**Código completo integrado** (informe ya terminado): 1) API REST de solo lectura del semáforo (última evaluación de los 5 pilares desde el VPS), 2) app Android Studio que lo muestra, 3) Worker Cloudflare IA para verificar fotos de reportes (diseño en `PILAR5_IA_VERIFICACION.md`). Dominio `alertasede.tusitioya.cl` sigue pendiente de crear.
+**App Android Studio (Kotlin)** que consume `GET /api/semaforo` y muestra los 5 pilares con nivel+motivo (sin lógica duplicada: el servidor manda). Antes: decidir exposición pública de la API (dominio `alertasede.tusitioya.cl` + proxy inverso + token) o prueba local por túnel/SSH. Después: Worker Cloudflare IA para fotos de reportes (diseño en `PILAR5_IA_VERIFICACION.md`).

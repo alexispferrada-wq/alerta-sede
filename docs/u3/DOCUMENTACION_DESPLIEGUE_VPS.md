@@ -180,3 +180,9 @@ docker compose exec db psql -U alerta -d alerta_sede \
 - Tabla `reportes_colaborativos` en el VPS (categorías U2, GPS, votos, estados CU-06) con dos reglas del alumno: `distancia_sede_m` calculada desde el GPS de la foto, y `imagen_anonimizada` obligatoria para contar — **rostros y patentes difuminados por IA antes de publicar** (Ley 21.719 de Protección de Datos Personales: el rostro es dato biométrico sensible), además de EXIF depurado.
 - El motor evalúa el Pilar 5 (`evaluaciones_pilar5`): ≥1 verificado por la comunidad (≥5 votos netos, ≤3 h) → ROJA; ≥3 alumnos distintos agrupados → AMARILLA; si no, VERDE. Solo suma un reporte válido (foto anonimizada + EXIF depurado + GPS + no descartado), agrupado por categoría + zona crítica.
 - El mismo conteo de agrupados alimenta a Pilares 2 y 3 (reemplaza el `0` fijo). Sin app/API aún, la tabla nace vacía y los conteos son 0 — limitación declarada; la creación real de reportes llega con MS-05/app Android.
+
+## 14. API del semáforo (implementada 12-dic-2026)
+
+- Nuevo servicio `alerta-api` (`infra/vps/api/api_semaforo.py`, solo biblioteca estándar + psycopg): `GET /health` y `GET /api/semaforo` devuelven el nivel global y la última evaluación de los cinco pilares con sus motivos, leyendo las tablas `evaluaciones_pilar1..5`. Escrituras respondidas con 405; rutas desconocidas, 404.
+- Publicado **solo en `127.0.0.1:8091`** del host (la base sigue sin puerto público); la exposición externa llegará con el dominio mediante proxy inverso + autenticación. Detalle completo en `docs/u3/API_SEMAFORO.md`.
+- Verificación en vivo: `/health` OK; `/api/semaforo` con los 5 pilares (al momento de la prueba: **Pilar 1 en AMARILLA** por acumulado real de 24 h, resto VERDE → global AMARILLA).

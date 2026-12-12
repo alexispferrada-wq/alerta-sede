@@ -98,6 +98,32 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  api:
+    build: ./api
+    container_name: alerta-api
+    restart: unless-stopped
+    # Solo escucha en localhost del VPS por ahora; la exposición pública
+    # llegará vía el dominio (proxy inverso + autenticación).
+    ports:
+      - "127.0.0.1:8091:8091"
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-alerta_sede}
+      PGUSER: ${POSTGRES_USER:-alerta}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+      API_PORT: "8091"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - alerta-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 volumes:
   alerta-pgdata:
     name: alerta-pgdata
