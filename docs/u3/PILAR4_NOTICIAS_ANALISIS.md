@@ -19,8 +19,8 @@
 
 ## 2. Qué hay hoy en implementación
 
-- VPS: el capturador `noticias` guarda Google News RSS por protestas/accidentes. **No** captura fuentes oficiales (GDACS/SENAPRED) todavía.
-- Motor del servidor: Pilares 1–3 evaluando. Pilar 4 aún sin tabla ni regla.
+- VPS: **implementado 12-dic-2026** — servicio `alerta-oficiales` horario: GDACS RSS → `alertas_oficiales` (191 eventos en la primera corrida; 0 relevantes en Chile) y timebox SENAPRED con heartbeat `sin_extraccion`.
+- Motor del servidor: evalúa el Pilar 4 en cada ciclo (`evaluaciones_pilar4`); primera evaluación con fuente fresca en **VERDE**. Función pura probada con 7 casos.
 
 ## 3. Fuentes oficiales probadas (12-dic-2026)
 
@@ -70,4 +70,4 @@ Conclusión: **GDACS es capturable hoy**; SENAPRED requiere dedicarle una prueba
 ## 8. Simulador y siguiente paso
 
 - **HTML simulador de laboratorio construido** en `docs/u3/lab/simulador_pilar4_noticias.html` (no forma parte del entregable): nivel SENAPRED (ninguna/amarilla/roja), GDACS Chile relevante, corte Enel/SMAPA confirmado y antigüedad de la fuente.
-- Siguiente paso: implementar el capturador oficial horario en el VPS (GDACS RSS → tabla `alertas_oficiales`; SENAPRED con timebox de scraping o ingreso manual validado) y la regla en el motor del servidor (`evaluaciones_pilar4`).
+- **Implementado en el VPS (12-dic-2026):** `alerta-oficiales` cada 60 min (GDACS upsert por `clave`=guid + heartbeat `GDACS_PING`; SENAPRED timebox → heartbeat `sin_extraccion` cuando no hay extracción concluyente). Motor con la regla de §5 en `evaluaciones_pilar4` (primera evaluación fresca: **VERDE**). Ingreso manual de Operaciones: fila `fuente='SENAPRED_MANUAL'` con `nivel_origen` AMARILLA/ROJA (y `NINGUNA` para levantarla). Corte Enel/SMAPA confirmado queda en `false` hasta conectar esa confirmación.

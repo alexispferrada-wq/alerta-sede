@@ -94,6 +94,35 @@ CREATE TABLE IF NOT EXISTS evaluaciones_pilar3 (
     nivel               TEXT NOT NULL,
     motivo              TEXT
 );
+
+CREATE TABLE IF NOT EXISTS alertas_oficiales (
+    id                  BIGSERIAL PRIMARY KEY,
+    fuente              TEXT NOT NULL,
+    nivel_origen        TEXT,
+    titulo              TEXT,
+    enlace              TEXT,
+    clave               TEXT NOT NULL UNIQUE,
+    evento_tipo         TEXT,
+    pais                TEXT,
+    iso3                TEXT,
+    publicado_at        TIMESTAMPTZ,
+    vigente_hasta       TIMESTAMPTZ,
+    relevante_vigente   BOOLEAN NOT NULL DEFAULT FALSE,
+    raw_json            JSONB,
+    captured_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_oficiales_captured ON alertas_oficiales (captured_at DESC);
+
+CREATE TABLE IF NOT EXISTS evaluaciones_pilar4 (
+    id                  BIGSERIAL PRIMARY KEY,
+    evaluated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    senapred_nivel      TEXT,
+    gdacs_relevantes    INTEGER NOT NULL DEFAULT 0,
+    corte_confirmado    BOOLEAN NOT NULL DEFAULT FALSE,
+    edad_fuente_min     DOUBLE PRECISION,
+    nivel               TEXT NOT NULL,
+    motivo              TEXT
+);
 """
 
 # Consultas del capturador de noticias, separadas por pilar (columna `consulta`).
@@ -156,6 +185,21 @@ def evaluar_pilar3(noticias_recientes, medios_distintos, reportes_agrupados, con
     if reportes_agrupados >= 3:
         return "AMARILLA", f"1 señal: {reportes_agrupados} alumnos distintos, mismo accidente agrupado."
     return "VERDE", "Sin accidentes recientes en ejes críticos (ventana 3 h)."
+
+
+def evaluar_pilar4(senapred_nivel, gdacs_relevantes, corte_confirmado, edad_fuente_min):
+    """Función pura: regla decidida del Pilar 4 (autoridad oficial). Retorna (nivel, motivo)."""
+    if edad_fuente_min is None or edad_fuente_min > 120:
+        return "SIN_DATOS", "Fuente oficial sin responder hace más de 120 min: no se afirma Verde."
+    if senapred_nivel == "ROJA":
+        return "ROJA", "SENAPRED Alerta Roja comunal vigente: Roja directa, sin corroborar (criterio U2)."
+    if senapred_nivel == "AMARILLA":
+        return "AMARILLA", "SENAPRED Alerta Amarilla comunal vigente."
+    if gdacs_relevantes >= 1:
+        return "AMARILLA", f"GDACS Orange/Red en Chile con {gdacs_relevantes} evento(s) vigente(s) relevante(s)."
+    if corte_confirmado:
+        return "AMARILLA", "Corte masivo Enel/SMAPA confirmado en el sector de la sede."
+    return "VERDE", "Sin alerta oficial vigente relevante (SENAPRED sin Amarilla/Roja; GDACS sin evento Chile vigente)."
 
 
 def conectar():
@@ -290,6 +334,44 @@ def evaluar_pilar3_y_guardar(conn):
     return nivel, motivo
 
 
+def evaluar_pilar4_y_guardar(conn):
+    """Evalúa el Pilar 4 desde `alertas_oficiales` (capturador horario GDACS/SENAPRED)."""
+    with conn.cursor() as db:
+        db.execute(SCHEMA)
+        # SENAPRED: manda la fila más reciente (automática o manual SENAPRED_MANUAL de Operaciones).
+        db.execute(
+            """
+            SELECT nivel_origen FROM alertas_oficiales
+            WHERE fuente IN ('SENAPRED','SENAPRED_MANUAL')
+            ORDER BY captured_at DESC, id DESC LIMIT 1
+            """
+        )
+        fila = db.fetchone()
+        senapred_nivel = fila[0] if fila and fila[0] in ("AMARILLA", "ROJA") else None
+        db.execute(
+            """
+            SELECT
+              COUNT(*) FILTER (WHERE relevante_vigente AND captured_at >= now() - interval '130 minutes'),
+              EXTRACT(EPOCH FROM (now() - MAX(captured_at))) / 60.0
+            FROM alertas_oficiales WHERE fuente IN ('GDACS','GDACS_PING')
+            """
+        )
+        gdacs_relevantes, edad_fuente = db.fetchone()
+        corte_confirmado = False  # Enel/SMAPA sin feed: confirmación manual de Operaciones, aún no conectada
+        nivel, motivo = evaluar_pilar4(
+            senapred_nivel, int(gdacs_relevantes or 0), corte_confirmado,
+            float(edad_fuente) if edad_fuente is not None else None,
+        )
+        db.execute(
+            "INSERT INTO evaluaciones_pilar4 (senapred_nivel, gdacs_relevantes, corte_confirmado, edad_fuente_min, nivel, motivo) VALUES (%s,%s,%s,%s,%s,%s)",
+            (senapred_nivel, int(gdacs_relevantes or 0), corte_confirmado,
+             float(edad_fuente) if edad_fuente is not None else None, nivel, motivo),
+        )
+    conn.commit()
+    print(f"SEMAFORO P4 {nivel} | senapred={senapred_nivel} | gdacs_relevantes={int(gdacs_relevantes or 0)} | corte={corte_confirmado}", flush=True)
+    return nivel, motivo
+
+
 def main():
     while True:
         try:
@@ -298,6 +380,7 @@ def main():
                 evaluar_y_guardar(conn)
                 evaluar_pilar2_y_guardar(conn)
                 evaluar_pilar3_y_guardar(conn)
+                evaluar_pilar4_y_guardar(conn)
         except Exception as exc:  # nunca morir: reintenta al próximo ciclo
             print(f"ERROR captura/evaluación: {exc}", flush=True)
         time.sleep(INTERVALO_SEG)
