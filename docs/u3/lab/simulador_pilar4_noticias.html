@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulador Pilar 4 · Alertas Oficiales — Laboratorio Alerta Sede</title>
+<style>
+  :root{--bg:#f4f5f7;--surface:#fff;--border:#e3e6ea;--text:#1a1d21;--muted:#5c6470;--green:#1b7a3d;--red:#c62828;--radius:14px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .brand{font-weight:800;font-size:18px}.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .tag{background:#fff3cd;color:#8a6100;border:1px solid #ffe08a;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700}
+  main{max-width:980px;margin:0 auto;padding:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:0 1px 3px rgba(16,24,40,.08)}
+  h1{font-size:20px;margin:0 0 4px}.desc{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .preset{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer}
+  .preset:hover{background:var(--bg)}
+  .control{margin-bottom:18px}
+  .control label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+  .control .val{color:var(--muted);font-weight:600}
+  .control select,.control input[type=range]{width:100%}
+  select{padding:9px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:#fff}
+  .hint{font-size:12px;color:var(--muted);margin-top:3px}
+  .semaforo-wrap{text-align:center}
+  .circle{width:150px;height:150px;border-radius:50%;margin:8px auto 14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:21px;line-height:1.25;padding:14px;transition:background .2s ease;text-align:center}
+  .c-verde{background:var(--green)} .c-amarilla{background:#e6a817;color:#3d2c00} .c-roja{background:var(--red)} .c-sin{background:repeating-linear-gradient(45deg,#90a4ae,#90a4ae 12px,#78909c 12px,#78909c 24px)}
+  .estado{font-size:24px;font-weight:800}.sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .reasons{text-align:left;margin-top:18px}.reasons li{margin-bottom:7px;font-size:14px}
+  .formula{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:16px;text-align:left}
+  .ok{color:var(--red);font-weight:700}.no{color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Alerta Sede · Simulador Pilar 4<small>Noticias y alertas oficiales — SENAPRED · GDACS · Enel/SMAPA</small></div>
+  <span class="tag">LABORATORIO · No es parte del entregable</span>
+</header>
+<main>
+  <div class="grid">
+    <section class="card">
+      <h1>Mueve la alerta oficial y mira el semáforo</h1>
+      <p class="desc">Este pilar es <b>la autoridad</b>: no necesita corroboración. La alerta rige <b>hasta que la autoridad la levanta</b> (no expira a las 3 h como protesta/accidente).</p>
+
+      <div class="presets">
+        <button class="preset" data-preset="nada">Sin alertas</button>
+        <button class="preset" data-preset="senapredA">SENAPRED amarilla</button>
+        <button class="preset" data-preset="senapredR">SENAPRED roja</button>
+        <button class="preset" data-preset="gdacs">Evento GDACS en Chile</button>
+        <button class="preset" data-preset="corte">Corte de luz en el sector</button>
+        <button class="preset" data-preset="caida">Fuente caída hace 3 h</button>
+      </div>
+
+      <div class="control">
+        <label>🏛️ Alerta SENAPRED para Maipú / la Región</label>
+        <select id="senapred">
+          <option value="0">Ninguna vigente</option>
+          <option value="1">Alerta Amarilla comunal</option>
+          <option value="2">Alerta Roja comunal</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label>🌎 Evento GDACS en Chile (relevante para la RM)</label>
+        <select id="gdacs">
+          <option value="0">Ninguno relevante</option>
+          <option value="1">Naranja/rojo en Chile con impacto potencial en la RM</option>
+        </select>
+        <div class="hint">GDACS es global: lo que pasa lejos de Santiago no gatilla.</div>
+      </div>
+
+      <div class="control">
+        <label>💡 Corte masivo Enel/SMAPA confirmado en el sector</label>
+        <select id="corte">
+          <option value="0">No</option>
+          <option value="1">Sí, confirmado</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label>📡 Minutos sin fuente oficial <span class="val" id="v-min">10 min</span></label>
+        <input type="range" id="minutos" min="0" max="240" step="1" value="10">
+        <div class="hint">El capturador oficial corre cada hora: si supera 120 min, “Sin datos”.</div>
+      </div>
+    </section>
+
+    <section class="card semaforo-wrap">
+      <div class="circle c-verde" id="circulo">VERDE</div>
+      <div class="estado" id="estado">Pilar 4 en Verde</div>
+      <div class="sub" id="resumen">Sin alerta oficial vigente relevante.</div>
+
+      <ul class="reasons" id="razones"></ul>
+
+      <div class="formula">
+        <b>Regla decidida:</b><br>
+        🔴 Roja si SENAPRED declara <b>Alerta Roja comunal</b> (directa, sin corroborar)<br>
+        🟡 Amarilla si SENAPRED Amarilla, GDACS relevante en Chile, o corte masivo confirmado<br>
+        🟢 Verde sin alerta vigente · ⚪ Sin datos si la fuente lleva &gt;120 min caída<br>
+        <span style="color:var(--muted)">El semáforo no suspende solo: genera prealerta para el Botón 1.</span>
+      </div>
+    </section>
+  </div>
+  <p class="desc" style="text-align:center;margin-top:16px">Simulador para entender el Pilar 4. El semáforo global combina los 5 pilares.</p>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function actualizar(){
+    const senapred = parseInt($('senapred').value,10);
+    const gdacs = parseInt($('gdacs').value,10);
+    const corte = parseInt($('corte').value,10);
+    const minutos = parseInt($('minutos').value,10);
+    $('v-min').textContent = minutos+' min';
+
+    const reglas = [
+      {ok: senapred===2, nivel:'roja', txt:'SENAPRED Alerta Roja comunal → Roja directa (autoridad, sin corroborar)'},
+      {ok: senapred===1, nivel:'amarilla', txt:'SENAPRED Alerta Amarilla comunal vigente → Amarilla'},
+      {ok: gdacs===1, nivel:'amarilla', txt:'GDACS naranja/rojo en Chile, relevante para la RM → Amarilla'},
+      {ok: corte===1, nivel:'amarilla', txt:'Corte masivo Enel/SMAPA confirmado en el sector → Amarilla'},
+    ];
+
+    let clase, texto, nivel, resumen;
+    if (minutos>120){
+      clase='c-sin'; texto='SIN<br>DATOS'; nivel='SIN DATOS';
+      resumen='La fuente oficial lleva '+minutos+' min sin responder: no se afirma Verde.';
+    } else if (senapred===2){
+      clase='c-roja'; texto='ROJO'; nivel='ROJA';
+      resumen='La autoridad declaró Roja. Prealerta prioritaria para revisión del Admin (Botón 1).';
+    } else if (senapred===1 || gdacs===1 || corte===1){
+      clase='c-amarilla'; texto='AMARILLO'; nivel='AMARILLA';
+      resumen='Alerta oficial vigente. El Admin revisa el detalle de los 5 pilares.';
+    } else {
+      clase='c-verde'; texto='VERDE'; nivel='VERDE';
+      resumen='Sin alerta oficial vigente relevante.';
+    }
+
+    const c=$('circulo'); c.className='circle '+clase; c.innerHTML=texto;
+    $('estado').textContent='Pilar 4: '+nivel;
+    $('resumen').textContent=resumen;
+    $('razones').innerHTML = reglas.map(r=>
+      `<li><span class="${r.ok?'ok':'no'}">${r.ok?'✖ DISPARA':'— no'}</span> · ${r.txt}</li>`
+    ).join('') + `<li><span class="no">— nota</span> · La alerta rige hasta que la autoridad la levanta (no expira a las 3 h).</li>`;
+  }
+
+  const presets = {
+    nada:      {senapred:0, gdacs:0, corte:0, minutos:10},
+    senapredA: {senapred:1, gdacs:0, corte:0, minutos:10},
+    senapredR: {senapred:2, gdacs:0, corte:0, minutos:10},
+    gdacs:     {senapred:0, gdacs:1, corte:0, minutos:10},
+    corte:     {senapred:0, gdacs:0, corte:1, minutos:10},
+    caida:     {senapred:0, gdacs:0, corte:0, minutos:180},
+  };
+  document.querySelectorAll('.preset').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const p=presets[b.dataset.preset];
+      $('senapred').value=p.senapred; $('gdacs').value=p.gdacs; $('corte').value=p.corte; $('minutos').value=p.minutos;
+      actualizar();
+    });
+  });
+  document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',actualizar));
+  actualizar();
+</script>
+</body>
+</html>

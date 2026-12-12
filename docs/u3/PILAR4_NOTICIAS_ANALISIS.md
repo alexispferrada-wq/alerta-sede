@@ -1,7 +1,7 @@
 # PILAR 4 — NOTICIAS Y ALERTAS OFICIALES (Análisis y decisión)
 
 > Proyecto Alerta Sede · TIHV43 · INACAP Sede Maipú
-> Estado: **EN REVISIÓN** — regla propuesta en §5 pendiente de aprobación del alumno.
+> Estado: **DECIDIDA** — regla de §5 aprobada por el alumno el 12-dic-2026 (tras descartar ReliefWeb por exigir appname aprobada).
 > Todo el trabajo del proyecto se versiona en este repositorio (evaluación 3.1.3.6 / 3.1.4.8).
 
 ## Resumen para defender (memoriza esto)
@@ -39,7 +39,7 @@ Conclusión: **GDACS es capturable hoy**; SENAPRED requiere dedicarle una prueba
 - **Vigencia:** una alerta oficial no expira a las 3 h como una protesta: **rige hasta que la autoridad la levanta**. Control: el motor usa el estado vigente de la última captura oficial, no solo la fecha de publicación.
 - **SENAPRED frágil:** si el scraping falla, el pilar no debe fingir Verde. Control: estado **Sin datos/parcial** si la fuente oficial no se pudo verificar (ver §5).
 
-## 5. Regla propuesta para el Pilar 4 (pendiente de aprobación)
+## 5. Regla decidida para el Pilar 4 (aprobada por el alumno)
 
 | Nivel del pilar | Condición |
 |---|---|
@@ -67,6 +67,7 @@ Conclusión: **GDACS es capturable hoy**; SENAPRED requiere dedicarle una prueba
 - SENAPRED declara Alerta Roja comunal → **Roja** inmediata (Botón 1 revisa de todos modos).
 - Capturador oficial caído 3 h → **Sin datos**, nunca Verde por defecto.
 
-## 8. Siguiente paso tras aprobar
+## 8. Simulador y siguiente paso
 
-Simulador HTML de laboratorio del Pilar 4 (nivel SENAPRED, GDACS Chile, corte de servicio, antigüedad de la fuente) → luego implementar capturador oficial horario + regla en el motor del servidor.
+- **HTML simulador de laboratorio construido** en `docs/u3/lab/simulador_pilar4_noticias.html` (no forma parte del entregable): nivel SENAPRED (ninguna/amarilla/roja), GDACS Chile relevante, corte Enel/SMAPA confirmado y antigüedad de la fuente.
+- Siguiente paso: implementar el capturador oficial horario en el VPS (GDACS RSS → tabla `alertas_oficiales`; SENAPRED con timebox de scraping o ingreso manual validado) y la regla en el motor del servidor (`evaluaciones_pilar4`).
