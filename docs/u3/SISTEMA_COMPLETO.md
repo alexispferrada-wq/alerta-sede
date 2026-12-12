@@ -19,7 +19,7 @@
 
 1. **API completa** (extender `alerta-api`): login RBAC con usuarios de demostración institucionales (token propio), `POST /api/reportes` (recibe foto+GPS+categoría → pasa por Worker IA → fila `APROBADA`/`RECHAZADA`), votación (`POST /api/reportes/{id}/votar`), Doble Botón (`POST /api/alertas` Botón 1 → `POST /api/alertas/{id}/autorizar` Botón 2 con auditoría), ingreso manual SENAPRED de Operaciones.
 2. **App Android completa por rol**: login demo por rol (Estudiante/Admin/Vicerrector), semáforo en vivo, feed de reportes, **capturar foto con cámara + GPS + distancia**, veredicto IA visible, votar, y flujo Doble Botón (Admin eleva → Vicerrector autoriza; en emulador la biometría se simula con PIN de dispositivo, declarado).
-3. **Worker Cloudflare IA**: `POST /verificar-foto` con Workers AI (visión: coherencia categoría; detección: rostros/patentes → difuminar) + R2 para la imagen anonimizada + hash anti-reuso. Wrangler ya está instalado; requiere `wrangler login` del alumno (interactivo, una sola vez).
+3. **Worker Cloudflare IA**: `POST /verificar-foto` con Workers AI (visión: coherencia categoría; detección: rostros/patentes → difuminar) + R2 para la imagen anonimizada + hash anti-reuso. **Verificado 12-dic-2026:** Wrangler está instalado y la sesión OAuth del alumno ya está activa en su cuenta de Cloudflare **con permiso `ai` (write)** — la conexión con Workers AI ya existe, no hay que registrar nada. Único ajuste pendiente: la sesión actual no trae el permiso de R2, por lo que al crear el bucket se re-ejecuta `wrangler login` (una interacción del alumno en el navegador) o se usa KV como respaldo temporal.
 4. **Conexión real en demo**: túnel SSH para emulador (ahora) → dominio `alertasede.tusitioya.cl` + proxy inverso + token (cierre).
 
 ### P1 — Suma nota (después de P0)
@@ -43,4 +43,4 @@
 
 Fase 1: API completa en el VPS → Fase 2: Worker IA desplegado → Fase 3: app Android completa en emulador → Fase 4: conexión pública (dominio) → Fase 5: pruebas + actualización del informe + ensayo de defensa.
 
-Lo único que requiere al alumno en persona: `wrangler login` (Cloudflare), crear el proyecto Firebase si se quiere FCM real, y aprobar la creación del registro DNS. Todo lo demás lo construye el agente con ingeniería aumentada y verificación en cada fase.
+Lo único que requiere al alumno en persona: refrescar el `wrangler login` solo si el bucket R2 lo exige (la sesión ya está activa con permiso de IA), crear el proyecto Firebase si se quiere FCM real, y aprobar la creación del registro DNS. Todo lo demás lo construye el agente con ingeniería aumentada y verificación en cada fase.
