@@ -1,7 +1,7 @@
 # PILAR 3 — ACCIDENTES DE TRÁNSITO (Análisis y decisión)
 
 > Proyecto Alerta Sede · TIHV43 · INACAP Sede Maipú
-> Estado: **EN REVISIÓN** — regla propuesta en §5 pendiente de aprobación del alumno.
+> Estado: **DECIDIDA** — regla de §5 aprobada por el alumno el 12-dic-2026.
 > Todo el trabajo del proyecto se versiona en este repositorio (evaluación 3.1.3.6 / 3.1.4.8).
 
 ## Resumen para defender (memoriza esto)
@@ -48,7 +48,7 @@ Lectura: a diferencia del Pilar 2, aquí **sí hay señal reciente**. El primer 
 - **Duplicación:** 2 titulares del mismo accidente no son 2 accidentes: cuentan como **2 fuentes del mismo incidente** (eso es justamente la confirmación, no doble conteo).
 - **Duración:** un accidente “menor” se despeja en minutos; uno con pista cortada dura horas. Control: expiración a las 3 h sin señales nuevas.
 
-## 5. Regla propuesta para el Pilar 3 (pendiente de aprobación)
+## 5. Regla decidida para el Pilar 3 (aprobada por el alumno)
 
 Ventana de análisis: señales de las últimas **3 horas** en ejes críticos (Vespucio Sur c/Pajaritos, Camino a Melipilla, Av. Pajaritos).
 
@@ -77,6 +77,7 @@ Ventana de análisis: señales de las últimas **3 horas** en ejes críticos (Ve
 - Si un segundo medio confirma “pista cortada”: **Roja**.
 - 15 fotos de alumnos del mismo choque, sin noticia: **Amarilla** (1 señal agrupada, igual que Pilar 2).
 
-## 8. Siguiente paso tras aprobar
+## 8. Simulador y siguiente paso
 
-Simulador HTML de laboratorio del Pilar 3 (señal de noticia, reportes agrupados, confirmación de Operaciones, antigüedad) → luego extender capturador de noticias + regla en el motor del servidor.
+- **HTML simulador de laboratorio construido** en `docs/u3/lab/simulador_pilar3_accidentes.html` (no forma parte del entregable): señal de noticia, medios distintos, reportes agrupados, confirmación de Operaciones y antigüedad de la fuente. Incluye el preset del caso real Pajaritos/Las Parcelas (2 medios → Roja).
+- Siguiente paso: extender el capturador de noticias del VPS con las consultas de accidentes y la palabra de evento (accidente/choque/colisión/pista cortada), e implementar esta regla en el motor del servidor (`evaluaciones_pilar3`).
