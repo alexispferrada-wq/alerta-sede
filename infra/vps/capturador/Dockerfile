@@ -1,0 +1,8 @@
+FROM python:3.12-alpine
+
+WORKDIR /app
+RUN pip install --no-cache-dir "psycopg[binary]"
+
+COPY capturar_clima_pg.py ./capturar_clima_pg.py
+
+CMD ["python", "-u", "capturar_clima_pg.py"]

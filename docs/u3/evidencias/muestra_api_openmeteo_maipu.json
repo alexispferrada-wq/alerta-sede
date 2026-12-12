@@ -1,0 +1,14 @@
+{
+  "api": "Open-Meteo (forecast)",
+  "coordenadas": { "latitud": -33.5098, "longitud": -70.7574, "lugar": "INACAP Sede Maipú" },
+  "captura": "2026-12-11T12:15 (America/Santiago)",
+  "datos_captados": {
+    "temperatura_c": 22.0,
+    "humedad_pct": 53,
+    "precipitacion_mm": 0.10,
+    "lluvia_mm": 0.02,
+    "viento_kmh": 7.2,
+    "rafagas_kmh": 23.8
+  },
+  "nota": "Muestra real capturada para el informe U3 (criterio 3.1.2 / ingesta multi-riesgo)"
+}

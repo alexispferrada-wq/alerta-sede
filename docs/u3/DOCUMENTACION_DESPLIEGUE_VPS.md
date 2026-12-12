@@ -1,0 +1,145 @@
+# DOCUMENTACIÓN DE DESPLIEGUE EN VPS — ALERTA SEDE (TIHV43 · Unidad 3)
+
+> Registro técnico del montaje del sistema de captura multi-riesgo en el VPS,
+> para trasladar al informe final (secciones 5.2 Arquitectura y Gestión de Base
+> de Datos, 5.4 Despliegue y QA). Fecha de montaje: **12 de diciembre de 2026**.
+
+---
+
+## 1. Servidor y contexto (inventario verificado)
+
+| Ítem | Valor |
+|---|---|
+| Alias SSH | `trackvps` (`~/.ssh/config`) |
+| Host / IP | `serversiti.work` / `148.113.179.225` |
+| Usuario | `ubuntu` (llave `id_ed25519_trackai_vps`) |
+| Rol actual del equipo | Edge Gateway de TrackAI: Caddy (80/443), landings, correo, descargas |
+| Recursos (12-dic-2026) | RAM 7,6 GiB (5,9 GiB disponibles) · Disco 72 GB, 15 GB libres (80% usado) |
+| Docker | Compose v5.8.1, contenedores TrackAI en producción (no se tocaron) |
+
+**Regla de convivencia:** Alerta Sede comparte **hardware**, no servicios. Todo lo
+de este proyecto vive en contenedores, red, volumen y credenciales propios.
+
+## 2. Arquitectura desplegada
+
+```text
+Open-Meteo API (sin clave, coordenadas INACAP Sede Maipú -33.5098, -70.7574)
+        │
+        ▼  cada 5 minutos
+┌────────────────────────────── VPS trackvps ──────────────────────────────┐
+│  alerta-capturador (Python 3.12 + psycopg)                               │
+│        │  inserta con ON CONFLICT DO NOTHING (clave: ts)                │
+│        ▼                                                                │
+│  alerta-pg (PostgreSQL 16-alpine)  ── solo red interna alerta-net ──    │
+│    tabla capturas (relacional) + raw_json JSONB (payload crudo API)     │
+└─────────────────────────────────────────────────────────────────────────┘
+        ▲
+        │  (pendiente: app Android / API pública — ver §8)
+   alertasede.tusitioya.cl (DNS aún no creado)
+```
+
+| Servicio | Contenedor | Imagen / build | Puertos publicados |
+|---|---|---|---|
+| Base de datos | `alerta-pg` | `postgres:16-alpine` | **Ninguno** (solo `5432/tcp` interno) |
+| Capturador | `alerta-capturador` | `./capturador` (Python 3.12-alpine + psycopg) | Ninguno |
+
+Archivos versionados en el repo: `infra/vps/docker-compose.yml`,
+`infra/vps/capturador/Dockerfile`, `infra/vps/capturador/capturar_clima_pg.py`,
+`infra/vps/.env.example`. El `.env` real existe **solo en el VPS**
+(`~/alerta-sede/infra/vps/.env`, permisos 600, clave generada en el server).
+
+## 3. Modelo de datos (tabla `capturas`)
+
+| Columna | Tipo | Uso |
+|---|---|---|
+| `ts` | TEXT PK | Hora de la muestra (API, America/Santiago) |
+| `temp_c`, `hum_pct`, `prec_mm`, `lluvia_mm`, `viento_kmh`, `rafagas_kmh` | DOUBLE PRECISION | Datos tipados para consultas y semáforo |
+| `raw_json` | JSONB | Payload crudo completo de la API (trazabilidad) |
+| `source` | TEXT | `open-meteo-current` · `sqlite-mac-previa` · `archive-hourly-backfill` |
+| `captured_at` | TIMESTAMPTZ | Momento de inserción (default `now()`) |
+
+Índice B-Tree: `idx_capturas_ts`.
+
+## 4. Qué se montó y cómo (pasos ejecutados)
+
+1. Inventario de solo lectura del VPS (recursos, Docker, puertos 80/443 de TrackAI).
+2. Creación de archivos Compose + capturador en el repo (`infra/vps/`).
+3. Copia por SCP a `~/alerta-sede/infra/vps/` en el VPS.
+4. Generación del `.env` **en el server** (clave aleatoria de 48 caracteres hex, `chmod 600`).
+5. `docker compose up -d --build` → red `alerta-net`, volumen `alerta-pgdata`,
+   contenedores `alerta-pg` (healthy) y `alerta-capturador`.
+6. Migración de la serie local (SQLite en el Mac, 49 muestras) a PostgreSQL.
+7. Relleno del hueco nocturno 00:45–12:45 (12-dic) desde Open-Meteo Archive horario.
+8. Pausa de la captura local del Mac: el VPS queda como **única fuente 24/7**.
+
+## 5. Verificación (evidencia, 12-dic-2026 ~12:57)
+
+```text
+alerta-capturador | OK captura 2026-12-12T12:45 | temp=19.4C | prec=0.08mm | total filas=1
+```
+
+| Consulta | Resultado |
+|---|---|
+| Total de muestras en VPS | **61** (11-dic 12:30 → 12-dic 12:45) |
+| Por fuente | `sqlite-mac-previa` 48 · `archive-hourly-backfill` 12 · `open-meteo-current` 1 |
+| Temperatura | mín 14,2 °C · máx 23,7 °C · prom. 19,4 °C |
+| Humedad promedio | 73,7 % |
+| Precipitación máx. por intervalo | 1,08 mm (no supera el umbral de disparo de 5,0 mm/h del OE2) |
+| Ráfaga máxima | 41 km/h |
+
+> Nota de consistencia: la muestra `2026-12-12T12:45` existía en ambas fuentes;
+> prevaleció la fila del VPS (`open-meteo-current`). El hueco sub-horario
+> `00:30` del 12-dic queda sin muestra de 15 min (cubierto a nivel horario).
+
+## 6. Operación (comandos)
+
+```bash
+ssh trackvps                          # entrar al VPS
+cd ~/alerta-sede/infra/vps            # carpeta del proyecto Alerta Sede
+docker compose ps                     # estado de contenedores
+docker compose logs -f capturador     # ver capturas en vivo (cada 5 min)
+docker compose restart capturador     # reiniciar capturador
+docker compose down                   # detener (CONSERVA datos en el volumen)
+docker compose down -v                # ⚠ BORRA los datos — no usar en producción
+
+# Consulta rápida a la base:
+docker compose exec db psql -U alerta -d alerta_sede \
+  -c "SELECT count(*), min(ts), max(ts) FROM capturas;"
+
+# Respaldo manual de la base:
+docker compose exec -T db pg_dump -U alerta -d alerta_sede > respaldo_$(date +%F).sql
+```
+
+Captura local anterior (Mac): automatización pausada tras 129 corridas;
+script conservado en `docs/u3/evidencias/capturar_clima.py`.
+
+## 7. Seguridad y aislamiento
+
+- Red Docker propia (`alerta-net`); sin compartir la red de TrackAI.
+- PostgreSQL **sin puerto publicado**: no accesible desde internet.
+- Credenciales solo en el `.env` del VPS (600); `.env.example` con placeholder en Git.
+- Rotación de logs acotada (10 MB × 3 archivos por contenedor) — disco al 80%.
+- No se modificaron el Caddy ni ningún contenedor de TrackAI.
+
+## 8. Limitaciones y pasos siguientes (para el informe)
+
+1. **Dominio aún no conectado:** `alertasede.tusitioya.cl` requiere crear el
+   registro en Cloudflare (zona ya de la cuenta) y exponer la app/API vía
+   Caddy existente o Cloudflare Tunnel — decisión de despliegue final.
+2. **App Android (indicación del docente):** pendiente de construir en
+   Android Studio (Kotlin); consumirá esta misma base/API.
+3. **Respaldo:** implementar `pg_dump` periódico (bitácora en Anexo A).
+4. **Granularidad:** la API actual entrega cada ~15 min; el capturador corre
+   cada 5 min y deduplica por `ts`. El relleno histórico es horario y está
+   declarado con `source='archive-hourly-backfill'`.
+
+## 9. Mapeo a criterios de rúbrica U3
+
+| Criterio | Evidencia en este despliegue |
+|---|---|
+| 3.1.2.3 Estructura de BD | Tabla relacional 3FN + JSONB, PK e índice B-Tree |
+| 3.1.2.4 Optimización/normalización | Deduplicación por PK, consultas por índice de tiempo |
+| 3.1.3.5 Seguridad | Secretos por entorno, sin puertos públicos, red aislada |
+| 3.1.4.7 Entorno de trabajo | Docker Compose en VPS, reproducible |
+| 3.1.4.8 Documentación | Este documento + archivos versionados en `infra/vps/` |
+| 3.1.5.x Pruebas | Serie real de capturas como evidencia de ingesta (5 min, 24/7) |

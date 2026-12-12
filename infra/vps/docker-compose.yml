@@ -1,0 +1,62 @@
+# ============================================================================
+# ALERTA SEDE — Despliegue en VPS (TIHV43 Unidad 3)
+# Proyecto Docker AISLADO en trackvps: no comparte red, volumen ni credenciales
+# con los contenedores de TrackAI que ya corren en el mismo servidor.
+# - db: PostgreSQL 16 (solo red interna, SIN puerto publicado al host)
+# - capturador: ingesta Open-Meteo cada 5 minutos hacia PostgreSQL + JSONB
+# ============================================================================
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: alerta-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-alerta}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-alerta_sede}
+    volumes:
+      - alerta-pgdata:/var/lib/postgresql/data
+    networks:
+      - alerta-net
+    # Sin "ports:" a propósito: nadie entra por fuera; solo el capturador.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-alerta} -d ${POSTGRES_DB:-alerta_sede}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  capturador:
+    build: ./capturador
+    container_name: alerta-capturador
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-alerta_sede}
+      PGUSER: ${POSTGRES_USER:-alerta}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - alerta-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  alerta-pgdata:
+    name: alerta-pgdata
+
+networks:
+  alerta-net:
+    name: alerta-net
+    driver: bridge
