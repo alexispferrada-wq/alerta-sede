@@ -150,6 +150,49 @@ def main():
         ("p", "Las restricciones se asumen explícitamente: no se intervienen los servidores productivos centrales de la institución —la solución se construye desacoplada y lista para homologación—, y el tratamiento de imágenes de la comunidad cumple la normativa de protección de datos (Ley 21.719): metadatos EXIF eliminados, rostros y patentes difuminados por IA y publicación solo de reportes verificados. Con ello, la solución es proporcional al problema, financieramente viable sin licencias y operacionalmente gobernable por la autoridad de sede."),
     ])
 
+    # ================= SECCIÓN V · 5.1.2 a 5.2.4 =================
+    fill(d, "5.1.2. Diseño de Interfaces (Wireframes, Bocetos y Evaluación de Usabilidad)", [
+        ("p", "El diseño de interfaces, desarrollado en la Unidad 2, se estructura en tres vistas móviles según rol, alineadas con los flujos de decisión del sistema. La primera es la consola del Administrador de Sede: muestra el semáforo de los cinco pilares con su nivel y motivo, el detalle de señales recientes y el 1.° Botón de Determinación Operativa. La segunda es el «Modo Dirección» del Vicerrector de Sede: resume el impacto estimado de la medida y concentra el 2.° Botón de Autorización, protegido con biometría. La tercera es la vista de estudiantes y docentes: alerta certificada cuando existe, feed comunitario filtrable por categoría y acceso al reporte de incidentes con fotografía."),
+        ("bullet", "Consistencia semántica: el color nunca va solo; cada estado del semáforo se acompaña de su etiqueta textual (Verde, Amarilla, Roja, Sin datos) y de la razón del nivel, para decisión informada en segundos."),
+        ("bullet", "Eficiencia de interacción: ambos flujos críticos (determinar y autorizar) se completan en un máximo de dos toques desde la recepción, según el criterio de usabilidad definido en la Unidad 1."),
+        ("bullet", "Evaluación de usabilidad por recorrido: cada vista se validó contra sus historias de usuario (HDU-01 a HDU-07) verificando reconocimiento del estado, prevención de falsas alarmas y claridad del siguiente paso."),
+    ])
+
+    fill(d, "5.1.3. Implementación de Interfaces (Tecnologías Frontend y Accesibilidad)", [
+        ("p", "Las interfaces se implementaron como prototipos web navegables de laboratorio construidos con HTML, CSS y JavaScript, que reproducen fielmente el diseño de la Unidad 2 y permiten validar en pantalla la lógica completa de cada pilar del semáforo (controles de escenario, círculo de estado, motivos y reglas aplicadas). Estos prototipos son herramientas de laboratorio y validación: la aplicación de destino para el usuario final es Android (Kotlin, en Android Studio), conforme a la arquitectura definida y a la instrucción docente de la asignatura, reutilizando los mismos estados, textos y reglas ya validados."),
+        ("bullet", "Accesibilidad: contraste suficiente entre fondo y texto en los cuatro estados del semáforo, información redundante al color (etiqueta textual), controles alcanzables con el pulgar a una mano y diseño adaptable desde 375 px de ancho."),
+        ("bullet", "Trazabilidad visual: cada prototipo declara su regla y sus umbrales en la misma pantalla, de modo que lo que ve el evaluador es exactamente la función pura que ejecuta el servidor."),
+    ])
+
+    fill(d, "5.1.4. Pruebas con Usuarios Simulados e Iteración del Diseño", [
+        ("p", "La validación con usuarios se ejecutó mediante recorridos simulados por rol, construidos desde los criterios de aceptación en formato Gherkin de la Unidad 1: un estudiante que ingresa con su identidad institucional y ve solo su sede; un Administrador que recibe una prealerta Amarilla/Roja y debe revisar el detalle antes de elevar; un Vicerrector que visa o rechaza la solicitud; y un alumno que reporta un incidente con fotografía. Sobre esos recorridos se ejercitaron además los casos borde del semáforo (valores exactamente en los umbrales, señales que expiran a las 3 horas y fuentes caídas que deben mostrar «Sin datos»)."),
+        ("bullet", "Iteración aplicada 1: se agregó el estado «Sin datos» como nivel visible y diferenciado, tras detectar que una fuente caída podía leerse como «todo normal»."),
+        ("bullet", "Iteración aplicada 2: cada nivel del semáforo muestra siempre su motivo en lenguaje directo, para que la revisión del Botón 1 no dependa de interpretar códigos."),
+        ("bullet", "Iteración aplicada 3: la fotografía de reporte exige captura en la aplicación, distancia GPS registrada y anonimización previa (rostros y patentes difuminados), iteración recogida de la revisión de privacidad del Pilar 5."),
+    ])
+
+    fill(d, "5.2.1. Análisis de Datos y Diseño del Modelo (Entidad-Relación / Esquemas JSON)", [
+        ("p", "El modelo de datos proviene del diseño de la Unidad 2 (esquema PostgreSQL normalizado en 3FN con extensiones JSONB) y su núcleo operativo ya se encuentra desplegado en el servidor: la tabla «capturas» almacena las muestras meteorológicas con su payload crudo completo en JSONB; «noticias» persiste cada señal de los Pilares 2 y 3 con titular, enlace único, fechas, marcas de coincidencia de lugar/evento y su JSONB de origen; «alertas_oficiales» guarda los eventos GDACS y SENAPRED con nivel, país, vigencia y JSONB; «reportes_colaborativos» registra la evidencia de la comunidad con GPS, distancia a la sede, votos, estados de validación y el detalle JSONB de la verificación por IA; y las tablas «evaluaciones_pilar1» a «evaluaciones_pilar5» constituyen el historial auditable de cada ciclo del semáforo."),
+        ("bullet", "Criterio de diseño híbrido: lo relacional resuelve integridad y consultas históricas; lo documental (JSONB) preserva el payload original de cada fuente sin perder información ante cambios de esquema de terceros."),
+        ("bullet", "El esquema completo de la Unidad 2 (usuarios RBAC, auditoría inmutable, telemetría push) se encuentra versionado en el repositorio y se aplica por etapas, a medida que se conectan la API y la aplicación."),
+    ])
+
+    fill(d, "5.2.2. Elección de Tecnologías (SGBD e Infraestructura en la Nube)", [
+        ("p", "Se eligió PostgreSQL 16 como único motor de datos de esta etapa por su capacidad relacional con JSONB, su licencia abierta y su operación estable en contenedores con recursos acotados. La infraestructura es un servidor privado virtual administrado con Docker Compose en una red aislada: la base de datos no publica puertos al exterior y solo es alcanzable desde los contenedores capturadores de la misma red, separados a su vez de otros servicios preexistentes del servidor. El diseño de la Unidad 2 contemplaba además almacenes complementarios para votos en memoria y un índice geoespacial (arquitectura políglota); en la etapa actual esa lógica se consolida en PostgreSQL con tablas de votos y estados, quedando la extensión políglota como evolución posterior documentada."),
+    ])
+
+    fill(d, "5.2.3. Implementación de la Base de Datos e Integridad Referencial", [
+        ("p", "La implementación prioriza la integridad por construcción: claves primarias en todas las tablas, unicidad de enlace en noticias y de clave en alertas oficiales (deduplicación por inserción), restricciones CHECK sobre categorías y estados de los reportes colaborativos, y valores por defecto seguros (una imagen no anonimizada o no aprobada por IA nunca suma al semáforo). El esquema se aplica de forma idempotente en cada ciclo de captura (CREATE TABLE IF NOT EXISTS y ALTER TABLE IF NOT EXISTS), lo que permitióversionar la evolución del modelo —incluidas las columnas de verificación por IA del Pilar 5— sin tiempos de detención ni pérdida de datos."),
+        ("bullet", "Respaldo: se utiliza la herramienta nativa de volcado (pg_dump) sobre el volumen persistente del contenedor; el procedimiento queda documentado en la bitácora de despliegue."),
+        ("bullet", "Evidencia de escala actual: cientos de noticias y eventos oficiales capturados con deduplicación activa, más el historial completo de evaluaciones por ciclo de 5 minutos."),
+    ])
+
+    fill(d, "5.2.4. Optimización de Consultas, Pruebas de Carga y Seguridad", [
+        ("p", "Las consultas del motor están orientadas por índices B-Tree sobre las claves temporales (muestras, publicaciones, capturas oficiales y fechas de reportes), y las evaluaciones se resuelven con agregaciones condicionales sobre ventanas acotadas (2–3 horas para señales, 24 horas para lluvia), evitando barridos completos en cada ciclo. La deduplicación por clave única mantiene el crecimiento controlado aun con fuentes que republican el mismo contenido. La carga actual es baja y no justificó aún particionamiento ni réplicas; se declara como paso siguiente si los ciclos de captura aumentan su frecuencia."),
+        ("bullet", "Seguridad de acceso: credenciales solo por variables de entorno en el servidor (archivo con permisos restrictivos, nunca versionado), consultas parametrizadas contra inyección SQL y red interna sin puertos públicos."),
+        ("bullet", "Seguridad física y lógica del despliegue: contenedores con reinicio automático, rotación de registros acotada y aislamiento total respecto de otros servicios del servidor huésped."),
+    ])
+
     # ================= PILAR 1 (regla del semáforo de lluvia) =================
     fill(d, "5.1.1. Análisis de Requerimientos Funcionales, No Funcionales y Usuarios Finales", [
         ("p", "Regla del semáforo — Pilar 1 (Lluvia): el pilar se evalúa con el Modelo «2 relojes»: AHORA (intensidad de precipitación, mm/h) y HOY (acumulado de las últimas 24 horas, mm). El pilar toma el peor nivel de ambos relojes. Verde si la intensidad es menor a 5 mm/h y el acumulado es menor a 20 mm."),
