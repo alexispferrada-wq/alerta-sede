@@ -9,15 +9,64 @@ Solo lectura (GET). Se publica únicamente en 127.0.0.1 del host; la
 exposición pública llegará vía el dominio con proxy inverso y autenticación.
 Credenciales solo por variables de entorno. Sin secretos en código.
 """
+import hashlib
+import hmac
 import json
+import math
 import os
+import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+SEDE_LAT, SEDE_LNG = -33.5098, -70.7574  # INACAP Sede Maipu (misma ubicacion del capturador de clima)
 
 import psycopg
 
 PUERTO = int(os.environ.get("API_PORT", "8091"))
 ORDEN = {"ROJA": 3, "AMARILLA": 2, "SIN_DATOS": 1, "VERDE": 0}
+
+# Usuarios de demostracion aprobados por el alumno (12-dic-2026):
+# alumno1..alumno5@correoinacap.cl, admin@ y vicerrector@. Clave demo
+# compartida guardada solo como hash PBKDF2; nunca en texto plano.
+CLAVE_DEMO = "demo1234"
+USUARIOS_DEMO = [
+    ("alumno1@correoinacap.cl", "Alumno 1", "ESTUDIANTE"),
+    ("alumno2@correoinacap.cl", "Alumno 2", "ESTUDIANTE"),
+    ("alumno3@correoinacap.cl", "Alumno 3", "ESTUDIANTE"),
+    ("alumno4@correoinacap.cl", "Alumno 4", "ESTUDIANTE"),
+    ("alumno5@correoinacap.cl", "Alumno 5", "ESTUDIANTE"),
+    ("admin@correoinacap.cl", "Administrador de Sede", "ADMIN_SEDE"),
+    ("vicerrector@correoinacap.cl", "Vicerrector de Sede", "VICERRECTOR"),
+]
+
+
+def asegurar_usuarios(conn):
+    with conn.cursor() as db:
+        db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS usuarios (
+                id          BIGSERIAL PRIMARY KEY,
+                correo      TEXT NOT NULL UNIQUE,
+                nombre      TEXT NOT NULL,
+                rol         TEXT NOT NULL CHECK (rol IN ('ESTUDIANTE','ADMIN_SEDE','VICERRECTOR')),
+                clave_hash  TEXT NOT NULL,
+                clave_salt  TEXT NOT NULL,
+                activo      BOOLEAN NOT NULL DEFAULT TRUE,
+                creado_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+            """
+        )
+        for correo, nombre, rol in USUARIOS_DEMO:
+            salt = os.urandom(16)
+            digest = hashlib.pbkdf2_hmac("sha256", CLAVE_DEMO.encode(), salt, 100_000)
+            db.execute(
+                """
+                INSERT INTO usuarios (correo, nombre, rol, clave_hash, clave_salt)
+                VALUES (%s,%s,%s,%s,%s) ON CONFLICT (correo) DO NOTHING
+                """,
+                (correo, nombre, rol, digest.hex(), salt.hex()),
+            )
+    conn.commit()
 
 
 def conectar():
@@ -71,6 +120,140 @@ def semaforo():
     }
 
 
+def hacer_token(correo, clave_hash):
+    """Token demo firmado (HMAC) con expiracion de 12 h. Sin clave en el token."""
+    expira = int(time.time()) + 12 * 3600
+    firma = hmac.new(clave_hash.encode(), f"{correo}|{expira}".encode(), hashlib.sha256).hexdigest()
+    return f"{correo}|{expira}|{firma}"
+
+
+def login(correo, clave):
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute(
+                "SELECT nombre, rol, clave_hash, clave_salt, activo FROM usuarios WHERE correo=%s",
+                (correo,),
+            )
+            fila = db.fetchone()
+    if not fila or not fila[4]:
+        return None
+    nombre, rol, clave_hash, salt_hex, _ = fila
+    digest = hashlib.pbkdf2_hmac("sha256", (clave or "").encode(), bytes.fromhex(salt_hex), 100_000).hex()
+    if not hmac.compare_digest(digest, clave_hash):
+        return None
+    return {
+        "token": hacer_token(correo, clave_hash),
+        "usuario": {"correo": correo, "nombre": nombre, "rol": rol},
+    }
+
+
+def distancia_m(lat, lng):
+    """Distancia GPS reporte->sede en metros (Haversine)."""
+    p1, p2 = math.radians(SEDE_LAT), math.radians(float(lat))
+    dp = math.radians(float(lat) - SEDE_LAT)
+    dl = math.radians(float(lng) - SEDE_LNG)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return round(6371000 * 2 * math.asin(math.sqrt(a)), 1)
+
+
+def usuario_desde_token(auth):
+    """Valida 'Bearer correo|expira|firma'. Retorna correo o None."""
+    if not auth or not auth.startswith("Bearer "):
+        return None
+    partes = auth[7:].split("|")
+    if len(partes) != 3:
+        return None
+    correo, expira, firma = partes
+    if int(expira) < int(time.time()):
+        return None
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute("SELECT clave_hash, activo FROM usuarios WHERE correo=%s", (correo,))
+            fila = db.fetchone()
+    if not fila or not fila[1]:
+        return None
+    esperada = hmac.new(fila[0].encode(), f"{correo}|{expira}".encode(), hashlib.sha256).hexdigest()
+    return correo if hmac.compare_digest(esperada, firma) else None
+
+
+def crear_reporte(correo, cuerpo):
+    """Inserta un reporte en EN_VALIDACION/ia PENDIENTE (el Worker IA lo aprueba despues)."""
+    lat, lng = cuerpo.get("latitud"), cuerpo.get("longitud")
+    dist = distancia_m(lat, lng) if lat is not None and lng is not None else None
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute(
+                """
+                INSERT INTO reportes_colaborativos
+                    (categoria, descripcion, usuario_alias, zona_critica, latitud, longitud,
+                     distancia_sede_m, url_imagen_webp, exif_depurado, imagen_anonimizada,
+                     votos_confirmacion, votos_desmentido, estado, ia_estado)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,1,0,'EN_VALIDACION','PENDIENTE')
+                RETURNING id, estado, ia_estado, distancia_sede_m
+                """,
+                (
+                    cuerpo.get("categoria", "BARRICADA_PROTESTA"),
+                    cuerpo.get("descripcion", ""),
+                    correo,
+                    cuerpo.get("zona_critica", "PAJARITOS"),
+                    lat, lng, dist,
+                    cuerpo.get("url_imagen_webp"),
+                    bool(cuerpo.get("exif_depurado", True)),
+                    bool(cuerpo.get("imagen_anonimizada", False)),
+                ),
+            )
+            rid, estado, ia, dist_g = db.fetchone()
+        conn.commit()
+    return {"id": rid, "estado": estado, "ia_estado": ia, "distancia_sede_m": dist_g, "autor": correo}
+
+
+def votar(correo, reporte_id, voto):
+    """Voto comunitario CU-06: +1/-1, no al propio reporte. >=5 netos VERIFICADO; <=-3 DESCARTADO."""
+    if voto not in (1, -1):
+        return 400, {"error": "voto debe ser 1 o -1"}
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute("SELECT usuario_alias, votos_confirmacion, votos_desmentido, estado FROM reportes_colaborativos WHERE id=%s", (reporte_id,))
+            fila = db.fetchone()
+            if not fila:
+                return 404, {"error": "reporte no encontrado"}
+            autor, conf, desm, estado = fila
+            if autor == correo:
+                return 403, {"error": "no puedes votar tu propio reporte"}
+            if estado == "DESCARTADO":
+                return 409, {"error": "reporte descartado"}
+            conf += 1 if voto == 1 else 0
+            desm += 1 if voto == -1 else 0
+            neto = conf - desm
+            if neto >= 5:
+                estado = "VERIFICADO_COMUNIDAD"
+            elif neto <= -3:
+                estado = "DESCARTADO"
+            db.execute(
+                "UPDATE reportes_colaborativos SET votos_confirmacion=%s, votos_desmentido=%s, estado=%s WHERE id=%s",
+                (conf, desm, estado, reporte_id),
+            )
+        conn.commit()
+    return 200, {"id": reporte_id, "votos_confirmacion": conf, "votos_desmentido": desm, "neto": neto, "estado": estado, "voto_de": correo}
+
+
+def listar_reportes():
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute(
+                """
+                SELECT id, categoria, zona_critica, usuario_alias, descripcion,
+                       distancia_sede_m, votos_confirmacion, votos_desmentido,
+                       estado, ia_estado, fecha_creacion
+                FROM reportes_colaborativos ORDER BY id DESC LIMIT 10
+                """
+            )
+            filas = db.fetchall()
+    cols = ["id", "categoria", "zona_critica", "usuario_alias", "descripcion", "distancia_sede_m",
+            "votos_confirmacion", "votos_desmentido", "estado", "ia_estado", "fecha_creacion"]
+    return [dict(zip(cols, f)) for f in filas]
+
+
 class Handler(BaseHTTPRequestHandler):
     def _json(self, codigo, cuerpo):
         data = json.dumps(cuerpo, default=jsonable, ensure_ascii=False).encode("utf-8")
@@ -87,18 +270,48 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, {"ok": True, "servicio": "api-semaforo"})
             elif self.path == "/api/semaforo":
                 self._json(200, semaforo())
+            elif self.path == "/api/reportes":
+                self._json(200, {"reportes": listar_reportes()})
             else:
                 self._json(404, {"error": "ruta no encontrada"})
         except Exception as exc:
             self._json(500, {"error": str(exc)})
 
     def do_POST(self):
-        self._json(405, {"error": "API de solo lectura: use GET"})
+        try:
+            largo = int(self.headers.get("Content-Length") or 0)
+            cuerpo = json.loads(self.rfile.read(largo) or b"{}")
+            if self.path == "/api/auth/login":
+                resultado = login(correo=cuerpo.get("correo", ""), clave=cuerpo.get("clave", ""))
+                if resultado is None:
+                    self._json(401, {"error": "credenciales invalidas"})
+                else:
+                    self._json(200, resultado)
+            elif self.path == "/api/reportes":
+                correo = usuario_desde_token(self.headers.get("Authorization", ""))
+                if correo is None:
+                    self._json(401, {"error": "token invalido o ausente"})
+                else:
+                    self._json(201, crear_reporte(correo, cuerpo))
+            elif self.path.startswith("/api/reportes/") and self.path.endswith("/votar"):
+                correo = usuario_desde_token(self.headers.get("Authorization", ""))
+                if correo is None:
+                    self._json(401, {"error": "token invalido o ausente"})
+                else:
+                    rid = int(self.path.split("/")[3])
+                    codigo, resultado = votar(correo, rid, int(cuerpo.get("voto", 0)))
+                    self._json(codigo, resultado)
+            else:
+                self._json(404, {"error": "ruta no encontrada"})
+        except Exception as exc:
+            self._json(500, {"error": str(exc)})
 
     def log_message(self, formato, *args):
         print(f"API {self.command} {self.path} -> {formato % args}", flush=True)
 
 
 if __name__ == "__main__":
+    with conectar() as conn:
+        asegurar_usuarios(conn)
     print(f"API semaforo escuchando en :{PUERTO}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", PUERTO), Handler).serve_forever()
