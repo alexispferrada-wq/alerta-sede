@@ -40,7 +40,7 @@
 
 | Nivel del pilar | Condición |
 |---|---|
-| 🟢 Verde | Intensidad ≤ 5 mm/h **y** acumulado 24 h < 40 mm |
+| 🟢 Verde | Intensidad ≤ 5 mm/h **y** acumulado 24 h < 20 mm |
 | 🟡 Amarilla | Intensidad > 5 mm/h **o** acumulado 24 h ≥ 20 mm* |
 | 🔴 Roja | Intensidad ≥ 12 mm/h **o** acumulado 24 h ≥ 40 mm |
 | 📴 Sin datos | Última muestra > 30 min |
@@ -57,4 +57,4 @@ Ejemplos:
 ## 5. Simulador y siguiente paso
 
 - **HTML simulador de laboratorio construido** en `docs/u3/lab/simulador_pilar1_lluvia.html` (no forma parte del entregable). Controles: precipitación 15 min (intensidad), acumulado 24 h, ráfagas (informativo) y antigüedad de la muestra. Presets: real, Stitch 6,4 mm/h, HDU-02 45 mm/24 h, prototipo 14,2 mm/h y borde 5,0 mm/h.
-- Siguiente paso: implementar esta regla en el motor del servidor (MS-02) y probarla con casos de borde (4,9 / 5,1 / 12,0 mm/h; 20 / 40 mm en 24 h; sin datos >30 min).
+- **Motor implementado en el VPS (12-dic-2026):** el capturador (`infra/vps/capturador/capturar_clima_pg.py`) evalúa esta regla en cada ciclo y guarda el resultado en la tabla `evaluaciones_pilar1` (historial auditable). Primera evaluación real: muestra 2026-12-12T13:30, intensidad 0,12 mm/h, acumulado 24 h 14,41 mm → **VERDE**. Función pura `evaluar_pilar1()` probada en el contenedor con 8 casos (4,0 / 5,0 / 5,1 / 6,4 / 12,0 / 14,2 mm/h; 45 mm/24 h; sin datos a los 31 min): todos correctos.

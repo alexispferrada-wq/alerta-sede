@@ -113,6 +113,17 @@ docker compose exec -T db pg_dump -U alerta -d alerta_sede > respaldo_$(date +%F
 Captura local anterior (Mac): automatización pausada tras 129 corridas;
 script conservado en `docs/u3/evidencias/capturar_clima.py`.
 
+**Motor del semáforo Pilar 1 (MS-02, implementado 12-dic-2026):** en cada ciclo,
+el capturador evalúa el Modelo «2 relojes» (intensidad ahora ×4 desde mm/15 min +
+acumulado 24 h desde `capturas`) y guarda el resultado en `evaluaciones_pilar1`.
+Primera evaluación real: muestra `2026-12-12T13:30`, intensidad 0,12 mm/h,
+acumulado 14,41 mm → **VERDE**. Consulta del último nivel:
+
+```bash
+docker compose exec db psql -U alerta -d alerta_sede \
+  -c "SELECT sample_ts,nivel,intensidad_mm_h,acum24_mm,motivo FROM evaluaciones_pilar1 ORDER BY id DESC LIMIT 1;"
+```
+
 ## 7. Seguridad y aislamiento
 
 - Red Docker propia (`alerta-net`); sin compartir la red de TrackAI.
@@ -143,3 +154,4 @@ script conservado en `docs/u3/evidencias/capturar_clima.py`.
 | 3.1.4.7 Entorno de trabajo | Docker Compose en VPS, reproducible |
 | 3.1.4.8 Documentación | Este documento + archivos versionados en `infra/vps/` |
 | 3.1.5.x Pruebas | Serie real de capturas como evidencia de ingesta (5 min, 24/7) |
+| 3.1.1.x / RF03 Semáforo | Motor Pilar 1 en el capturador + historial `evaluaciones_pilar1` + simulador de laboratorio |
