@@ -1,7 +1,7 @@
 # PILAR 1 — LLUVIA Y EVENTOS CLIMÁTICOS (Análisis y decisión)
 
 > Proyecto Alerta Sede · TIHV43 · INACAP Sede Maipú
-> Estado: **DECISIÓN PENDIENTE DE APROBACIÓN DEL ALUMNO** (regla propuesta §4).
+> Estado: **DECIDIDA — Modelo «2 relojes»** (adoptado el 12-dic-2026 por delegación del alumno; ver §4).
 > Todo el trabajo del proyecto se versiona en este repositorio (evaluación 3.1.3.6 / 3.1.4.8).
 
 ## 1. Qué se mide hoy (implementación real en VPS)
@@ -28,22 +28,25 @@
 - La precipitación por sí sola no mide el anegamiento real en Paso Santa Elena / Segunda Transversal: se corrobora con Pilar 4 (SENAPRED/noticias) y Pilar 5 (reportes con foto).
 - Sin datos recientes (>30 min) el pilar debe mostrar **“Sin datos”**, nunca Verde por defecto.
 
-## 4. Regla propuesta para el Pilar 1 (pendiente de aprobación)
+## 4. Regla decidida para el Pilar 1 — Modelo «2 relojes»
 
 | Nivel del pilar | Condición |
 |---|---|
 | 🟢 Verde | Intensidad ≤ 5 mm/h **y** acumulado 24 h < 40 mm |
-| 🟡 Amarilla | Intensidad > 5 mm/h **o** acumulado 3 h > 15 mm **o** acumulado 24 h ≥ 20 mm* |
+| 🟡 Amarilla | Intensidad > 5 mm/h **o** acumulado 24 h ≥ 20 mm* |
 | 🔴 Roja | Intensidad ≥ 12 mm/h **o** acumulado 24 h ≥ 40 mm |
 | 📴 Sin datos | Última muestra > 30 min |
 
-\* El umbral 20 mm/24 h para Amarilla es **propuesta U3** (mitad del rojo de HDU-02, para anticipar revisando el detalle antes de la crisis). El viento es informativo y no cambia el color por sí solo.
+\* El umbral 20 mm/24 h para Amarilla es **propuesta U3** (mitad del rojo de HDU-02, para anticipar revisando el detalle antes de la crisis). El viento es informativo y no cambia el color por sí solo. El acumulado 3 h de U2/CU-01 (>15 mm) queda como antecedente informativo, **no gatilla por sí solo** en este modelo simplificado — la regla usa solo 2 relojes: **ahora** (intensidad) y **hoy** (acumulado 24 h).
 
 Ejemplos:
 - Serie real capturada (máx. 4,32 mm/h aprox.): **Verde**.
+- **4 mm/h en 1 hora, sola:** **Verde** (lluvia moderada; no es emergencia por sí sola). Si se mantiene por horas y el acumulado llega a 40 mm/24 h → **Roja por acumulado**.
 - Ejemplo Stitch 6,4 mm/h: **Amarilla** (Pilar 1).
+- **20 mm/h:** **Roja inmediata** por intensidad (≥12 mm/h), aunque el acumulado del día aún sea bajo.
 - Ejemplo U1 45 mm en 24 h: **Roja** (Pilar 1), aunque la intensidad haya bajado.
 
-## 5. Siguiente paso tras aprobar
+## 5. Simulador y siguiente paso
 
-Construir un **HTML simulador de laboratorio** (no forma parte del entregable; solo sirve para probar/visualizar la regla) con controles de intensidad, acumulado 3 h y acumulado 24 h, casos de prueba (real, 6,4 / 14,2 mm/h, 45 mm) y explicación del nivel resultante. Luego se implementa la regla real en el motor del servidor.
+- **HTML simulador de laboratorio construido** en `docs/u3/lab/simulador_pilar1_lluvia.html` (no forma parte del entregable). Controles: precipitación 15 min (intensidad), acumulado 24 h, ráfagas (informativo) y antigüedad de la muestra. Presets: real, Stitch 6,4 mm/h, HDU-02 45 mm/24 h, prototipo 14,2 mm/h y borde 5,0 mm/h.
+- Siguiente paso: implementar esta regla en el motor del servidor (MS-02) y probarla con casos de borde (4,9 / 5,1 / 12,0 mm/h; 20 / 40 mm en 24 h; sin datos >30 min).

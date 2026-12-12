@@ -7,8 +7,7 @@
 <style>
   :root{
     --bg:#f4f5f7; --surface:#ffffff; --border:#e3e6ea; --text:#1a1d21; --muted:#5c6470;
-    --green:#1b7a3d; --green-soft:#e6f4ea; --yellow:#9a6a00; --yellow-soft:#fff3cd;
-    --red:#c62828; --red-soft:#fdeaea; --grey:#5c6470; --grey-soft:#eceff1;
+    --green:#1b7a3d; --red:#c62828;
     --radius:14px;
   }
   *{box-sizing:border-box}
@@ -39,7 +38,7 @@
   .reasons{text-align:left;margin-top:18px}
   .reasons li{margin-bottom:7px;font-size:14px}
   .formula{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:16px;text-align:left}
-  .ok{color:var(--green);font-weight:700}.no{color:var(--grey);font-weight:700}
+  .ok{color:var(--red);font-weight:700}.no{color:var(--grey,#5c6470);font-weight:700}
 </style>
 </head>
 <body>
@@ -50,11 +49,12 @@
 <main>
   <div class="grid">
     <section class="card">
-      <h1>Mueve los datos y mira el semáforo</h1>
+      <h1>Modelo 2 relojes: ahora + hoy</h1>
       <p class="desc">La API entrega precipitación de los últimos 15 minutos. Su intensidad ≈ valor × 4 (mm/h).</p>
 
       <div class="presets">
         <button class="preset" data-preset="real">☁️ Hoy real</button>
+        <button class="preset" data-preset="cuatro">4 mm/h sola</button>
         <button class="preset" data-preset="stitch">Stitch 6,4 mm/h</button>
         <button class="preset" data-preset="hdu">HDU-02 · 45 mm/24h</button>
         <button class="preset" data-preset="proto">Prototipo 14,2 mm/h</button>
@@ -62,18 +62,13 @@
       </div>
 
       <div class="control">
-        <label>Precipitación últimos 15 min <span class="val" id="v-prec">1,08 mm</span></label>
+        <label>⛅ Ahora: precipitación últimos 15 min <span class="val" id="v-prec">1,08 mm</span></label>
         <input type="range" id="prec" min="0" max="5" step="0.01" value="1.08">
         <div class="hint">Intensidad ≈ <b id="intensidad">4,32 mm/h</b> (valor × 4)</div>
       </div>
 
       <div class="control">
-        <label>Acumulado 3 horas <span class="val" id="v-a3">3,0 mm</span></label>
-        <input type="range" id="a3" min="0" max="40" step="0.1" value="3">
-      </div>
-
-      <div class="control">
-        <label>Acumulado 24 horas <span class="val" id="v-a24">13,0 mm</span></label>
+        <label>📅 Hoy: acumulado 24 horas <span class="val" id="v-a24">13,0 mm</span></label>
         <input type="range" id="a24" min="0" max="60" step="0.1" value="13">
       </div>
 
@@ -98,14 +93,14 @@
       <ul class="reasons" id="razones"></ul>
 
       <div class="formula">
-        <b>Regla propuesta:</b><br>
+        <b>Modelo 2 relojes (decidido):</b><br>
         🔴 Roja si intensidad ≥12 mm/h **o** acumulado 24 h ≥40 mm<br>
-        🟡 Amarilla si intensidad &gt;5 mm/h **o** acumulado 3 h &gt;15 mm **o** acumulado 24 h ≥20 mm<br>
+        🟡 Amarilla si intensidad &gt;5 mm/h **o** acumulado 24 h ≥20 mm<br>
         🟢 Verde en el resto (con datos frescos ≤30 min)
       </div>
     </section>
   </div>
-  <p class="desc" style="text-align:center;margin-top:16px">Simulador para entender la regla del Pilar 1 antes de implementarla. El semáforo global combina los 5 pilares (se ve con los Pilares 2–5).</p>
+  <p class="desc" style="text-align:center;margin-top:16px">Simulador para entender el Pilar 1 antes de implementarlo. El semáforo global combina los 5 pilares (se ve con los Pilares 2–5).</p>
 </main>
 
 <script>
@@ -114,7 +109,6 @@
 
   function actualizar(){
     const prec = parseFloat($('prec').value);
-    const a3 = parseFloat($('a3').value);
     const a24 = parseFloat($('a24').value);
     const viento = parseFloat($('viento').value);
     const minutos = parseFloat($('minutos').value);
@@ -122,28 +116,30 @@
 
     $('v-prec').textContent = fmt(prec)+' mm';
     $('intensidad').textContent = fmt(intensidad)+' mm/h';
-    $('v-a3').textContent = fmt(a3,1)+' mm';
     $('v-a24').textContent = fmt(a24,1)+' mm';
     $('v-viento').textContent = fmt(viento,0)+' km/h';
     $('v-min').textContent = fmt(minutos,0)+' min';
 
     const reglas = [
-      {ok: intensidad>=12, txt:`Intensidad ≥12 mm/h → Roja del pilar (hoy ${fmt(intensidad)} mm/h)`},
-      {ok: a24>=40, txt:`Acumulado 24 h ≥40 mm → Roja del pilar (hoy ${fmt(a24,1)} mm)`},
-      {ok: intensidad>5, txt:`Intensidad >5 mm/h → Amarilla (hoy ${fmt(intensidad)} mm/h)`},
-      {ok: a3>15, txt:`Acumulado 3 h >15 mm → Amarilla (hoy ${fmt(a3,1)} mm)`},
-      {ok: a24>=20, txt:`Acumulado 24 h ≥20 mm → Amarilla (hoy ${fmt(a24,1)} mm)`},
+      {ok: intensidad>=12, nivel:'roja', txt:`Intensidad ≥12 mm/h → Roja (hoy ${fmt(intensidad)} mm/h)`},
+      {ok: a24>=40, nivel:'roja', txt:`Acumulado 24 h ≥40 mm → Roja (hoy ${fmt(a24,1)} mm)`},
+      {ok: intensidad>5, nivel:'amarilla', txt:`Intensidad >5 mm/h → Amarilla (hoy ${fmt(intensidad)} mm/h)`},
+      {ok: a24>=20, nivel:'amarilla', txt:`Acumulado 24 h ≥20 mm → Amarilla (hoy ${fmt(a24,1)} mm)`},
     ];
 
-    let nivel, clase, texto, resumen;
+    let clase, texto, nivel, resumen;
     if (minutos>30){
-      nivel='SIN DATOS'; clase='c-sin'; texto='SIN<br>DATOS'; resumen='Última muestra hace '+fmt(minutos,0)+' min: no se puede afirmar Verde.';
+      clase='c-sin'; texto='SIN<br>DATOS'; nivel='SIN DATOS';
+      resumen='Última muestra hace '+fmt(minutos,0)+' min: no se puede afirmar Verde.';
     } else if (reglas[0].ok || reglas[1].ok){
-      nivel='ROJA'; clase='c-roja'; texto='ROJO'; resumen='Umbral extremo de lluvia superado. Genera prealerta para revisión del Admin.';
-    } else if (reglas[2].ok || reglas[3].ok || reglas[4].ok){
-      nivel='AMARILLA'; clase='c-amarilla'; texto='AMARILLO'; resumen='Umbral preventivo superado. El Admin revisa el detalle de los 5 pilares.';
+      clase='c-roja'; texto='ROJO'; nivel='ROJA';
+      resumen='Umbral extremo de lluvia superado. Genera prealerta para revisión del Admin.';
+    } else if (reglas[2].ok || reglas[3].ok){
+      clase='c-amarilla'; texto='AMARILLO'; nivel='AMARILLA';
+      resumen='Umbral preventivo superado. El Admin revisa el detalle de los 5 pilares.';
     } else {
-      nivel='VERDE'; clase='c-verde'; texto='VERDE'; resumen='Sin umbrales superados.';
+      clase='c-verde'; texto='VERDE'; nivel='VERDE';
+      resumen='Sin umbrales superados.';
     }
 
     const c=$('circulo'); c.className='circle '+clase; c.innerHTML=texto;
@@ -156,16 +152,17 @@
   }
 
   const presets = {
-    real:   {prec:1.08, a3:3, a24:13, viento:21, minutos:5},
-    stitch: {prec:1.60, a3:5, a24:10, viento:18, minutos:5},   // 6,4 mm/h
-    hdu:    {prec:0.50, a3:8, a24:45, viento:25, minutos:5},   // 45 mm/24h
-    proto:  {prec:3.55, a3:20, a24:30, viento:44, minutos:5},  // 14,2 mm/h
-    borde:  {prec:1.25, a3:4, a24:12, viento:10, minutos:5},   // exactamente 5,0 mm/h
+    real:   {prec:1.08, a24:13, viento:21, minutos:5},   // serie capturada aprox.
+    cuatro: {prec:1.00, a24:4,  viento:12, minutos:5},   // 4 mm/h sola -> Verde
+    stitch: {prec:1.60, a24:10, viento:18, minutos:5},   // 6,4 mm/h -> Amarilla
+    hdu:    {prec:0.50, a24:45, viento:25, minutos:5},   // 45 mm/24h -> Roja
+    proto:  {prec:3.55, a24:30, viento:44, minutos:5},   // 14,2 mm/h -> Roja
+    borde:  {prec:1.25, a24:12, viento:10, minutos:5},   // exactamente 5,0 mm/h
   };
   document.querySelectorAll('.preset').forEach(b=>{
     b.addEventListener('click',()=>{
       const p=presets[b.dataset.preset];
-      $('prec').value=p.prec; $('a3').value=p.a3; $('a24').value=p.a24; $('viento').value=p.viento; $('minutos').value=p.minutos;
+      $('prec').value=p.prec; $('a24').value=p.a24; $('viento').value=p.viento; $('minutos').value=p.minutos;
       actualizar();
     });
   });
