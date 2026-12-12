@@ -50,6 +50,27 @@ def fill(doc, heading, blocks):
     print(f"  + {heading}")
 
 
+def insert_after_text(doc, startswith, blocks):
+    """Inserta bloques después del primer párrafo que parte con `startswith` (idempotente)."""
+    if any("Pilar 2 (Protestas y manifestaciones)" in p.text for p in doc.paragraphs):
+        print("  (ya registrado) Pilar 2 en 5.1.1")
+        return
+    anchor = next((p for p in doc.paragraphs if p.text.strip().startswith(startswith)), None)
+    if anchor is None:
+        raise SystemExit(f"No se encontro parrafo inicial: {startswith}")
+    cursor = anchor
+    for kind, text in blocks:
+        p = doc.add_paragraph()
+        if kind == "bullet":
+            p.style = doc.styles["List Paragraph"]
+            p.add_run("\u2022 " + text)
+        else:
+            p.add_run(text)
+        cursor._p.addnext(p._p)
+        cursor = p
+    print("  + Pilar 2 en 5.1.1")
+
+
 def main():
     d = Document(DOC)
 
@@ -101,6 +122,20 @@ def main():
         ("bullet", "⚪ Sin datos: si la última muestra supera los 30 minutos, el pilar se muestra «Sin datos» y nunca Verde por defecto."),
         ("p", "La intensidad se calcula desde la precipitación de los últimos 15 minutos entregada por la API Open-Meteo (valor × 4 ≈ mm/h). La precipitación corresponde a salida de modelo meteorológico, no a un pluviómetro en la sede; el anegamiento real se corrobora con alertas oficiales (Pilar 4) y reportes en terreno (Pilar 5). El semáforo nunca suspende por sí solo: genera prealerta para revisión y decisión humana (Botón 1)."),
     ])
+
+    # ================= PILAR 2 (regla del semáforo de protestas) =================
+    insert_after_text(
+        d,
+        "La intensidad se calcula desde la precipitación",
+        [
+            ("p", "Regla del semáforo — Pilar 2 (Protestas y manifestaciones): este pilar es una señal corroborada, no un sensor, porque no existe una API oficial gratuita de manifestaciones. Se evalúan las señales de las últimas 3 horas en los lugares críticos (Av. Pajaritos, Metro Santiago Bueras y Plaza de Maipú, radio de 1,5 km de la sede):"),
+            ("bullet", "🟢 Verde: sin señales recientes en lugares críticos."),
+            ("bullet", "🟡 Amarilla: una señal creíble — noticia reciente (máximo 2 h) con lugar y evento, o al menos 3 alumnos distintos reportando el mismo incidente agrupado (Pilar 5)."),
+            ("bullet", "🔴 Roja: señal confirmada — dos fuentes independientes (noticia más reportes agrupados) o corte confirmado por Operaciones en terreno."),
+            ("bullet", "⚪ Sin datos: la fuente de noticias lleva más de 60 minutos sin responder; las noticias fuera de la ventana se ignoran."),
+            ("p", "Las señales provienen de noticias capturadas en el VPS (RSS filtrado por lugar, evento y frescura, almacenado en JSONB) y se corroboran con reportes de alumnos y validación de Operaciones. El nivel del pilar no suspende por sí solo: genera una prealerta para revisión y decisión humana mediante el Botón 1."),
+        ],
+    )
 
     d.save(DOC)
     print("Listo. Informe actualizado.")
