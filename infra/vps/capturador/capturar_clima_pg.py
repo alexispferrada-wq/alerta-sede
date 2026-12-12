@@ -148,6 +148,14 @@ CREATE TABLE IF NOT EXISTS reportes_colaborativos (
     fecha_creacion        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_reportes_fecha ON reportes_colaborativos (fecha_creacion DESC);
+-- Verificación IA previa a publicar (Cloudflare Workers AI, diseño aprobado):
+-- foto real y de este momento, coherente con la categoría, sin reutilizar.
+ALTER TABLE reportes_colaborativos ADD COLUMN IF NOT EXISTS ia_estado TEXT DEFAULT 'PENDIENTE';
+ALTER TABLE reportes_colaborativos ADD COLUMN IF NOT EXISTS ia_confianza DOUBLE PRECISION;
+ALTER TABLE reportes_colaborativos ADD COLUMN IF NOT EXISTS ia_motivo TEXT;
+ALTER TABLE reportes_colaborativos ADD COLUMN IF NOT EXISTS foto_hash_sha256 TEXT;
+ALTER TABLE reportes_colaborativos ADD COLUMN IF NOT EXISTS foto_capturada_at TIMESTAMPTZ;
+ALTER TABLE reportes_colaborativos ADD COLUMN IF NOT EXISTS verificacion_json JSONB;
 
 CREATE TABLE IF NOT EXISTS evaluaciones_pilar5 (
     id                    BIGSERIAL PRIMARY KEY,
@@ -253,6 +261,7 @@ def evaluar_pilar5(verificados_vigentes, agrupados_max, edad_heartbeat_min):
 # tabla nace vacía y el conteo real es 0 (limitación declarada).
 SQL_VALIDO = (
     "estado <> 'DESCARTADO' AND exif_depurado AND imagen_anonimizada "
+    "AND ia_estado = 'APROBADA' "
     "AND latitud IS NOT NULL AND longitud IS NOT NULL "
     "AND fecha_creacion >= now() - interval '3 hours'"
 )
