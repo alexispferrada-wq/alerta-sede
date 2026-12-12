@@ -324,6 +324,32 @@ def autorizar_alerta(correo, sid, aprobar):
     return 200, {"id": sid, "estado": nuevo, "autorizada_por": correo}
 
 
+def crear_senapred_manual(correo, cuerpo):
+    """Ingreso manual validado de Operaciones (fuente SENAPRED_MANUAL que ya lee el motor P4)."""
+    nivel = (cuerpo.get("nivel") or "").upper()
+    if nivel not in ("AMARILLA", "ROJA", "NINGUNA"):
+        return 400, {"error": "nivel debe ser AMARILLA, ROJA o NINGUNA"}
+    marca = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute(
+                """
+                INSERT INTO alertas_oficiales (fuente, nivel_origen, titulo, enlace, clave, raw_json)
+                VALUES ('SENAPRED_MANUAL',%s,%s,%s,%s,%s) RETURNING id, captured_at
+                """,
+                (
+                    nivel,
+                    cuerpo.get("titulo") or f"SENAPRED manual ({nivel}) ingresada por Operaciones",
+                    "https://www.senapred.gob.cl/inicio/alertas-vigentes/",
+                    f"SENAPRED-MANUAL-{marca}",
+                    Jsonb({"ingresado_por": correo, "detalle": cuerpo.get("detalle", "")}),
+                ),
+            )
+            oid, capturada = db.fetchone()
+        conn.commit()
+    return 201, {"id": oid, "fuente": "SENAPRED_MANUAL", "nivel_origen": nivel, "captured_at": capturada, "ingresado_por": correo}
+
+
 def listar_alertas():
     with conectar() as conn:
         with conn.cursor() as db:
@@ -387,6 +413,15 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(403, {"error": "solo el Administrador de Sede puede elevar (Boton 1)"})
                 else:
                     self._json(201, crear_alerta(correo, cuerpo))
+            elif self.path == "/api/oficiales/senapred":
+                correo = usuario_desde_token(self.headers.get("Authorization", ""))
+                if correo is None:
+                    self._json(401, {"error": "token invalido o ausente"})
+                elif rol_de(correo) != "ADMIN_SEDE":
+                    self._json(403, {"error": "solo Operaciones (Admin) puede ingresar SENAPRED manual"})
+                else:
+                    codigo, resultado = crear_senapred_manual(correo, cuerpo)
+                    self._json(codigo, resultado)
             elif self.path.startswith("/api/alertas/") and self.path.endswith("/autorizar"):
                 correo = usuario_desde_token(self.headers.get("Authorization", ""))
                 if correo is None:
