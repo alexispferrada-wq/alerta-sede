@@ -21,6 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 SEDE_LAT, SEDE_LNG = -33.5098, -70.7574  # INACAP Sede Maipu (misma ubicacion del capturador de clima)
 
 import psycopg
+from psycopg.types.json import Jsonb
 
 PUERTO = int(os.environ.get("API_PORT", "8091"))
 ORDEN = {"ROJA": 3, "AMARILLA": 2, "SIN_DATOS": 1, "VERDE": 0}
@@ -66,6 +67,27 @@ def asegurar_usuarios(conn):
                 """,
                 (correo, nombre, rol, digest.hex(), salt.hex()),
             )
+    conn.commit()
+
+
+def asegurar_alertas(conn):
+    """Tabla del Doble Boton: solicitud del Admin -> autorizacion del Vicerrector."""
+    with conn.cursor() as db:
+        db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS solicitudes_alerta (
+                id              BIGSERIAL PRIMARY KEY,
+                titulo          TEXT NOT NULL,
+                mensaje         TEXT NOT NULL,
+                estado          TEXT NOT NULL DEFAULT 'PENDIENTE_VICERRECTOR' CHECK (estado IN ('PENDIENTE_VICERRECTOR','AUTORIZADA','RECHAZADA')),
+                creado_por      TEXT NOT NULL,
+                creada_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+                autorizada_por  TEXT,
+                autorizada_at   TIMESTAMPTZ,
+                detalle_json    JSONB
+            )
+            """
+        )
     conn.commit()
 
 
@@ -254,6 +276,68 @@ def listar_reportes():
     return [dict(zip(cols, f)) for f in filas]
 
 
+def rol_de(correo):
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute("SELECT rol FROM usuarios WHERE correo=%s", (correo,))
+            fila = db.fetchone()
+    return fila[0] if fila else None
+
+
+def crear_alerta(correo, cuerpo):
+    """Boton 1: solo ADMIN_SEDE (validado por el handler). Estado PENDIENTE_VICERRECTOR."""
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute(
+                """
+                INSERT INTO solicitudes_alerta (titulo, mensaje, creado_por, detalle_json)
+                VALUES (%s,%s,%s,%s) RETURNING id, estado, creada_at
+                """,
+                (
+                    cuerpo.get("titulo", "Alerta de contingencia"),
+                    cuerpo.get("mensaje", ""),
+                    correo,
+                    Jsonb(cuerpo.get("detalle") or {}),
+                ),
+            )
+            sid, estado, creada = db.fetchone()
+        conn.commit()
+    return {"id": sid, "estado": estado, "creada_at": creada, "creado_por": correo}
+
+
+def autorizar_alerta(correo, sid, aprobar):
+    """Boton 2: solo VICERRECTOR (validado por el handler). Deja auditoria quien/cuando."""
+    nuevo = "AUTORIZADA" if aprobar else "RECHAZADA"
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute("SELECT estado FROM solicitudes_alerta WHERE id=%s", (sid,))
+            fila = db.fetchone()
+            if not fila:
+                return 404, {"error": "solicitud no encontrada"}
+            if fila[0] != "PENDIENTE_VICERRECTOR":
+                return 409, {"error": f"solicitud ya resuelta: {fila[0]}"}
+            db.execute(
+                "UPDATE solicitudes_alerta SET estado=%s, autorizada_por=%s, autorizada_at=now() WHERE id=%s",
+                (nuevo, correo, sid),
+            )
+        conn.commit()
+    return 200, {"id": sid, "estado": nuevo, "autorizada_por": correo}
+
+
+def listar_alertas():
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute(
+                """
+                SELECT id, titulo, mensaje, estado, creado_por, creada_at, autorizada_por, autorizada_at
+                FROM solicitudes_alerta ORDER BY id DESC LIMIT 10
+                """
+            )
+            filas = db.fetchall()
+    cols = ["id", "titulo", "mensaje", "estado", "creado_por", "creada_at", "autorizada_por", "autorizada_at"]
+    return [dict(zip(cols, f)) for f in filas]
+
+
 class Handler(BaseHTTPRequestHandler):
     def _json(self, codigo, cuerpo):
         data = json.dumps(cuerpo, default=jsonable, ensure_ascii=False).encode("utf-8")
@@ -272,6 +356,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, semaforo())
             elif self.path == "/api/reportes":
                 self._json(200, {"reportes": listar_reportes()})
+            elif self.path == "/api/alertas":
+                self._json(200, {"alertas": listar_alertas()})
             else:
                 self._json(404, {"error": "ruta no encontrada"})
         except Exception as exc:
@@ -293,6 +379,24 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(401, {"error": "token invalido o ausente"})
                 else:
                     self._json(201, crear_reporte(correo, cuerpo))
+            elif self.path == "/api/alertas":
+                correo = usuario_desde_token(self.headers.get("Authorization", ""))
+                if correo is None:
+                    self._json(401, {"error": "token invalido o ausente"})
+                elif rol_de(correo) != "ADMIN_SEDE":
+                    self._json(403, {"error": "solo el Administrador de Sede puede elevar (Boton 1)"})
+                else:
+                    self._json(201, crear_alerta(correo, cuerpo))
+            elif self.path.startswith("/api/alertas/") and self.path.endswith("/autorizar"):
+                correo = usuario_desde_token(self.headers.get("Authorization", ""))
+                if correo is None:
+                    self._json(401, {"error": "token invalido o ausente"})
+                elif rol_de(correo) != "VICERRECTOR":
+                    self._json(403, {"error": "solo el Vicerrector puede autorizar (Boton 2)"})
+                else:
+                    sid = int(self.path.split("/")[3])
+                    codigo, resultado = autorizar_alerta(correo, sid, bool(cuerpo.get("aprobar", True)))
+                    self._json(codigo, resultado)
             elif self.path.startswith("/api/reportes/") and self.path.endswith("/votar"):
                 correo = usuario_desde_token(self.headers.get("Authorization", ""))
                 if correo is None:
@@ -313,5 +417,6 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     with conectar() as conn:
         asegurar_usuarios(conn)
+        asegurar_alertas(conn)
     print(f"API semaforo escuchando en :{PUERTO}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", PUERTO), Handler).serve_forever()
