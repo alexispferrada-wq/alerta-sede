@@ -27,16 +27,24 @@ from psycopg.types.json import Jsonb
 
 INTERVALO_SEG = 900  # 15 minutos
 
+# Pilar 2 (protestas) + Pilar 3 (accidentes). La columna `consulta` distingue el origen.
 CONSULTAS = [
     "protesta Maipú",
     "manifestación Maipú",
     "corte Av. Pajaritos",
     "Metro Santiago Bueras cierre",
+    "accidente Vespucio Sur",
+    "choque Pajaritos Maipú",
+    "colisión Camino a Melipilla",
+    "accidente Maipú tránsito",
 ]
 
 # Marcado sin acentos: se normaliza el titular antes de comparar.
 LUGARES = ["pajaritos", "santiago bueras", "metro bueras", "plaza de maipu", "plaza maipu", "maipu"]
-EVENTOS = ["protesta", "manifestacion", "corte", "bloqueo", "desvio", "cierre", "interrupcion", "evacuacion"]
+EVENTOS = [
+    "protesta", "manifestacion", "corte", "bloqueo", "desvio", "cierre", "interrupcion", "evacuacion",
+    "accidente", "choque", "colision", "pista cortada",
+]
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS noticias (

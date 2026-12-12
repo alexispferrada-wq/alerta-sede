@@ -83,7 +83,32 @@ CREATE TABLE IF NOT EXISTS evaluaciones_pilar2 (
     nivel               TEXT NOT NULL,
     motivo              TEXT
 );
+
+CREATE TABLE IF NOT EXISTS evaluaciones_pilar3 (
+    id                  BIGSERIAL PRIMARY KEY,
+    evaluated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    noticias_recientes  INTEGER NOT NULL DEFAULT 0,
+    medios_distintos    INTEGER NOT NULL DEFAULT 0,
+    reportes_agrupados  INTEGER NOT NULL DEFAULT 0,
+    confirmacion_ops    BOOLEAN NOT NULL DEFAULT FALSE,
+    nivel               TEXT NOT NULL,
+    motivo              TEXT
+);
 """
+
+# Consultas del capturador de noticias, separadas por pilar (columna `consulta`).
+CONSULTAS_PROTESTA = [
+    "protesta Maipú",
+    "manifestación Maipú",
+    "corte Av. Pajaritos",
+    "Metro Santiago Bueras cierre",
+]
+CONSULTAS_ACCIDENTE = [
+    "accidente Vespucio Sur",
+    "choque Pajaritos Maipú",
+    "colisión Camino a Melipilla",
+    "accidente Maipú tránsito",
+]
 
 
 def evaluar_pilar1(intensidad_mm_h, acum24_mm, edad_muestra_min):
@@ -114,6 +139,23 @@ def evaluar_pilar2(noticias_recientes, reportes_agrupados, confirmacion_ops, eda
     if reportes_agrupados >= 3:
         return "AMARILLA", f"1 señal: {reportes_agrupados} alumnos distintos, mismo incidente agrupado."
     return "VERDE", "Sin señales recientes en lugares críticos (ventana 3 h)."
+
+
+def evaluar_pilar3(noticias_recientes, medios_distintos, reportes_agrupados, confirmacion_ops, edad_fuente_min):
+    """Función pura: regla decidida del Pilar 3 (accidentes). Retorna (nivel, motivo)."""
+    if edad_fuente_min is None or edad_fuente_min > 60:
+        return "SIN_DATOS", "Fuente de noticias sin responder hace más de 60 min: no se afirma Verde."
+    if confirmacion_ops:
+        return "ROJA", "Operaciones confirmó pista cortada / congestión extrema."
+    if medios_distintos >= 2:
+        return "ROJA", f"Señal confirmada: {medios_distintos} medios distintos publicaron el mismo accidente."
+    if noticias_recientes >= 1 and reportes_agrupados >= 3:
+        return "ROJA", f"Señal confirmada: noticia reciente + {reportes_agrupados} reportes agrupados."
+    if noticias_recientes >= 1:
+        return "AMARILLA", f"1 señal: {noticias_recientes} noticia(s) reciente(s) de accidente en eje crítico."
+    if reportes_agrupados >= 3:
+        return "AMARILLA", f"1 señal: {reportes_agrupados} alumnos distintos, mismo accidente agrupado."
+    return "VERDE", "Sin accidentes recientes en ejes críticos (ventana 3 h)."
 
 
 def conectar():
@@ -195,10 +237,11 @@ def evaluar_pilar2_y_guardar(conn):
         db.execute(
             """
             SELECT
-              COUNT(*) FILTER (WHERE publicado_at >= now() - interval '2 hours' AND match_lugar AND match_evento),
+              COUNT(*) FILTER (WHERE publicado_at >= now() - interval '2 hours' AND consulta = ANY(%s) AND match_lugar AND match_evento),
               EXTRACT(EPOCH FROM (now() - MAX(captured_at))) / 60.0
             FROM noticias
-            """
+            """,
+            (CONSULTAS_PROTESTA,),
         )
         noticias_recientes, edad_fuente = db.fetchone()
         reportes_agrupados = 0  # Pilar 5 (app Android) aún no conectado al motor
@@ -216,6 +259,37 @@ def evaluar_pilar2_y_guardar(conn):
     return nivel, motivo
 
 
+def evaluar_pilar3_y_guardar(conn):
+    """Evalúa el Pilar 3 con noticias de accidentes recientes ya persistidas. Reportes (Pilar 5) aún no conectados."""
+    with conn.cursor() as db:
+        db.execute(SCHEMA)
+        db.execute(
+            """
+            SELECT
+              COUNT(*) FILTER (WHERE publicado_at >= now() - interval '2 hours' AND consulta = ANY(%s) AND match_lugar AND match_evento),
+              COUNT(DISTINCT fuente) FILTER (WHERE publicado_at >= now() - interval '2 hours' AND consulta = ANY(%s) AND match_lugar AND match_evento),
+              EXTRACT(EPOCH FROM (now() - MAX(captured_at))) / 60.0
+            FROM noticias
+            """,
+            (CONSULTAS_ACCIDENTE, CONSULTAS_ACCIDENTE),
+        )
+        noticias_recientes, medios_distintos, edad_fuente = db.fetchone()
+        reportes_agrupados = 0  # Pilar 5 (app Android) aún no conectado al motor
+        confirmacion_ops = False
+        nivel, motivo = evaluar_pilar3(
+            int(noticias_recientes or 0), int(medios_distintos or 0),
+            reportes_agrupados, confirmacion_ops,
+            float(edad_fuente) if edad_fuente is not None else None,
+        )
+        db.execute(
+            "INSERT INTO evaluaciones_pilar3 (noticias_recientes, medios_distintos, reportes_agrupados, confirmacion_ops, nivel, motivo) VALUES (%s,%s,%s,%s,%s,%s)",
+            (int(noticias_recientes or 0), int(medios_distintos or 0), reportes_agrupados, confirmacion_ops, nivel, motivo),
+        )
+    conn.commit()
+    print(f"SEMAFORO P3 {nivel} | noticias_recientes={int(noticias_recientes or 0)} | medios={int(medios_distintos or 0)} | reportes={reportes_agrupados} | ops={confirmacion_ops}", flush=True)
+    return nivel, motivo
+
+
 def main():
     while True:
         try:
@@ -223,6 +297,7 @@ def main():
                 capturar(conn)
                 evaluar_y_guardar(conn)
                 evaluar_pilar2_y_guardar(conn)
+                evaluar_pilar3_y_guardar(conn)
         except Exception as exc:  # nunca morir: reintenta al próximo ciclo
             print(f"ERROR captura/evaluación: {exc}", flush=True)
         time.sleep(INTERVALO_SEG)

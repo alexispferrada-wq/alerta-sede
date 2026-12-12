@@ -162,3 +162,9 @@ docker compose exec db psql -U alerta -d alerta_sede \
 - Servicio `alerta-noticias`: cada 15 min consulta Google News RSS (protesta Maipú, manifestación Maipú, corte Av. Pajaritos, Metro Santiago Bueras cierre) y persiste en `noticias` (título, enlace único, fecha, consulta, `match_lugar`/`match_evento`, `raw_json` JSONB).
 - Primera corrida verificada: **222 noticias** insertadas, 104 con lugar+evento, **0 recientes (≤2 h)** — coherente con el análisis: RSS es señal tardía/ruidosa.
 - El capturador de clima ahora también evalúa el Pilar 2 en cada ciclo y guarda en `evaluaciones_pilar2`. Primera evaluación con fuente fresca: **VERDE** (0 recientes, reportes=0, confirmación Ops=false). La rama Roja por noticia+fotos queda cableada en la función pura, pero **inactiva** hasta conectar reportes de alumnos (Pilar 5/app).
+
+## 11. Pilar 3 Accidentes (implementado 12-dic-2026)
+
+- El servicio `alerta-noticias` sumó 4 consultas de accidentes (Vespucio Sur, choque Pajaritos, colisión Camino a Melipilla, accidente Maipú tránsito) y palabras de evento (accidente, choque, colisión, pista cortada). Primera corrida: **266 noticias nuevas** (total tabla: **488**).
+- El capturador de clima evalúa además el Pilar 3 (`evaluaciones_pilar3`): cuenta noticias recientes (≤2 h) de consultas de accidente con lugar+evento y medios distintos (`fuente`). Primera evaluación con fuente fresca: **VERDE** (0 recientes; el caso real Pajaritos/Las Parcelas del 11-dic ya expiró de la ventana).
+- Rama Roja por “noticia + reportes agrupados” cableada en la función pura (probada con 7 casos), inactiva en reportes=0 hasta conectar la app (Pilar 5). La separación Pilar 2/Pilar 3 se hace por el valor de la columna `consulta`, evitando doble conteo del mismo titular.
