@@ -198,8 +198,48 @@ def usuario_desde_token(auth):
     return correo if hmac.compare_digest(esperada, firma) else None
 
 
+def difuminar_y_guardar(imagen_b64, detecciones, hash_foto):
+    """Difumina las cajas de personas (rostros) con Pillow y guarda SOLO la version anonimizada."""
+    import base64
+    import io
+
+    from PIL import Image
+
+    im = Image.open(io.BytesIO(base64.b64decode(imagen_b64))).convert("RGB")
+    for det in detecciones or []:
+        if det.get("label") != "person":
+            continue
+        caja = det.get("box") or {}
+        x0, y0 = max(0, int(caja.get("xmin", 0))), max(0, int(caja.get("ymin", 0)))
+        x1, y1 = int(caja.get("xmax", 0)), int(caja.get("ymax", 0))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        region = im.crop((x0, y0, x1, y1))
+        pequena = region.resize((max(1, region.width // 14), max(1, region.height // 14)), Image.BILINEAR)
+        difusa = pequena.resize(region.size, Image.NEAREST)
+        im.paste(difusa, (x0, y0, x1, y1))
+    carpeta = "/app/data/reportes"
+    os.makedirs(carpeta, exist_ok=True)
+    nombre = f"reporte_{(hash_foto or 'sin_hash')[:12]}.jpg"
+    im.save(os.path.join(carpeta, nombre), "JPEG", quality=80)
+    return f"{carpeta}/{nombre}"
+
+
 def crear_reporte(correo, cuerpo):
-    """Inserta un reporte en EN_VALIDACION/ia PENDIENTE (el Worker IA lo aprueba despues)."""
+    """Inserta un reporte. Si viene verificacion del Worker IA, la guarda y exige APROBADA para contar."""
+    verif = cuerpo.get("verificacion") or {}
+    ia_estado = {"APROBADA": "APROBADA", "EN_REVISION": "EN_REVISION", "RECHAZADA": "RECHAZADA"}.get(
+        verif.get("veredicto"), "PENDIENTE"
+    )
+    if ia_estado == "RECHAZADA":
+        return 422, {"error": "foto rechazada por verificacion IA", "motivo": verif.get("motivo")}
+    url_img = cuerpo.get("url_imagen_webp")
+    anonimizada = bool(cuerpo.get("imagen_anonimizada", False))
+    if cuerpo.get("imagen_base64"):
+        url_img = difuminar_y_guardar(
+            cuerpo["imagen_base64"], verif.get("detecciones"), verif.get("hash_sha256")
+        )
+        anonimizada = True  # solo se persiste la version difuminada
     lat, lng = cuerpo.get("latitud"), cuerpo.get("longitud")
     dist = distancia_m(lat, lng) if lat is not None and lng is not None else None
     with conectar() as conn:
@@ -209,8 +249,9 @@ def crear_reporte(correo, cuerpo):
                 INSERT INTO reportes_colaborativos
                     (categoria, descripcion, usuario_alias, zona_critica, latitud, longitud,
                      distancia_sede_m, url_imagen_webp, exif_depurado, imagen_anonimizada,
-                     votos_confirmacion, votos_desmentido, estado, ia_estado)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,1,0,'EN_VALIDACION','PENDIENTE')
+                     votos_confirmacion, votos_desmentido, estado, ia_estado, ia_confianza,
+                     ia_motivo, foto_hash_sha256, verificacion_json)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,1,0,'EN_VALIDACION',%s,%s,%s,%s,%s)
                 RETURNING id, estado, ia_estado, distancia_sede_m
                 """,
                 (
@@ -219,14 +260,20 @@ def crear_reporte(correo, cuerpo):
                     correo,
                     cuerpo.get("zona_critica", "PAJARITOS"),
                     lat, lng, dist,
-                    cuerpo.get("url_imagen_webp"),
+                    url_img,
                     bool(cuerpo.get("exif_depurado", True)),
-                    bool(cuerpo.get("imagen_anonimizada", False)),
+                    anonimizada,
+                    ia_estado,
+                    verif.get("confianza"),
+                    verif.get("motivo"),
+                    verif.get("hash_sha256"),
+                    Jsonb(verif) if verif else None,
                 ),
             )
             rid, estado, ia, dist_g = db.fetchone()
         conn.commit()
-    return {"id": rid, "estado": estado, "ia_estado": ia, "distancia_sede_m": dist_g, "autor": correo}
+    return 201, {"id": rid, "estado": estado, "ia_estado": ia, "distancia_sede_m": dist_g,
+                 "autor": correo, "imagen_guardada": url_img, "imagen_anonimizada": anonimizada}
 
 
 def votar(correo, reporte_id, voto):
@@ -404,7 +451,8 @@ class Handler(BaseHTTPRequestHandler):
                 if correo is None:
                     self._json(401, {"error": "token invalido o ausente"})
                 else:
-                    self._json(201, crear_reporte(correo, cuerpo))
+                    codigo, resultado = crear_reporte(correo, cuerpo)
+                    self._json(codigo, resultado)
             elif self.path == "/api/alertas":
                 correo = usuario_desde_token(self.headers.get("Authorization", ""))
                 if correo is None:

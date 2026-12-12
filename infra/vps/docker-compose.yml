@@ -113,6 +113,8 @@ services:
       PGUSER: ${POSTGRES_USER:-alerta}
       PGPASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
       API_PORT: "8091"
+    volumes:
+      - ./api/data:/app/data
     depends_on:
       db:
         condition: service_healthy
