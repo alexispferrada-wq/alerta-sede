@@ -71,6 +71,46 @@ def insert_after_text(doc, startswith, blocks, marker, label):
     print(f"  + {label} en 5.1.1")
 
 
+def fill_cover(path):
+    """Completa los cuadros de texto de la portada (document.xml) sin tocar el formato."""
+    import os
+    import zipfile
+
+    from lxml import etree
+
+    W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+    def q(tag):
+        return f"{{{W}}}{tag}"
+
+    zin = zipfile.ZipFile(path)
+    root = etree.fromstring(zin.read("word/document.xml"))
+    for box in root.iter(q("txbxContent")):
+        for p in box.iter(q("p")):
+            ts = p.findall(f".//{q('t')}")
+            if not ts:
+                continue
+            first = ts[0].text or ""
+            if first.startswith("Asignatura:"):
+                ts[0].text = "Asignatura: Proyecto Integrado (TIHV43)"
+            elif first.startswith("Sección:"):
+                ts[0].text = "Sección: V-FB50-N4-P14-C1/V Maipú FB5"
+            elif first.startswith("Nombre del docente:") and len(ts) > 1:
+                ts[1].text = " Manuel Esteban Rojas Villarroel"
+            elif first.startswith("Nombre de los integrantes"):
+                ts[0].text = "Nombre de los integrantes del grupo: Alexis Ferrada Pérez (Grupo G08)"
+            elif first.startswith("Fecha de entrega") and len(ts) > 1:
+                ts[1].text = ": 15 de diciembre de 2026"
+    new_xml = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+    tmp = path + ".tmp.docx"
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = new_xml if item.filename == "word/document.xml" else zin.read(item.filename)
+            zout.writestr(item, data)
+    zin.close()
+    os.replace(tmp, path)
+    print("  + portada (cuadros de texto)")
+
+
 def main():
     d = Document(DOC)
 
@@ -231,6 +271,58 @@ def main():
         ("bullet", "Protocolo de simuladores de laboratorio: cada pilar cuenta con un prototipo navegable cuyos escenarios y presets reproducen los mismos casos de prueba, utilizable como protocolo de demostración en la defensa."),
     ])
 
+    # ================= SECCIÓN VI =================
+    fill(d, "6.1. Línea de Tiempo e Hitos Principales", [
+        ("p", "El proyecto se planificó en 9 semanas (del 22 de octubre al 24 de diciembre de 2026, 63 días corridos), en correspondencia con las tres unidades formativas de la asignatura. La Unidad 1 estableció el diagnóstico de causa raíz y el levantamiento de requerimientos; la Unidad 2 definió la arquitectura de microservicios, el modelo de datos y los prototipos de interfaz; y la Unidad 3 ejecuta la implementación real del núcleo del sistema (captura de datos, motores del semáforo y persistencia), sus pruebas y este informe de cierre."),
+        ("bullet", "Hito 1 (Semana 1): configuración del tablero Kanban, diagnóstico con los 5 porqués y antecedentes. Estado: terminado."),
+        ("bullet", "Hito 2 (Semana 2): levantamiento de datos, historias de usuario y matriz de trazabilidad; entrega de la Evaluación Sumativa 01. Estado: terminado (nota 5,4)."),
+        ("bullet", "Hito 3 (Semana 4): diseño de arquitectura, modelo de datos SQL y diseño de interfaces; entrega de la Evaluación Sumativa 02. Estado: terminado (nota 6,4)."),
+        ("bullet", "Hito 4 (Semanas 7–8): implementación y despliegue del núcleo (capturadores, base de datos y motores de los cinco pilares en el servidor) y su verificación con datos reales. Estado: terminado en esta etapa."),
+        ("bullet", "Hito 5 (Semana 9): informe final de la Evaluación Sumativa 03, tablero Kanban cerrado y defensa del proyecto (Evaluación Sumativa 04). Estado: en curso."),
+    ])
+
+    fill(d, "6.2. Cronograma Detallado de Tareas (Inicio, Duración y Finalización)", [
+        ("p", "El cronograma detalla las fases comprometidas en la planificación de la Unidad 1 y su estado real de ejecución a la fecha de este informe:"),
+        ("bullet", "Fase 1 — Definición y diagnóstico de causa raíz (22/10/2026–29/10/2026, 7 días): tablero Kanban y técnica de los 5 porqués. Terminada."),
+        ("bullet", "Fase 2 — Levantamiento de requerimientos y datos (30/10/2026–05/11/2026, 7 días): entrevistas, encuesta y observación en terreno. Terminada."),
+        ("bullet", "Fase 3 — Especificación de necesidades y prototipado del flujo (06/11/2026–19/11/2026, 14 días): historias de usuario HDU-01 a HDU-07, requerimientos RF/RNF y mockups. Terminada."),
+        ("bullet", "Fase 4 — Diseño de arquitectura e interfaces (20/11/2026–03/12/2026, 14 días): vistas 4+1, modelo entidad-relación, wireframes y simulador de referencia. Terminada."),
+        ("bullet", "Fase 5 — Implementación, verificación técnica y simulacros (04/12/2026–17/12/2026, 14 días): despliegue Docker en el servidor, captura real de los cinco pilares, motores evaluados cada 5 minutos y pruebas unitarias e integración. En curso según cronograma."),
+        ("bullet", "Fase 6 — Consolidación y cierre (18/12/2026–24/12/2026, 7 días): informe final, cierre del tablero y defensa. En curso."),
+    ])
+
+    fill(d, "6.3. Matriz de División de Responsabilidades y Deberes del Equipo", [
+        ("p", "El proyecto es unipersonal (Grupo G08): el estudiante Alexis Ferrada Pérez concentra la totalidad de las responsabilidades y las distribuye por fase, con trazabilidad en el tablero Kanban. En la Unidad 1 actuó como analista (diagnóstico y requerimientos); en la Unidad 2 como arquitecto (diseño 4+1, modelo de datos e interfaces); y en la Unidad 3 como desarrollador, administrador de base de datos, responsable de QA y documentador, registrando cada tarea en el tablero con su evidencia enlazada al repositorio. La supervisión académica corresponde al Docente Evaluador, Manuel Esteban Rojas Villarroel, y la contraparte operativa de referencia es la Administración de Operaciones de la sede, cuyos criterios fueron recogidos mediante los instrumentos de levantamiento de la Unidad 1."),
+    ])
+
+    # ================= SECCIÓN VII =================
+    fill(d, "7.1. Descripción de Productos y Servicios Entregados", [
+        ("p", "Como resultado de la Unidad 3 se entrega un núcleo funcional y verificable del sistema Alerta Sede, operando con datos reales en un servidor privado virtual: (1) tres servicios capturadores desacoplados —meteorología cada 5 minutos, noticias de señales cada 15 minutos y fuentes oficiales cada hora— que persisten en PostgreSQL con su payload crudo en JSONB; (2) el motor del semáforo con las reglas aprobadas de los cinco pilares, evaluando y registrando cada ciclo; (3) la base de datos operativa con las tablas de capturas, noticias, alertas oficiales, reportes colaborativos (con verificación por IA) y el historial de evaluaciones; (4) los prototipos navegables de laboratorio de cada pilar, que reproducen exactamente las funciones del servidor; y (5) la documentación técnica completa en el repositorio (bitácora de despliegue, análisis por pilar, inventario de microservicios y este informe)."),
+        ("p", "Se declara explícitamente como etapa siguiente la conexión de la aplicación móvil Android (Kotlin) y del Worker de Cloudflare con IA de visión, sobre la misma base de datos y las mismas reglas ya probadas; ningún componente de esa etapa se declara operativo antes de estarlo."),
+    ])
+
+    # ================= SECCIÓN VIII =================
+    fill(d, "Anexo A: Documentación de Respaldo y Evidencias", [
+        ("bullet", "Bitácora de despliegue en el servidor (arquitectura Docker, comandos de operación, verificación, riesgos y mapeo a rúbrica): docs/u3/DOCUMENTACION_DESPLIEGUE_VPS.md."),
+        ("bullet", "Análisis y regla aprobada por pilar, con fuentes reales probadas: docs/u3/PILAR1_LLUVIA_ANALISIS.md, PILAR2_PROTESTAS_ANALISIS.md, PILAR3_ACCIDENTES_ANALISIS.md, PILAR4_NOTICIAS_ANALISIS.md y PILAR5_REPORTES_ANALISIS.md."),
+        ("bullet", "Diseño de verificación de fotografías con IA y su conexión con Cloudflare Workers AI: docs/u3/PILAR5_IA_VERIFICACION.md."),
+        ("bullet", "Inventario de microservicios MS-01 a MS-05 con su estado real de implementación: docs/u3/INVENTARIO_MICROSERVICIOS.md."),
+        ("bullet", "Simuladores de laboratorio de los cinco pilares: docs/u3/lab/ (herramientas de validación, no parte del entregable)."),
+        ("bullet", "Tablero Kanban del proyecto (GitHub Projects N.° 3) con una tarjeta y evidencia por tarea, y el repositorio completo de código y documentos en GitHub."),
+    ])
+
+    insert_after_text(
+        d,
+        "Anexo B: Registro de Asesorías y Seguimiento Docente",
+        [
+            ("bullet", "Unidad 2: seguimiento metodológico del Docente Evaluador (Prof. Manuel Esteban Rojas Villarroel) para la estructura del diseño arquitectónico 4+1, el modelo de datos y la fidelidad de los prototipos respecto del diagnóstico."),
+            ("bullet", "Unidad 3: revisión del avance contra el tablero Kanban (tarjetas e issues con evidencia enlazada a commits) y directriz de consistencia entre lo declarado en el informe y el producto construido, en particular la plataforma móvil Android."),
+            ("bullet", "Seguimiento continuo: cada sesión de trabajo quedó representada como tarjeta del tablero con checklist verificable, de modo que el registro de asesorías es auditable directamente desde el repositorio."),
+        ],
+        "Registro de seguimiento metodológico",
+        "Anexo B",
+    )
+
     # ================= PILAR 1 (regla del semáforo de lluvia) =================
     fill(d, "5.1.1. Análisis de Requerimientos Funcionales, No Funcionales y Usuarios Finales", [
         ("p", "Regla del semáforo — Pilar 1 (Lluvia): el pilar se evalúa con el Modelo «2 relojes»: AHORA (intensidad de precipitación, mm/h) y HOY (acumulado de las últimas 24 horas, mm). El pilar toma el peor nivel de ambos relojes. Verde si la intensidad es menor a 5 mm/h y el acumulado es menor a 20 mm."),
@@ -304,7 +396,77 @@ def main():
         "Pilar 5",
     )
 
+    # ================= LISTAS PRELIMINARES =================
+    insert_after_text(
+        d,
+        "Lista de Figuras",
+        [
+            ("bullet", "Figura 1: Arquitectura de microservicios y vistas 4+1 del diseño (Unidad 2), reproducida en los anexos documentales del repositorio."),
+            ("bullet", "Figura 2: Modelo de datos entidad-relación y esquema PostgreSQL/JSONB (Unidad 2 y Sección 5.2 de este informe)."),
+            ("bullet", "Figura 3: Wireframes de las tres vistas por rol — Administrador de Sede, Vicerrector y comunidad (Sección 5.1.2)."),
+        ],
+        "Figura 1: Arquitectura de microservicios",
+        "Lista de figuras",
+    )
+    insert_after_text(
+        d,
+        "Lista de Tablas",
+        [
+            ("bullet", "Tabla 1: Matriz de priorización de necesidades TI (MoSCoW) — Unidad 1."),
+            ("bullet", "Tabla 2: Cronograma de hitos y fases del proyecto — Sección 6.2."),
+            ("bullet", "Tabla 3: Inventario de tablas operativas del servidor y su contenido — Sección 5.2.1."),
+        ],
+        "Tabla 1: Matriz de priorización",
+        "Lista de tablas",
+    )
+    insert_after_text(
+        d,
+        "Lista de Siglas y Acrónimos",
+        [
+            ("bullet", "TIHV43 — Proyecto Integrado (asignatura)."),
+            ("bullet", "RBAC — Role-Based Access Control (control de acceso basado en roles)."),
+            ("bullet", "GDACS — Global Disaster Alert and Coordination System."),
+            ("bullet", "SENAPRED — Servicio Nacional de Prevención y Respuesta ante Desastres."),
+            ("bullet", "RSS — Really Simple Syndication (formato de distribución de noticias)."),
+            ("bullet", "JSONB — tipo binario JSON de PostgreSQL."),
+            ("bullet", "VPS — servidor privado virtual."),
+            ("bullet", "HH — horas-hombre."),
+        ],
+        "GDACS — Global Disaster Alert",
+        "Lista de siglas",
+    )
+
+    # ================= 7.2 (reemplazo del texto de plantilla) =================
+    for p in d.paragraphs:
+        if p.text.strip().startswith("Acta de Proyecto, Planilla"):
+            p.text = ("Repositorio GitHub del proyecto con el código fuente completo (capturadores, motor del semáforo, "
+                      "esquemas SQL y configuración Docker), la bitácora de despliegue, los análisis por pilar, el inventario "
+                      "de microservicios, los prototipos de laboratorio y esta documentación; tablero Kanban con la trazabilidad "
+                      "de tareas y evidencia por commit.")
+            print("  + 7.2 actualizado")
+            break
+
+    # ================= REFERENCIAS =================
+    insert_after_text(
+        d,
+        "REFERENCIAS BIBLIOGRÁFICAS",
+        [
+            ("bullet", "Open-Meteo (sitio oficial y documentación de API): https://open-meteo.com"),
+            ("bullet", "GDACS — Global Disaster Alert and Coordination System (feed RSS de eventos): https://www.gdacs.org"),
+            ("bullet", "SENAPRED — Servicio Nacional de Prevención y Respuesta ante Desastres: https://www.senapred.gob.cl"),
+            ("bullet", "ReliefWeb — API de información humanitaria (evaluada y descartada por exigir clave de aplicación aprobada): https://apidoc.reliefweb.int"),
+            ("bullet", "PostgreSQL — documentación oficial (versión 16): https://www.postgresql.org/docs"),
+            ("bullet", "Docker — documentación oficial de Compose: https://docs.docker.com/compose"),
+            ("bullet", "Cloudflare — documentación de Workers AI (modelos de visión y detección): https://developers.cloudflare.com/workers-ai"),
+            ("bullet", "Ley 21.719 de Protección de Datos Personales (Chile); Ley 21.663 Marco de Ciberseguridad (Chile); Ley 19.628 sobre protección de la vida privada (Chile)."),
+            ("bullet", "ITIL 4 e ISO 22301:2019 (continuidad del negocio), marcos de referencia del diseño (Unidad 1)."),
+        ],
+        "Open-Meteo (sitio oficial",
+        "Referencias",
+    )
+
     d.save(DOC)
+    fill_cover(DOC)
     print("Listo. Informe actualizado.")
 
 
