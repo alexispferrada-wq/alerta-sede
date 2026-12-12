@@ -7,6 +7,7 @@
 ## Cómo trabajar con Alexis (ADHD) — OBLIGATORIO
 - Respuestas **cortas**. **Una sola instrucción/paso por vez.**
 - Nunca bombardear con planes largos. Explicar con ejemplos simples.
+- **PARTICIPATIVO (12-dic-2026):** Alexis debe poder defender todo. En cada paso: 1) el agente muestra/ejecuta lo mínimo, 2) Alexis confirma o ejecuta la acción visible, 3) el agente le entrega la frase simple para defenderlo, 4) recién entonces se avanza. Nada de construir todo en silencio: si Alexis no puede explicar un componente, no se da por terminado.
 - Registrar **todo en GitHub + Kanban** (Project #3), aunque se cierre el mismo día.
 - Alumno único: Alexis Ferrada Pérez, G08. Docente: Manuel Esteban Rojas Villarroel.
 
