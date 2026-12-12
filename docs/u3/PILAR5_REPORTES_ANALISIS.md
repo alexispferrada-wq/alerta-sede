@@ -1,7 +1,7 @@
 # PILAR 5 — REPORTES DE ALUMNOS EN TERRENO (Análisis y decisión)
 
 > Proyecto Alerta Sede · TIHV43 · INACAP Sede Maipú
-> Estado: **EN REVISIÓN** — regla propuesta en §4 pendiente de aprobación del alumno.
+> Estado: **DECIDIDA** — regla de §4 aprobada por el alumno el 12-dic-2026, con dos exigencias suyas incorporadas en §3: **capturar la distancia** GPS del reporte y **difuminar rostros y patentes con IA** antes de publicar (privacidad, Ley 21.719).
 > Todo el trabajo del proyecto se versiona en este repositorio (evaluación 3.1.3.6 / 3.1.4.8).
 
 ## Resumen para defender (memoriza esto)
@@ -21,8 +21,8 @@
 
 ## 2. Qué hay hoy en implementación
 
-- VPS: los motores de Pilares 2 y 3 ya contemplan `reportes_agrupados`, pero va **fijo en 0**: aún no existe la app ni la tabla de reportes en la base del servidor.
-- No hay registro de alumnos todavía: sin la app Android, el Pilar 5 cuenta 0 (declarado como limitación, nunca como dato falso).
+- VPS: **implementado 12-dic-2026** — tabla `reportes_colaborativos` creada (con `distancia_sede_m`, `exif_depurado`, `imagen_anonimizada`) y motor `evaluaciones_pilar5`; el conteo de agrupados ya alimenta a Pilares 2 y 3.
+- No hay registro de alumnos todavía: sin la app Android la tabla nace vacía y el Pilar 5 cuenta 0 (declarado como limitación, nunca como dato falso).
 
 ## 3. Cómo se agrupa un reporte (definición operativa propuesta)
 
@@ -34,7 +34,12 @@ Dos reportes se consideran **el mismo incidente** si cumplen las tres condicione
 
 Solo cuentan reportes con **foto y EXIF depurado** y dentro de la geocerca de Maipú: un reporte sin evidencia no suma al grupo.
 
-## 4. Regla propuesta para el Pilar 5 (pendiente de aprobación)
+Dos exigencias de privacidad y trazabilidad (regla del proyecto, 12-dic-2026):
+
+4. **Distancia capturada:** al crear el reporte, la app calcula la distancia en metros desde el GPS de la foto hasta la sede/el punto crítico (`distancia_sede_m`) y la guarda. Sirve para asignar la zona del grupo y auditar que el reporte realmente viene del lugar que declara.
+5. **Rostros y patentes borrosos por IA:** antes de almacenar/publicar, un paso de IA **difumina rostros y placas patentes** de la imagen (`imagen_anonimizada=true`); un reporte sin ese paso **no suma al grupo**. Fundamento: la **Ley 21.719 de Protección de Datos Personales de Chile** — un rostro identificable es dato biométrico sensible; el sistema trabaja con la imagen ya anonimizada (y sin EXIF), nunca con la foto cruda visible para otros alumnos.
+
+## 4. Regla decidida para el Pilar 5 (aprobada por el alumno)
 
 | Nivel del pilar | Condición |
 |---|---|
@@ -65,4 +70,5 @@ Solo cuentan reportes con **foto y EXIF depurado** y dentro de la geocerca de Ma
 
 ## 7. Simulador y siguiente paso
 
-Simulador HTML de laboratorio del Pilar 5 (alumnos distintos agrupados, votos netos, antigüedad del grupo) → tras tu aprobación, implementar tabla + motor en el VPS.
+- **HTML simulador de laboratorio construido** en `docs/u3/lab/simulador_pilar5_reportes.html` (no forma parte del entregable).
+- **Implementado en el VPS (12-dic-2026):** tabla `reportes_colaborativos` según §3 (distancia + imagen anonimizada obligatoria para contar: rostros/patentes difuminados por IA, Ley 21.719), función `evaluar_pilar5` + `evaluaciones_pilar5`, y conteo real de agrupados conectado a Pilares 2 (`BARRICADA_PROTESTA`/`METRO_CERRADO`) y 3 (`ACCIDENTE_VESPUCIO`). La creación de reportes llegará con la API/app (MS-05); el heartbeat fino de la API se conecta en esa etapa.

@@ -123,6 +123,41 @@ CREATE TABLE IF NOT EXISTS evaluaciones_pilar4 (
     nivel               TEXT NOT NULL,
     motivo              TEXT
 );
+
+-- Pilar 5 (MS-05): reportes de alumnos. Privacidad por diseño (Ley 21.719):
+-- la imagen válida para contar exige EXIF depurado y rostros/patentes
+-- difuminados por IA antes de publicarse; `distancia_sede_m` se calcula
+-- desde el GPS del reporte (regla del proyecto, 12-dic-2026).
+CREATE TABLE IF NOT EXISTS reportes_colaborativos (
+    id                    BIGSERIAL PRIMARY KEY,
+    categoria             TEXT NOT NULL CHECK (categoria IN
+        ('ANEGAMIENTO','METRO_CERRADO','BARRICADA_PROTESTA','ACCIDENTE_VESPUCIO','CORTE_SERVICIO')),
+    descripcion           TEXT,
+    usuario_alias         TEXT NOT NULL,
+    zona_critica          TEXT NOT NULL DEFAULT 'MAIPU',
+    latitud               NUMERIC(10,7),
+    longitud              NUMERIC(10,7),
+    distancia_sede_m      DOUBLE PRECISION,
+    url_imagen_webp       TEXT,
+    exif_depurado         BOOLEAN NOT NULL DEFAULT TRUE,
+    imagen_anonimizada    BOOLEAN NOT NULL DEFAULT FALSE,
+    votos_confirmacion    INTEGER NOT NULL DEFAULT 1,
+    votos_desmentido      INTEGER NOT NULL DEFAULT 0,
+    estado                TEXT NOT NULL DEFAULT 'EN_VALIDACION' CHECK (estado IN
+        ('EN_VALIDACION','VERIFICADO_COMUNIDAD','DESCARTADO')),
+    fecha_creacion        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_reportes_fecha ON reportes_colaborativos (fecha_creacion DESC);
+
+CREATE TABLE IF NOT EXISTS evaluaciones_pilar5 (
+    id                    BIGSERIAL PRIMARY KEY,
+    evaluated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+    verificados_vigentes  INTEGER NOT NULL DEFAULT 0,
+    agrupados_max         INTEGER NOT NULL DEFAULT 0,
+    edad_heartbeat_min    DOUBLE PRECISION,
+    nivel                 TEXT NOT NULL,
+    motivo                TEXT
+);
 """
 
 # Consultas del capturador de noticias, separadas por pilar (columna `consulta`).
@@ -200,6 +235,43 @@ def evaluar_pilar4(senapred_nivel, gdacs_relevantes, corte_confirmado, edad_fuen
     if corte_confirmado:
         return "AMARILLA", "Corte masivo Enel/SMAPA confirmado en el sector de la sede."
     return "VERDE", "Sin alerta oficial vigente relevante (SENAPRED sin Amarilla/Roja; GDACS sin evento Chile vigente)."
+
+
+def evaluar_pilar5(verificados_vigentes, agrupados_max, edad_heartbeat_min):
+    """Función pura: regla decidida del Pilar 5 (reportes de alumnos). Retorna (nivel, motivo)."""
+    if edad_heartbeat_min is not None and edad_heartbeat_min > 60:
+        return "SIN_DATOS", "API de reportes sin heartbeat hace más de 60 min: no se afirma Verde."
+    if verificados_vigentes >= 1:
+        return "ROJA", f"{verificados_vigentes} reporte(s) verificado(s) por la comunidad (≥5 votos netos, ≤3 h)."
+    if agrupados_max >= 3:
+        return "AMARILLA", f"{agrupados_max} alumnos distintos agrupados en el mismo incidente (≤3 h, con foto anonimizada)."
+    return "VERDE", "Sin grupos de ≥3 alumnos ni verificados vigentes (ventana 3 h)."
+
+
+# Solo suma al grupo un reporte válido: con foto anonimizada (rostros/patentes
+# difuminados por IA), EXIF depurado, GPS y no descartado. Sin app aún: la
+# tabla nace vacía y el conteo real es 0 (limitación declarada).
+SQL_VALIDO = (
+    "estado <> 'DESCARTADO' AND exif_depurado AND imagen_anonimizada "
+    "AND latitud IS NOT NULL AND longitud IS NOT NULL "
+    "AND fecha_creacion >= now() - interval '3 hours'"
+)
+
+
+def conteo_agrupados(db, categorias):
+    """Máx. de alumnos distintos en un grupo (categoría + zona crítica), ≤3 h. 0 si no hay."""
+    db.execute(
+        f"""
+        SELECT COALESCE(MAX(n), 0) FROM (
+            SELECT COUNT(DISTINCT usuario_alias) AS n
+            FROM reportes_colaborativos
+            WHERE categoria = ANY(%s) AND {SQL_VALIDO}
+            GROUP BY categoria, zona_critica
+        ) grupos
+        """,
+        (categorias,),
+    )
+    return int(db.fetchone()[0] or 0)
 
 
 def conectar():
@@ -288,7 +360,7 @@ def evaluar_pilar2_y_guardar(conn):
             (CONSULTAS_PROTESTA,),
         )
         noticias_recientes, edad_fuente = db.fetchone()
-        reportes_agrupados = 0  # Pilar 5 (app Android) aún no conectado al motor
+        reportes_agrupados = conteo_agrupados(db, ["BARRICADA_PROTESTA", "METRO_CERRADO"])
         confirmacion_ops = False
         nivel, motivo = evaluar_pilar2(
             int(noticias_recientes or 0), reportes_agrupados, confirmacion_ops,
@@ -318,7 +390,7 @@ def evaluar_pilar3_y_guardar(conn):
             (CONSULTAS_ACCIDENTE, CONSULTAS_ACCIDENTE),
         )
         noticias_recientes, medios_distintos, edad_fuente = db.fetchone()
-        reportes_agrupados = 0  # Pilar 5 (app Android) aún no conectado al motor
+        reportes_agrupados = conteo_agrupados(db, ["ACCIDENTE_VESPUCIO"])
         confirmacion_ops = False
         nivel, motivo = evaluar_pilar3(
             int(noticias_recientes or 0), int(medios_distintos or 0),
@@ -372,6 +444,35 @@ def evaluar_pilar4_y_guardar(conn):
     return nivel, motivo
 
 
+def evaluar_pilar5_y_guardar(conn):
+    """Evalúa el Pilar 5 desde `reportes_colaborativos`. Sin app aún: tabla vacía = conteo 0."""
+    with conn.cursor() as db:
+        db.execute(SCHEMA)
+        db.execute(
+            f"""
+            SELECT COUNT(*) FROM reportes_colaborativos
+            WHERE estado = 'VERIFICADO_COMUNIDAD'
+              AND (votos_confirmacion - votos_desmentido) >= 5
+              AND fecha_creacion >= now() - interval '3 hours'
+            """
+        )
+        verificados = int(db.fetchone()[0] or 0)
+        agrupados = conteo_agrupados(
+            db, ["ANEGAMIENTO", "METRO_CERRADO", "BARRICADA_PROTESTA", "ACCIDENTE_VESPUCIO", "CORTE_SERVICIO"]
+        )
+        # Sin app/API aún no hay heartbeat real: la BD consultada responde, así que
+        # la edad es 0 hasta que MS-05 publique latido. Limitación declarada.
+        edad_heartbeat = 0.0
+        nivel, motivo = evaluar_pilar5(verificados, agrupados, edad_heartbeat)
+        db.execute(
+            "INSERT INTO evaluaciones_pilar5 (verificados_vigentes, agrupados_max, edad_heartbeat_min, nivel, motivo) VALUES (%s,%s,%s,%s,%s)",
+            (verificados, agrupados, edad_heartbeat, nivel, motivo),
+        )
+    conn.commit()
+    print(f"SEMAFORO P5 {nivel} | verificados={verificados} | agrupados={agrupados}", flush=True)
+    return nivel, motivo
+
+
 def main():
     while True:
         try:
@@ -381,6 +482,7 @@ def main():
                 evaluar_pilar2_y_guardar(conn)
                 evaluar_pilar3_y_guardar(conn)
                 evaluar_pilar4_y_guardar(conn)
+                evaluar_pilar5_y_guardar(conn)
         except Exception as exc:  # nunca morir: reintenta al próximo ciclo
             print(f"ERROR captura/evaluación: {exc}", flush=True)
         time.sleep(INTERVALO_SEG)

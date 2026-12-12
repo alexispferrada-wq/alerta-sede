@@ -29,17 +29,17 @@
 | 2 Protestas | Señal corroborada: 1 señal=Amarilla; noticia+fotos (≥3 agrupados) u Ops confirma=Roja; expira 3 h; Sin datos >60 min | `PILAR2_PROTESTAS_ANALISIS.md` | `lab/simulador_pilar2_protestas.html` | ✅ `evaluaciones_pilar2` (reportes=0 aún) | #26 **Terminado** |
 | 3 Accidentes | Igual P2 pero evento accidente en ejes críticos; 2 medios distintos = Roja; congestión >45 min (U1) | `PILAR3_ACCIDENTES_ANALISIS.md` | `lab/simulador_pilar3_accidentes.html` | ✅ `evaluaciones_pilar3` (reportes=0 aún) | #28 **Terminado** |
 | 4 Noticias oficiales | **Autoridad**: SENAPRED Amarilla→Amarilla, Roja→Roja directa; GDACS Chile relevante→Amarilla; corte Enel/SMAPA confirmado→Amarilla; Sin datos >120 min; rige hasta que la autoridad levanta | `PILAR4_NOTICIAS_ANALISIS.md` | `lab/simulador_pilar4_noticias.html` | ✅ `evaluaciones_pilar4` + `alertas_oficiales` (191 GDACS, 0 Chile; SENAPRED heartbeat/manual) | #29 **Terminado** |
-| 5 Reportes alumnos | **Pendiente de analizar** (fotos/GPS/EXIF/agrupación — ya hay insumos en U2: `createCollaborativeReport`, votos ≥5 verificado) | — | — | ⏳ Pendiente (alimenta P2/P3) | Sin tarjeta |
+| 5 Reportes alumnos | ≥3 alumnos distintos agrupados (≤3 h, foto) = Amarilla; ≥1 verificado comunidad (CU-06, ≥5 votos) = Roja; **distancia GPS + rostros/patentes difuminados por IA obligatorios** (Ley 21.719) | `PILAR5_REPORTES_ANALISIS.md` | `lab/simulador_pilar5_reportes.html` | ✅ `evaluaciones_pilar5` + `reportes_colaborativos` (vacía hasta la app; alimenta P2/P3) | #30 **Terminado** |
 
 ## Infraestructura viva (VPS)
 - Contenedores: `alerta-pg` (Postgres 16, healthy, sin puerto público), `alerta-capturador` (clima cada 5 min + evalúa P1/P2/P3/P4), `alerta-noticias` (Google News RSS cada 15 min, Pilares 2–3), `alerta-oficiales` (GDACS/SENAPRED cada 60 min, Pilar 4).
-- Tablas: `capturas` (clima), `noticias` (222 P2 + 266 ciclo P3 = 488 al implementar P3), `evaluaciones_pilar1/2/3/4`, `alertas_oficiales` (191 GDACS primera corrida).
+- Tablas: `capturas` (clima), `noticias` (222 P2 + 266 ciclo P3 = 488 al implementar P3), `evaluaciones_pilar1/2/3/4/5`, `alertas_oficiales` (191 GDACS primera corrida), `reportes_colaborativos` (vacía hasta la app).
 - Clave DB solo en VPS `~/alerta-sede/infra/vps/.env` (600). Nunca en Git/chat.
 - Captura local del Mac: pausada (VPS es única fuente).
 - Docs clave: `docs/u3/DOCUMENTACION_DESPLIEGUE_VPS.md`, `INVENTARIO_MICROSERVICIOS.md`, `CONTEXTO_SELLADO_TIHV43.md` (en raíz del repo).
 
 ## Microservicios (foto 12-dic)
-- MS-02 Ingesta: 🟢 parcial (P1–P4 en motor; falta P5).
+- MS-02 Ingesta: 🟢 los 5 pilares en motor (P5 cuenta 0 hasta la app/API).
 - MS-01 Auth, MS-03 Doble Botón, MS-04 Push, MS-05 Reportes: 🟡 solo referencia JS probada (tests 18/18), sin despliegue. Deuda: claves demo en `secureCoding.mjs` a sacar al implementar API.
 
 ## Word (informe) — estado
@@ -49,4 +49,4 @@
 - Pendiente: III, IV, resto de V, VI, VII, VIII, portada (cajas de texto: editar XML), referencias (reusar U1), listas.
 
 ## Siguiente paso único al retomar
-**Pilar 5 · Reportes de alumnos**: análisis de la regla (fotos/GPS/EXIF/agrupación), simulador HTML de laboratorio, tarjeta Kanban nueva, y motor `evaluaciones_pilar5` (alimenta P2/P3). Después: reglas P3/P4 al Word §5.1.1 y seguir el informe (Sección III).
+**Informe Word**: insertar reglas Pilar 3, 4 y 5 en §5.1.1 (P1/P2 ya están) y seguir con la Sección III desde U1/U2. Después: app Android (MS-01/03/04/05) y dominio `alertasede.tusitioya.cl`.
