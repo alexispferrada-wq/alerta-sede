@@ -50,10 +50,10 @@ def fill(doc, heading, blocks):
     print(f"  + {heading}")
 
 
-def insert_after_text(doc, startswith, blocks):
-    """Inserta bloques después del primer párrafo que parte con `startswith` (idempotente)."""
-    if any("Pilar 2 (Protestas y manifestaciones)" in p.text for p in doc.paragraphs):
-        print("  (ya registrado) Pilar 2 en 5.1.1")
+def insert_after_text(doc, startswith, blocks, marker, label):
+    """Inserta bloques después del primer párrafo que parte con `startswith` (idempotente por `marker`)."""
+    if any(marker in p.text for p in doc.paragraphs):
+        print(f"  (ya registrado) {label} en 5.1.1")
         return
     anchor = next((p for p in doc.paragraphs if p.text.strip().startswith(startswith)), None)
     if anchor is None:
@@ -68,7 +68,7 @@ def insert_after_text(doc, startswith, blocks):
             p.add_run(text)
         cursor._p.addnext(p._p)
         cursor = p
-    print("  + Pilar 2 en 5.1.1")
+    print(f"  + {label} en 5.1.1")
 
 
 def main():
@@ -135,6 +135,56 @@ def main():
             ("bullet", "⚪ Sin datos: la fuente de noticias lleva más de 60 minutos sin responder; las noticias fuera de la ventana se ignoran."),
             ("p", "Las señales provienen de noticias capturadas en el VPS (RSS filtrado por lugar, evento y frescura, almacenado en JSONB) y se corroboran con reportes de alumnos y validación de Operaciones. El nivel del pilar no suspende por sí solo: genera una prealerta para revisión y decisión humana mediante el Botón 1."),
         ],
+        "Pilar 2 (Protestas y manifestaciones)",
+        "Pilar 2",
+    )
+
+    # ================= PILAR 3 (regla del semáforo de accidentes) =================
+    insert_after_text(
+        d,
+        "Las señales provienen de noticias capturadas en el VPS",
+        [
+            ("p", "Regla del semáforo — Pilar 3 (Accidentes viales): al igual que el Pilar 2, es una señal corroborada sobre los ejes críticos de acceso a la sede (Autopista Vespucio Sur, Av. Pajaritos y Camino a Melipilla), con ventana de 3 horas y noticias consideradas recientes hasta 2 horas desde su publicación:"),
+            ("bullet", "🟢 Verde: sin accidentes recientes en ejes críticos."),
+            ("bullet", "🟡 Amarilla: una señal — noticia reciente de accidente con lugar y evento, o al menos 3 alumnos distintos reportando el mismo accidente agrupado (Pilar 5)."),
+            ("bullet", "🔴 Roja: señal confirmada — dos medios distintos publican el mismo accidente, o noticia reciente más reportes agrupados, o pista cortada/congestión extrema confirmada por Operaciones."),
+            ("bullet", "⚪ Sin datos: la fuente de noticias lleva más de 60 minutos sin responder; los accidentes fuera de la ventana se ignoran."),
+            ("p", "La separación entre los Pilares 2 y 3 se realiza por la consulta de origen de cada noticia capturada, evitando el doble conteo de un mismo titular. El nivel del pilar no suspende por sí solo: genera una prealerta para revisión y decisión humana mediante el Botón 1."),
+        ],
+        "Pilar 3 (Accidentes viales)",
+        "Pilar 3",
+    )
+
+    # ================= PILAR 4 (regla del semáforo de alertas oficiales) =================
+    insert_after_text(
+        d,
+        "La separación entre los Pilares 2 y 3 se realiza",
+        [
+            ("p", "Regla del semáforo — Pilar 4 (Noticias y alertas oficiales): a diferencia de los Pilares 2 y 3, este pilar representa a la autoridad competente, por lo que no requiere corroboración. Se alimenta de una captura horaria en el VPS desde el sistema GDACS (sin clave) y desde SENAPRED, con ingreso manual validado por Operaciones cuando la extracción automática no es concluyente:"),
+            ("bullet", "🟢 Verde: sin alerta oficial vigente relevante para la sede."),
+            ("bullet", "🟡 Amarilla: Alerta Amarilla comunal de SENAPRED vigente, evento GDACS naranja/rojo en Chile con relevancia para la Región Metropolitana, o corte masivo de suministro (Enel/SMAPA) confirmado en el sector de la sede."),
+            ("bullet", "🔴 Roja: Alerta Roja comunal de SENAPRED (directa y sin corroborar, criterio de diseño de la Unidad 2)."),
+            ("bullet", "⚪ Sin datos: el capturador oficial lleva más de 120 minutos sin responder; nunca se afirma Verde por defecto."),
+            ("p", "La alerta oficial rige hasta que la autoridad la levanta, no por el transcurso de horas. Se evaluó la API de ReliefWeb, descartada para este plazo por exigir una clave de aplicación aprobada; GDACS cubre la misma función sin clave. El nivel del Pilar 4 no suspende por sí solo: genera una prealerta prioritaria para revisión mediante el Botón 1."),
+        ],
+        "Pilar 4 (Noticias y alertas oficiales)",
+        "Pilar 4",
+    )
+
+    # ================= PILAR 5 (regla del semáforo de reportes de alumnos) =================
+    insert_after_text(
+        d,
+        "La alerta oficial rige hasta que la autoridad la levanta",
+        [
+            ("p", "Regla del semáforo — Pilar 5 (Reportes de alumnos en terreno): este pilar captura la evidencia fotográfica geolocalizada de estudiantes en trayecto, con ventana de 3 horas. Cada reporte registra la distancia en metros desde el GPS de la fotografía hasta la sede (distancia_sede_m), elimina los metadatos EXIF y difumina con IA los rostros y las placas patentes antes de su publicación, conforme a la Ley 21.719 de Protección de Datos Personales, que trata el rostro como dato biométrico sensible; un reporte sin anonimizar no suma a ningún grupo:"),
+            ("bullet", "🟢 Verde: sin grupos de al menos 3 alumnos ni reportes verificados vigentes."),
+            ("bullet", "🟡 Amarilla: al menos 3 alumnos distintos reportan el mismo incidente agrupado (misma categoría y lugar, dentro de 3 horas, con fotografía válida)."),
+            ("bullet", "🔴 Roja: al menos un reporte verificado por la comunidad, con 5 o más votos netos de usuarios distintos (flujo CU-06 de la Unidad 2)."),
+            ("bullet", "⚪ Sin datos: la API de reportes lleva más de 60 minutos sin heartbeat. Los reportes descartados por la comunidad (3 votos negativos netos) no cuentan."),
+            ("p", "El conteo de alumnos agrupados alimenta la corroboración de los Pilares 2 y 3. En la etapa actual sin aplicación móvil desplegada, la tabla de reportes se encuentra sin registros y el conteo es cero, limitación declarada que se resuelve con la entrega de la aplicación Android. El nivel del pilar no suspende por sí solo: genera una prealerta para revisión mediante el Botón 1."),
+        ],
+        "Pilar 5 (Reportes de alumnos en terreno)",
+        "Pilar 5",
     )
 
     d.save(DOC)
