@@ -1,7 +1,7 @@
 # PILAR 2 — PROTESTAS Y MANIFESTACIONES (Análisis y decisión)
 
 > Proyecto Alerta Sede · TIHV43 · INACAP Sede Maipú
-> Estado: **EN REVISIÓN** — regla propuesta en §5 pendiente de aprobación del alumno.
+> Estado: **DECIDIDA** — regla de §5 aprobada por el alumno el 12-dic-2026.
 > Todo el trabajo del proyecto se versiona en este repositorio (evaluación 3.1.3.6 / 3.1.4.8).
 
 ## Resumen para defender (memoriza esto)
@@ -42,7 +42,7 @@ Google News RSS (gratis, sin clave), conteo total vs. últimas 72 h:
 - **Falsos negativos:** una protesta real puede no salir en noticias por horas. Control: reportes agrupados de alumnos (Pilar 5) como señal independiente.
 - **Sesgo político/mediático:** el titular no confirma magnitud. Control: Roja del pilar exige 2 fuentes independientes o confirmación de Operaciones.
 
-## 5. Regla propuesta para el Pilar 2 (pendiente de aprobación)
+## 5. Regla decidida para el Pilar 2 (aprobada por el alumno)
 
 Ventana de análisis: señales de las **últimas 3 horas** en lugares críticos (Pajaritos, Metro Bueras, Plaza Maipú, radio ≤1,5 km de la sede).
 
@@ -71,6 +71,7 @@ Ventana de análisis: señales de las **últimas 3 horas** en lugares críticos 
 - Misma noticia + 5 fotos de alumnos distintos en el mismo punto: **Roja** (confirmado) → prealerta prioritaria.
 - 15 fotos del mismo incidente **sin** noticia: **Amarilla** por reportes agrupados (no Roja automática: falta fuente independiente o validación).
 
-## 8. Siguiente paso tras aprobar
+## 8. Simulador y siguiente paso
 
-Simulador HTML de laboratorio del Pilar 2 (señales: noticia reciente sí/no, reportes agrupados, confirmación Operaciones, antigüedad) → luego implementar capturador de noticias + regla en el motor del servidor.
+- **HTML simulador de laboratorio construido** en `docs/u3/lab/simulador_pilar2_protestas.html` (no forma parte del entregable): controles de señal de noticia, reportes agrupados de alumnos, confirmación de Operaciones y antigüedad de la fuente.
+- Siguiente paso: implementar el capturador de noticias en el VPS (tabla `noticias`, compartida con Pilar 4) y esta regla en el motor del servidor (MS-02).

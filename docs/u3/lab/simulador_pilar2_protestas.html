@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulador Pilar 2 · Protestas — Laboratorio Alerta Sede</title>
+<style>
+  :root{--bg:#f4f5f7;--surface:#fff;--border:#e3e6ea;--text:#1a1d21;--muted:#5c6470;--green:#1b7a3d;--red:#c62828;--radius:14px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .brand{font-weight:800;font-size:18px}.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .tag{background:#fff3cd;color:#8a6100;border:1px solid #ffe08a;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700}
+  main{max-width:980px;margin:0 auto;padding:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:0 1px 3px rgba(16,24,40,.08)}
+  h1{font-size:20px;margin:0 0 4px}.desc{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .preset{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer}
+  .preset:hover{background:var(--bg)}
+  .control{margin-bottom:18px}
+  .control label{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px}
+  .control .val{color:var(--muted);font-weight:600}
+  .control select,.control input[type=range]{width:100%}
+  select{padding:9px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:#fff}
+  .hint{font-size:12px;color:var(--muted);margin-top:3px}
+  .semaforo-wrap{text-align:center}
+  .circle{width:150px;height:150px;border-radius:50%;margin:8px auto 14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:21px;line-height:1.25;padding:14px;transition:background .2s ease;text-align:center}
+  .c-verde{background:var(--green)} .c-amarilla{background:#e6a817;color:#3d2c00} .c-roja{background:var(--red)} .c-sin{background:repeating-linear-gradient(45deg,#90a4ae,#90a4ae 12px,#78909c 12px,#78909c 24px)}
+  .estado{font-size:24px;font-weight:800}.sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .reasons{text-align:left;margin-top:18px}.reasons li{margin-bottom:7px;font-size:14px}
+  .formula{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:16px;text-align:left}
+  .ok{color:var(--red);font-weight:700}.no{color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Alerta Sede · Simulador Pilar 2<small>Protestas y manifestaciones — Pajaritos · Metro Bueras · Plaza Maipú</small></div>
+  <span class="tag">LABORATORIO · No es parte del entregable</span>
+</header>
+<main>
+  <div class="grid">
+    <section class="card">
+      <h1>Mueve las señales y mira el semáforo</h1>
+      <p class="desc">El Pilar 2 no tiene sensor: combina <b>noticias recientes</b>, <b>fotos de alumnos agrupadas</b> y <b>confirmación de Operaciones</b>. Ventana: últimas 3 horas.</p>
+
+      <div class="presets">
+        <button class="preset" data-preset="nada">Sin novedad</button>
+        <button class="preset" data-preset="vieja">Noticia vieja (se ignora)</button>
+        <button class="preset" data-preset="noticia">Solo una noticia fresca</button>
+        <button class="preset" data-preset="fotos">Muchas fotos, sin noticia</button>
+        <button class="preset" data-preset="confirmado">Noticia + fotos</button>
+        <button class="preset" data-preset="ops">Operaciones confirma</button>
+      </div>
+
+      <div class="control">
+        <label>📰 Noticia (lugar crítico + evento)</label>
+        <select id="noticia">
+          <option value="0">Ninguna reciente</option>
+          <option value="1">Reciente (≤2 h): protesta/corte en Pajaritos, Bueras o Plaza Maipú</option>
+          <option value="2">Reciente y grave: titular dice “corte total”</option>
+        </select>
+        <div class="hint">Las noticias viejas no gatillan (fuera de ventana).</div>
+      </div>
+
+      <div class="control">
+        <label>📸 Alumnos distintos reportando lo mismo <span class="val" id="v-fotos">0</span></label>
+        <input type="range" id="fotos" min="0" max="20" step="1" value="0">
+        <div class="hint">Mismo incidente agrupado (categoría + cercanía + ventana). Desde 3 alumnos = señal.</div>
+      </div>
+
+      <div class="control">
+        <label>👮 Operaciones confirma el corte</label>
+        <select id="ops">
+          <option value="0">No</option>
+          <option value="1">Sí, Operaciones confirmó en terreno</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label>📡 Minutos sin fuente de noticias <span class="val" id="v-min">10 min</span></label>
+        <input type="range" id="minutos" min="0" max="180" step="1" value="10">
+        <div class="hint">Si supera 60 min: “Sin datos” (no se afirma Verde).</div>
+      </div>
+    </section>
+
+    <section class="card semaforo-wrap">
+      <div class="circle c-verde" id="circulo">VERDE</div>
+      <div class="estado" id="estado">Pilar 2 en Verde</div>
+      <div class="sub" id="resumen">Sin señales recientes en lugares críticos.</div>
+
+      <ul class="reasons" id="razones"></ul>
+
+      <div class="formula">
+        <b>Regla decidida:</b><br>
+        🔴 Roja si Operaciones confirma **o** noticia + fotos agrupadas (≥3 alumnos)<br>
+        🟡 Amarilla si 1 señal: noticia reciente **o** ≥3 alumnos con lo mismo<br>
+        🟢 Verde sin señales (últimas 3 h) · ⚪ Sin datos si la fuente lleva &gt;60 min caída<br>
+        <span style="color:var(--muted)">El semáforo no suspende solo: genera prealerta para el Botón 1.</span>
+      </div>
+    </section>
+  </div>
+  <p class="desc" style="text-align:center;margin-top:16px">Simulador para entender el Pilar 2. El semáforo global combina los 5 pilares.</p>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function actualizar(){
+    const noticia = parseInt($('noticia').value,10);
+    const fotos = parseInt($('fotos').value,10);
+    const ops = parseInt($('ops').value,10);
+    const minutos = parseInt($('minutos').value,10);
+    $('v-fotos').textContent = fotos;
+    $('v-min').textContent = minutos+' min';
+
+    const hayNoticia = noticia>=1;
+    const hayFotos = fotos>=3;
+    const fuentes = (hayNoticia?1:0) + (hayFotos?1:0);
+
+    const reglas = [
+      {ok: ops===1, txt:'Operaciones confirma el corte → Roja directa'},
+      {ok: hayNoticia && hayFotos, txt:`Noticia + ${fotos} alumnos agrupados (≥3) → 2 fuentes → Roja`},
+      {ok: hayNoticia, txt:'Noticia reciente en lugar crítico → Amarilla'},
+      {ok: hayFotos, txt:`${fotos} alumnos distintos, mismo incidente → Amarilla`},
+    ];
+
+    let clase, texto, nivel, resumen;
+    if (minutos>60){
+      clase='c-sin'; texto='SIN<br>DATOS'; nivel='SIN DATOS';
+      resumen='La fuente de noticias lleva '+minutos+' min sin responder: no se afirma Verde.';
+    } else if (ops===1 || fuentes>=2){
+      clase='c-roja'; texto='ROJO'; nivel='ROJA';
+      resumen='Señal confirmada. Prealerta prioritaria para revisión del Admin (Botón 1).';
+    } else if (fuentes===1){
+      clase='c-amarilla'; texto='AMARILLO'; nivel='AMARILLA';
+      resumen='Una señal creíble. El Admin revisa el detalle de los 5 pilares.';
+    } else {
+      clase='c-verde'; texto='VERDE'; nivel='VERDE';
+      resumen='Sin señales recientes en lugares críticos.';
+    }
+
+    const c=$('circulo'); c.className='circle '+clase; c.innerHTML=texto;
+    $('estado').textContent='Pilar 2: '+nivel;
+    $('resumen').textContent=resumen;
+    $('razones').innerHTML = reglas.map(r=>
+      `<li><span class="${r.ok?'ok':'no'}">${r.ok?'✖ DISPARA':'— no'}</span> · ${r.txt}</li>`
+    ).join('');
+  }
+
+  const presets = {
+    nada:      {noticia:0, fotos:0,  ops:0, minutos:10},
+    vieja:     {noticia:0, fotos:0,  ops:0, minutos:10},  // vieja = fuera de ventana, se trata como ninguna
+    noticia:   {noticia:1, fotos:0,  ops:0, minutos:10},
+    fotos:     {noticia:0, fotos:15, ops:0, minutos:10},
+    confirmado:{noticia:1, fotos:6,  ops:0, minutos:10},
+    ops:       {noticia:0, fotos:0,  ops:1, minutos:10},
+  };
+  document.querySelectorAll('.preset').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const p=presets[b.dataset.preset];
+      $('noticia').value=p.noticia; $('fotos').value=p.fotos; $('ops').value=p.ops; $('minutos').value=p.minutos;
+      actualizar();
+    });
+  });
+  document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',actualizar));
+  actualizar();
+</script>
+</body>
+</html>
