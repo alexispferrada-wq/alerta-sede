@@ -93,6 +93,15 @@ def main():
         ("bullet", "Participación activa de la comunidad con reportes geolocalizados verificados que alimentan el radar de riesgo."),
     ])
 
+    # ================= PILAR 1 (regla del semáforo de lluvia) =================
+    fill(d, "5.1.1. Análisis de Requerimientos Funcionales, No Funcionales y Usuarios Finales", [
+        ("p", "Regla del semáforo — Pilar 1 (Lluvia): el pilar se evalúa con el Modelo «2 relojes»: AHORA (intensidad de precipitación, mm/h) y HOY (acumulado de las últimas 24 horas, mm). El pilar toma el peor nivel de ambos relojes. Verde si la intensidad es menor a 5 mm/h y el acumulado es menor a 20 mm."),
+        ("bullet", "🟡 Amarilla: intensidad mayor a 5 mm/h o acumulado 24 h igual o mayor a 20 mm (el Administrador de Sede revisa el detalle de los 5 pilares)."),
+        ("bullet", "🔴 Roja: intensidad igual o mayor a 12 mm/h o acumulado 24 h igual o mayor a 40 mm (umbral de la HDU-02 de la Unidad 1)."),
+        ("bullet", "⚪ Sin datos: si la última muestra supera los 30 minutos, el pilar se muestra «Sin datos» y nunca Verde por defecto."),
+        ("p", "La intensidad se calcula desde la precipitación de los últimos 15 minutos entregada por la API Open-Meteo (valor × 4 ≈ mm/h). La precipitación corresponde a salida de modelo meteorológico, no a un pluviómetro en la sede; el anegamiento real se corrobora con alertas oficiales (Pilar 4) y reportes en terreno (Pilar 5). El semáforo nunca suspende por sí solo: genera prealerta para revisión y decisión humana (Botón 1)."),
+    ])
+
     d.save(DOC)
     print("Listo. Informe actualizado.")
 

@@ -4,6 +4,14 @@
 > Estado: **DECIDIDA — Modelo «2 relojes»** (adoptado el 12-dic-2026 por delegación del alumno; ver §4).
 > Todo el trabajo del proyecto se versiona en este repositorio (evaluación 3.1.3.6 / 3.1.4.8).
 
+## Resumen para defender (memoriza esto)
+
+> **Pilar 1 mira 2 relojes: AHORA (intensidad) y HOY (acumulado 24 h). El pilar toma el peor de los dos.**
+> - 🟢 Verde: ahora < 5 mm/h y hoy < 20 mm
+> - 🟡 Amarilla: ahora > 5 mm/h **o** hoy ≥ 20 mm
+> - 🔴 Roja: ahora ≥ 12 mm/h **o** hoy ≥ 40 mm
+> - ⚪ Sin datos: última muestra hace > 30 min (nunca Verde por defecto)
+
 ## 1. Qué se mide hoy (implementación real en VPS)
 
 - Fuente: **Open-Meteo Forecast API**, sin API key, coordenadas INACAP Sede Maipú (-33.5098, -70.7574).
