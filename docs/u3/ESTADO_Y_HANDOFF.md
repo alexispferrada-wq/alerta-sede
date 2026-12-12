@@ -44,9 +44,9 @@
 
 ## Word (informe) — estado
 - Archivo: `docs/u3/INFORME_FINAL_SUMATIVA_03_Alerta_Sede.docx` (plantilla oficial).
-- Lleno: **I Equipo Líder, II Objetivos** completos; **§5.1.1** con reglas Pilar 1 y Pilar 2.
-- Script reproducible: `docs/u3/_fill_informe.py` (idempotente; tiene guard para no duplicar Pilar 2).
-- Pendiente: III, IV, resto de V, VI, VII, VIII, portada (cajas de texto: editar XML), referencias (reusar U1), listas.
+- **COMPLETO (12-dic-2026):** todas las secciones I–VIII, reglas de los 5 pilares en §5.1.1 (P5 incluye distancia + Ley 21.719 + verificación IA), referencias, listas y portada (TIHV43, sección, docente, Alexis G08, 15-12-2026). Verificado: 0 encabezados de contenido vacíos.
+- Script reproducible: `docs/u3/_fill_informe.py` (idempotente por marcador + `fill_cover()` con lxml para la portada).
+- Pendiente solo revisión visual final del documento antes de subirlo a la plataforma (15-dic, objetivo interno 21:00).
 
 ## Siguiente paso único al retomar
-**Informe Word**: insertar reglas Pilar 3, 4 y 5 en §5.1.1 (P1/P2 ya están) y seguir con la Sección III desde U1/U2. Después: app Android (MS-01/03/04/05) y dominio `alertasede.tusitioya.cl`.
+**Código completo integrado** (informe ya terminado): 1) API REST de solo lectura del semáforo (última evaluación de los 5 pilares desde el VPS), 2) app Android Studio que lo muestra, 3) Worker Cloudflare IA para verificar fotos de reportes (diseño en `PILAR5_IA_VERIFICACION.md`). Dominio `alertasede.tusitioya.cl` sigue pendiente de crear.
