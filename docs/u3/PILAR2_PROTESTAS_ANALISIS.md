@@ -71,7 +71,7 @@ Ventana de análisis: señales de las **últimas 3 horas** en lugares críticos 
 - Misma noticia + 5 fotos de alumnos distintos en el mismo punto: **Roja** (confirmado) → prealerta prioritaria.
 - 15 fotos del mismo incidente **sin** noticia: **Amarilla** por reportes agrupados (no Roja automática: falta fuente independiente o validación).
 
-## 8. Simulador y siguiente paso
+## 8. Simulador e implementación en el VPS
 
 - **HTML simulador de laboratorio construido** en `docs/u3/lab/simulador_pilar2_protestas.html` (no forma parte del entregable): controles de señal de noticia, reportes agrupados de alumnos, confirmación de Operaciones y antigüedad de la fuente.
-- Siguiente paso: implementar el capturador de noticias en el VPS (tabla `noticias`, compartida con Pilar 4) y esta regla en el motor del servidor (MS-02).
+- **Implementado en el VPS (12-dic-2026):** servicio `noticias` (Google News RSS cada 15 min → tabla `noticias` con JSONB y marcas lugar/evento) y evaluación del Pilar 2 en el motor MS-02 (`evaluaciones_pilar2`). Verificación inicial: **222 noticias** capturadas, 104 con lugar+evento, **0 recientes (≤2 h)** → primera evaluación con fuente fresca en **VERDE**. Los reportes agrupados (Pilar 5) y la confirmación de Operaciones quedan en 0/false hasta conectar la app: la Roja automática por noticia+fotos aún no puede disparar.

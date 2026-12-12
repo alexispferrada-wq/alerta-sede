@@ -42,6 +42,7 @@ Open-Meteo API (sin clave, coordenadas INACAP Sede Maipú -33.5098, -70.7574)
 |---|---|---|---|
 | Base de datos | `alerta-pg` | `postgres:16-alpine` | **Ninguno** (solo `5432/tcp` interno) |
 | Capturador | `alerta-capturador` | `./capturador` (Python 3.12-alpine + psycopg) | Ninguno |
+| Noticias (Pilar 2) | `alerta-noticias` | Misma imagen, `capturar_noticias.py` (Google News RSS cada 15 min) | Ninguno |
 
 Archivos versionados en el repo: `infra/vps/docker-compose.yml`,
 `infra/vps/capturador/Dockerfile`, `infra/vps/capturador/capturar_clima_pg.py`,
@@ -155,3 +156,9 @@ docker compose exec db psql -U alerta -d alerta_sede \
 | 3.1.4.8 Documentación | Este documento + archivos versionados en `infra/vps/` |
 | 3.1.5.x Pruebas | Serie real de capturas como evidencia de ingesta (5 min, 24/7) |
 | 3.1.1.x / RF03 Semáforo | Motor Pilar 1 en el capturador + historial `evaluaciones_pilar1` + simulador de laboratorio |
+
+## 10. Capturador de noticias y Pilar 2 (implementado 12-dic-2026)
+
+- Servicio `alerta-noticias`: cada 15 min consulta Google News RSS (protesta Maipú, manifestación Maipú, corte Av. Pajaritos, Metro Santiago Bueras cierre) y persiste en `noticias` (título, enlace único, fecha, consulta, `match_lugar`/`match_evento`, `raw_json` JSONB).
+- Primera corrida verificada: **222 noticias** insertadas, 104 con lugar+evento, **0 recientes (≤2 h)** — coherente con el análisis: RSS es señal tardía/ruidosa.
+- El capturador de clima ahora también evalúa el Pilar 2 en cada ciclo y guarda en `evaluaciones_pilar2`. Primera evaluación con fuente fresca: **VERDE** (0 recientes, reportes=0, confirmación Ops=false). La rama Roja por noticia+fotos queda cableada en la función pura, pero **inactiva** hasta conectar reportes de alumnos (Pilar 5/app).

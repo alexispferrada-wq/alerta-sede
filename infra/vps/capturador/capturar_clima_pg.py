@@ -59,6 +59,30 @@ CREATE TABLE IF NOT EXISTS evaluaciones_pilar1 (
     nivel           TEXT NOT NULL,
     motivo          TEXT
 );
+
+CREATE TABLE IF NOT EXISTS noticias (
+    id            BIGSERIAL PRIMARY KEY,
+    titulo        TEXT NOT NULL,
+    enlace        TEXT NOT NULL UNIQUE,
+    fuente        TEXT,
+    publicado_at  TIMESTAMPTZ,
+    consulta      TEXT NOT NULL,
+    match_lugar   BOOLEAN NOT NULL DEFAULT FALSE,
+    match_evento  BOOLEAN NOT NULL DEFAULT FALSE,
+    raw_json      JSONB,
+    captured_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_noticias_publicado ON noticias (publicado_at DESC);
+
+CREATE TABLE IF NOT EXISTS evaluaciones_pilar2 (
+    id                  BIGSERIAL PRIMARY KEY,
+    evaluated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    noticias_recientes  INTEGER NOT NULL DEFAULT 0,
+    reportes_agrupados  INTEGER NOT NULL DEFAULT 0,
+    confirmacion_ops    BOOLEAN NOT NULL DEFAULT FALSE,
+    nivel               TEXT NOT NULL,
+    motivo              TEXT
+);
 """
 
 
@@ -75,6 +99,21 @@ def evaluar_pilar1(intensidad_mm_h, acum24_mm, edad_muestra_min):
     if acum24_mm is not None and acum24_mm >= 20:
         return "AMARILLA", f"Acumulado 24 h {acum24_mm:.2f} mm ≥ 20 mm."
     return "VERDE", "Sin umbrales superados (intensidad < 5 mm/h y acumulado < 20 mm)."
+
+
+def evaluar_pilar2(noticias_recientes, reportes_agrupados, confirmacion_ops, edad_fuente_min):
+    """Función pura: regla decidida del Pilar 2 (señal corroborada). Retorna (nivel, motivo)."""
+    if edad_fuente_min is None or edad_fuente_min > 60:
+        return "SIN_DATOS", "Fuente de noticias sin responder hace más de 60 min: no se afirma Verde."
+    if confirmacion_ops:
+        return "ROJA", "Operaciones confirmó el corte en terreno."
+    if noticias_recientes >= 1 and reportes_agrupados >= 3:
+        return "ROJA", f"Señal confirmada: {noticias_recientes} noticia(s) reciente(s) + {reportes_agrupados} reportes agrupados."
+    if noticias_recientes >= 1:
+        return "AMARILLA", f"1 señal: {noticias_recientes} noticia(s) reciente(s) en lugar crítico."
+    if reportes_agrupados >= 3:
+        return "AMARILLA", f"1 señal: {reportes_agrupados} alumnos distintos, mismo incidente agrupado."
+    return "VERDE", "Sin señales recientes en lugares críticos (ventana 3 h)."
 
 
 def conectar():
@@ -149,12 +188,41 @@ def evaluar_y_guardar(conn):
     return nivel, motivo
 
 
+def evaluar_pilar2_y_guardar(conn):
+    """Evalúa el Pilar 2 con noticias recientes ya persistidas. Reportes (Pilar 5) aún no conectados."""
+    with conn.cursor() as db:
+        db.execute(SCHEMA)
+        db.execute(
+            """
+            SELECT
+              COUNT(*) FILTER (WHERE publicado_at >= now() - interval '2 hours' AND match_lugar AND match_evento),
+              EXTRACT(EPOCH FROM (now() - MAX(captured_at))) / 60.0
+            FROM noticias
+            """
+        )
+        noticias_recientes, edad_fuente = db.fetchone()
+        reportes_agrupados = 0  # Pilar 5 (app Android) aún no conectado al motor
+        confirmacion_ops = False
+        nivel, motivo = evaluar_pilar2(
+            int(noticias_recientes or 0), reportes_agrupados, confirmacion_ops,
+            float(edad_fuente) if edad_fuente is not None else None,
+        )
+        db.execute(
+            "INSERT INTO evaluaciones_pilar2 (noticias_recientes, reportes_agrupados, confirmacion_ops, nivel, motivo) VALUES (%s,%s,%s,%s,%s)",
+            (int(noticias_recientes or 0), reportes_agrupados, confirmacion_ops, nivel, motivo),
+        )
+    conn.commit()
+    print(f"SEMAFORO P2 {nivel} | noticias_recientes={int(noticias_recientes or 0)} | reportes={reportes_agrupados} | ops={confirmacion_ops}", flush=True)
+    return nivel, motivo
+
+
 def main():
     while True:
         try:
             with conectar() as conn:
                 capturar(conn)
                 evaluar_y_guardar(conn)
+                evaluar_pilar2_y_guardar(conn)
         except Exception as exc:  # nunca morir: reintenta al próximo ciclo
             print(f"ERROR captura/evaluación: {exc}", flush=True)
         time.sleep(INTERVALO_SEG)

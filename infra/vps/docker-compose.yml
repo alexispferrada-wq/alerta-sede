@@ -4,6 +4,7 @@
 # con los contenedores de TrackAI que ya corren en el mismo servidor.
 # - db: PostgreSQL 16 (solo red interna, SIN puerto publicado al host)
 # - capturador: ingesta Open-Meteo cada 5 minutos hacia PostgreSQL + JSONB
+# - noticias: ingesta Google News RSS (Pilar 2) cada 15 minutos hacia PostgreSQL
 # ============================================================================
 
 services:
@@ -35,6 +36,28 @@ services:
     build: ./capturador
     container_name: alerta-capturador
     restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-alerta_sede}
+      PGUSER: ${POSTGRES_USER:-alerta}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - alerta-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  noticias:
+    build: ./capturador
+    container_name: alerta-noticias
+    restart: unless-stopped
+    command: ["python", "-u", "capturar_noticias.py"]
     environment:
       PGHOST: db
       PGPORT: "5432"
