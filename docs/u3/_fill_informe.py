@@ -193,6 +193,44 @@ def main():
         ("bullet", "Seguridad física y lógica del despliegue: contenedores con reinicio automático, rotación de registros acotada y aislamiento total respecto de otros servicios del servidor huésped."),
     ])
 
+    # ================= SECCIÓN V · 5.3 y 5.4 =================
+    fill(d, "5.3.1. Preparación del Entorno de Desarrollo (IDE y Control de Versiones Git)", [
+        ("p", "El trabajo se desarrolló con control de versiones Git y publicación continua en el repositorio GitHub del proyecto, que constituye la fuente única de verdad del código, la documentación de despliegue y la evidencia auditable de cada avance (todo cambio funcional se versiona con un mensaje descriptivo y se respalda de inmediato). El entorno de servidor utiliza Python 3.12 con el controlador PostgreSQL psycopg3 dentro de contenedores Docker; el entorno de interfaces emplea HTML, CSS y JavaScript para los prototipos de laboratorio, y el entorno de desarrollo de la aplicación de destino es Android Studio (Kotlin), conforme a la arquitectura aprobada. Cada hito (los cinco pilares, la base de datos y cada sección del informe) quedó registrado como commit verificable en el repositorio."),
+    ])
+
+    fill(d, "5.3.2. Implementación de Módulos (Patrones de Diseño y Estándares de Código)", [
+        ("p", "La construcción siguió la arquitectura de microservicios de la Unidad 2, implementando en esta etapa el MS-02 de Ingesta y Monitoreo Multi-Riesgo como servicios capturadores desacoplados: un capturador meteorológico cada 5 minutos, un capturador de noticias cada 15 minutos (Pilares 2 y 3) y un capturador oficial horario (Pilar 4), todos escribiendo en PostgreSQL con su payload crudo en JSONB. Sobre esa base corre el motor del semáforo, estructurado con funciones puras por pilar (evaluar_pilar1 a evaluar_pilar5) que reciben los indicadores ya consultados y retornan nivel y motivo, patrón Estrategia que permite probar cada regla de forma aislada y reutilizarla idéntica en los simuladores de laboratorio."),
+        ("bullet", "Separación captura/evaluación: los capturadores solo persisten evidencia; el motor solo decide. Cada ciclo graba su evaluación en el historial, con lo que el semáforo es auditable en el tiempo."),
+        ("bullet", "Patrón Adaptador en las fuentes: Open-Meteo, GDACS, SENAPRED y RSS de noticias se normalizan a un esquema común antes de persistir, absorbiendo sus diferencias sin contaminar la lógica de negocio."),
+        ("bullet", "Código de referencia de la Unidad 2 preservado y probado en el repositorio para los microservicios restantes (autenticación RBAC, motor de Doble Botón, reportes colaborativos), que se conectan en la etapa de aplicación; sus claves de demostración se retiran al implementar la API real."),
+    ])
+
+    fill(d, "5.3.3. Consideraciones de Seguridad (Autenticación, Autorización y Encriptación)", [
+        ("p", "La seguridad se aplicó por capas desde el primer despliegue. En el servidor: credenciales únicamente por variables de entorno en un archivo de acceso restringido y nunca versionado; base de datos sin puertos públicos, alcanzable solo desde la red interna de contenedores; consultas parametrizadas contra inyección SQL; y actualización automática de los esquemas sin exponer servicios. En el diseño de aplicación se mantiene lo especificado en la Unidad 2: autenticación institucional con segmentación por roles (RBAC), segundo botón con autenticación biométrica y bitácora de decisiones con encadenamiento criptográfico (SHA-256) bajo la Ley 21.663 de Ciberseguridad."),
+        ("bullet", "Privacidad de la comunidad (Ley 21.719): las fotografías de reporte se publican solo tras eliminar los metadatos EXIF y difuminar rostros y placas patentes con IA; el motor exige además la aprobación de la verificación de IA para contar cualquier reporte."),
+        ("bullet", "Principio de mínimo privilegio: ningún servicio del proyecto comparte red, volumen ni credenciales con otros procesos del servidor huésped."),
+    ])
+
+    fill(d, "5.3.4. Colaboración en Equipo y Metodología Ágil (Scrum / Kanban)", [
+        ("p", "Siguiendo el criterio metodológico de la asignatura, el proyecto se gestionó íntegramente con Kanban en GitHub Projects (tablero del Proyecto N.° 3, columnas Por hacer, Haciendo y Terminado). Cada tarea —incluidas las cerradas el mismo día de su ejecución— cuenta con su tarjeta e issue asociado, con objetivo, checklist verificable y comentario de evidencia que enlaza el commit correspondiente. El flujo de trabajo por pilar fue uniforme: análisis de fuentes reales, regla aprobada, simulador de laboratorio, implementación en el servidor, verificación con datos reales, documentación y cierre de tarjeta, de modo que el avance del tablero es una representación fiel del repositorio y viceversa."),
+    ])
+
+    fill(d, "5.4.1. Preparación del Entorno de Producción (Servidores, Contenedores o Nube)", [
+        ("p", "El entorno productivo de esta etapa es un servidor privado virtual existente, sobre el cual se desplegó un proyecto Docker completamente aislado (red, volumen y credenciales propios, sin tocar los servicios preexistentes del servidor). La composición consta de cuatro contenedores con reinicio automático: la base PostgreSQL 16 con volumen persistente y chequeo de salud; el capturador de clima y motor del semáforo; el capturador de noticias; y el capturador oficial horario. Todo el despliegue es reproducible desde el archivo de composición versionado en el repositorio, y la documentación de despliegue registra comandos de instalación, verificación, respaldo y operación diaria."),
+    ])
+
+    fill(d, "5.4.2. Despliegue Inicial, Monitoreo, Logs y Validación", [
+        ("p", "El despliegue inicial se validó con datos reales de punta a punta: captura meteorológica cada 5 minutos con deduplicación por marca de tiempo, 488 noticias de señales acumuladas por los Pilares 2 y 3, 191 eventos oficiales GDACS en la primera corrida horaria, y evaluaciones automáticas de los cinco pilares en cada ciclo, visibles en los registros del contenedor («SEMAFORO P1…P5») y en las tablas de historial. El monitoreo operativo consiste en la revisión de registros con rotación acotada (10 MB por archivo), el estado de salud de los contenedores y consultas de verificación sobre conteos y último nivel de cada pilar; ante una falla de fuente externa, el sistema degrada a «Sin datos» según la regla de cada pilar en lugar de afirmar un Verde incorrecto."),
+        ("bullet", "Validación de aislamiento: la base de datos no publica puertos y los contenedores del proyecto no comparten red con el resto del servidor."),
+        ("bullet", "Respaldo: procedimiento documentado de volcado periódico de la base; la recuperación se probaría desde ese volcado en caso de contingencia."),
+    ])
+
+    fill(d, "5.4.3. Plan de Pruebas y Diseño de Protocolos (Casos de Uso, Scripts y Métricas)", [
+        ("p", "El plan de pruebas combina tres niveles. Primero, pruebas unitarias sobre las funciones puras de cada pilar, ejecutadas en el contenedor productivo con casos de borde en los umbrales exactos: 8 casos para lluvia, 6 para protestas, 7 para accidentes, 7 para alertas oficiales y 7 para reportes de alumnos, todos superados, incluidos los estados «Sin datos» por antigüedad de fuente. Segundo, pruebas de integración con datos reales: la señal de accidente real de Av. Pajaritos con Las Parcelas (11 de diciembre) fue detectada por dos medios y expiró correctamente de la ventana de 3 horas; la verificación oficial GDACS confirmó cero eventos relevantes en Chile para el primer ciclo. Tercero, prueba transaccional de la agrupación de reportes: con inserción y reversión (rollback) se comprobó que tres alumnos válidos forman grupo y que un reporte sin anonimizar queda fuera del conteo, sin dejar datos de prueba en la base."),
+        ("bullet", "Métrica de aceptación de reglas: 100 % de los casos de borde definidos por regla superados antes de desplegar cada motor."),
+        ("bullet", "Protocolo de simuladores de laboratorio: cada pilar cuenta con un prototipo navegable cuyos escenarios y presets reproducen los mismos casos de prueba, utilizable como protocolo de demostración en la defensa."),
+    ])
+
     # ================= PILAR 1 (regla del semáforo de lluvia) =================
     fill(d, "5.1.1. Análisis de Requerimientos Funcionales, No Funcionales y Usuarios Finales", [
         ("p", "Regla del semáforo — Pilar 1 (Lluvia): el pilar se evalúa con el Modelo «2 relojes»: AHORA (intensidad de precipitación, mm/h) y HOY (acumulado de las últimas 24 horas, mm). El pilar toma el peor nivel de ambos relojes. Verde si la intensidad es menor a 5 mm/h y el acumulado es menor a 20 mm."),
