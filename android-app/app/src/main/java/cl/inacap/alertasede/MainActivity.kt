@@ -712,10 +712,11 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val pendVice = if (u.rol == "VICERRECTOR") alertas.count { it.estado == "PENDIENTE_VICERRECTOR" } else 0
                 val pestanas = listOf(
                     "Semáforo",
                     "Reportes",
-                    if (u.rol == "ADMIN_SEDE") "Alertas" else "Solicitudes"
+                    if (u.rol == "ADMIN_SEDE") "Alertas" else if (pendVice > 0) "Solicitudes ($pendVice)" else "Solicitudes"
                 )
                 pestanas.forEachIndexed { i, etiqueta ->
                     if (pestana == i) {
@@ -725,9 +726,10 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                             onClick = { pestana = i },
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = Color(0xFFEEF3FA), contentColor = Color(0xFF1C1B1F)
+                                containerColor = if (i == 2 && pendVice > 0) Color(0xFFFFF3CD) else Color(0xFFEEF3FA),
+                                contentColor = if (i == 2 && pendVice > 0) Color(0xFF8D6E00) else Color(0xFF1C1B1F)
                             )
-                        ) { Text(etiqueta, fontSize = 12.sp) }
+                        ) { Text(etiqueta, fontSize = 12.sp, fontWeight = if (i == 2 && pendVice > 0) FontWeight.Bold else FontWeight.Normal) }
                     }
                 }
             }
@@ -736,6 +738,20 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         // El ESTUDIANTE no ve el semáforo: su unico acceso es subir reportes (decision del alumno).
         if (u.rol != "ESTUDIANTE" && pestana == 0) {
         Text("Semáforo en vivo desde el servidor", fontSize = 14.sp, color = Color.Gray)
+        if (u.rol == "VICERRECTOR") {
+            val nPendSem = alertas.count { it.estado == "PENDIENTE_VICERRECTOR" }
+            if (nPendSem > 0) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1))
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("🔔 El Administrador te envió $nPendSem solicitud(es) para autorizar.", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF8D6E00))
+                        Button(onClick = { pestana = 2 }, modifier = Modifier.fillMaxWidth()) { Text("Ver solicitudes y autorizar con huella") }
+                    }
+                }
+            }
+        }
         Card(
             modifier = Modifier.fillMaxWidth(),
             onClick = { pilarSel = pilares.maxByOrNull { ordenNivel(it.nivel) }?.nombre }
