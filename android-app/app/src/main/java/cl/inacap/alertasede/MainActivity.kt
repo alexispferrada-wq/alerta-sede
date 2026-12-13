@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -231,7 +232,7 @@ fun HomeInacap(onAlerta: () -> Unit) {
                 Triple("Bases de Datos", "5,0", "75%")
             )
             for ((nombre, nota, asis) in cursos) {
-                Card(modifier = Modifier.width(155.dp)) {
+                Card(modifier = Modifier.width(172.dp)) {
                     Row(modifier = Modifier.background(Color(0xFFEAF1F8)).padding(12.dp)) {
                         Box(
                             modifier = Modifier
@@ -239,8 +240,8 @@ fun HomeInacap(onAlerta: () -> Unit) {
                                 .padding(1.dp)
                         ) { Text(" ", fontSize = 8.sp) }
                         Column(modifier = Modifier.padding(start = 8.dp)) {
-                            Text(nombre, fontSize = 13.sp)
-                            Text(nota, fontSize = 22.sp, color = Color(0xFF2F6FBE))
+                            Text(nombre, fontSize = 13.sp, maxLines = 2)
+                            Text(nota, fontSize = 24.sp, color = Color(0xFF2F6FBE))
                             Text("● Asistencia: $asis", fontSize = 11.sp)
                         }
                     }
@@ -251,34 +252,62 @@ fun HomeInacap(onAlerta: () -> Unit) {
         // Segmentado Horario / Próximas Evaluaciones + tarjeta del día
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(modifier = Modifier.fillMaxWidth()) {
                     Box(
-                        modifier = Modifier.background(Color(0xFF2F6FBE), RoundedCornerShape(8.dp))
-                            .padding(horizontal = 18.dp, vertical = 8.dp)
-                    ) { Text("Horario", color = Color.White) }
-                    Text("Próximas Evaluaciones", modifier = Modifier.padding(vertical = 8.dp))
+                        modifier = Modifier.weight(1f).background(Color(0xFF2F6FBE), RoundedCornerShape(8.dp))
+                            .padding(vertical = 9.dp),
+                        contentAlignment = androidx.compose.ui.Alignment.Center
+                    ) { Text("Horario", color = Color.White, fontSize = 14.sp) }
+                    Box(
+                        modifier = Modifier.weight(1f).padding(vertical = 9.dp),
+                        contentAlignment = androidx.compose.ui.Alignment.Center
+                    ) { Text("Próximas Evaluaciones", fontSize = 14.sp, maxLines = 1) }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth().background(Color(0xFFF6D9E2), RoundedCornerShape(12.dp))
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
+                    val hoy = java.time.LocalDate.now()
+                    val dias = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
+                    val meses = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
                     Column {
-                        Text("Hoy", color = Color(0xFFB03060), fontSize = 13.sp)
-                        Text("Maipú", fontSize = 20.sp)
+                        Text(dias[hoy.dayOfWeek.value - 1], color = Color(0xFFB03060), fontSize = 13.sp)
+                        Text("${hoy.dayOfMonth} ${meses[hoy.monthValue - 1]}.", fontSize = 21.sp)
                     }
-                    Text("20° / 11°  →", fontSize = 18.sp)
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text("☁️ 20° / 11°", fontSize = 17.sp)
+                        Text("  →", fontSize = 20.sp, color = Color(0xFFC2185B))
+                    }
                 }
                 Text("Sin Clases", modifier = Modifier.fillMaxWidth().padding(top = 4.dp), fontSize = 16.sp)
             }
         }
 
         Text("Accesos Directos", fontSize = 18.sp)
+        // Fila ancha como la app real: Mail y Mi Trayectoria.
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for ((icono, etiqueta, tinte) in listOf(
+                Triple("✉️", "INACAP Mail", Color(0xFFE3E8FF)),
+                Triple("📈", "Mi Trayectoria", Color(0xFFFDEBD2))
+            )) {
+                Card(modifier = Modifier.weight(1f), shape = RoundedCornerShape(24.dp)) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier.background(tinte, CircleShape).padding(9.dp)
+                        ) { Text(icono, fontSize = 19.sp) }
+                        Text(etiqueta, fontSize = 13.sp, modifier = Modifier.padding(start = 8.dp), maxLines = 1)
+                    }
+                }
+            }
+        }
         // Alerta Incidencia: UN icono chico mas, discreto (decision del alumno:
         // un boton rojo grande invita a apretarlo por broma).
         val accesos = listOf(
             "🚨" to "Alerta Incidencia",
-            "✉️" to "INACAP Mail", "📈" to "Mi Trayectoria",
             "📺" to "Ambiente de Aprendizaje", "✨" to "EstudIA",
             "📅" to "Horario", "🪪" to "Credencial Virtual",
             "📄" to "Certificados", "🏛️" to "Malla Curricular",
@@ -316,7 +345,10 @@ fun HomeInacap(onAlerta: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                    Text("🏠", fontSize = 20.sp); Text("Inicio", fontSize = 11.sp, color = Color(0xFF2F6FBE))
+                    Box(
+                        modifier = Modifier.background(Color(0xFFE3EEF9), CircleShape).padding(8.dp)
+                    ) { Text("🏠", fontSize = 19.sp) }
+                    Text("Inicio", fontSize = 11.sp, color = Color(0xFF2F6FBE))
                 }
                 Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
                     Text("📚", fontSize = 20.sp); Text("Cursos", fontSize = 11.sp)
