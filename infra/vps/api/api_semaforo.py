@@ -579,11 +579,26 @@ PANEL_HTML = r'''<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
+  html { scroll-behavior:smooth; }
   body { margin:0; font-family:'Poppins',system-ui,sans-serif; background:#f2f5f9; color:#1c1b1f; }
-  header { background:#000; color:#fff; padding:18px 22px; }
-  header h1 { margin:0; font-size:22px; }
-  header p { margin:4px 0 0; color:#bcd2ef; font-size:13px; }
+  .navbar { position:sticky; top:0; z-index:10; background:#000; color:#fff; display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 20px; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+  .navbar .brand { font-weight:700; letter-spacing:.04em; }
+  .navbar .brand .dot { color:#ff5252; }
+  .navbar nav { display:flex; flex-wrap:wrap; gap:4px; margin-left:8px; }
+  .navbar nav a { color:#d7e6f9; text-decoration:none; font-size:13px; font-weight:600; padding:7px 12px; border-radius:999px; }
+  .navbar nav a:hover { background:#2f6fbe; color:#fff; }
+  .navbar .badge { margin-left:auto; background:#2f6fbe; color:#fff; font-size:11px; font-weight:700; padding:6px 12px; border-radius:999px; }
+  .hero { background:linear-gradient(120deg,#081f3d 0%,#123c72 35%,#2f6fbe 70%,#5b8dc9 100%); color:#fff; padding:28px 22px 24px; }
+  .hero-inner { max-width:1180px; margin:0 auto; }
+  .hero h1 { margin:0; font-size:30px; line-height:1.15; }
+  .hero .sub { margin:6px 0 0; color:#cfe2f8; font-size:14px; }
+  .hero-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:18px; }
+  .hero-card { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:14px; padding:12px 14px; backdrop-filter:blur(4px); }
+  .hero-card .t { font-size:10px; text-transform:uppercase; letter-spacing:.09em; color:#a9c8ee; font-weight:700; }
+  .hero-card .v { font-size:14px; font-weight:600; margin-top:3px; }
+  .hero-card .s { font-size:11px; color:#cfe2f8; }
   .wrap { max-width:1180px; margin:0 auto; padding:18px 16px 40px; }
+  section[id] { scroll-margin-top:96px; }
   .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0 16px; }
   .toolbar button { font-family:inherit; border:0; border-radius:999px; padding:9px 18px; font-weight:600; cursor:pointer; background:#dbe7f7; color:#123c72; }
   .toolbar button.activo { background:#2f6fbe; color:#fff; }
@@ -592,12 +607,17 @@ PANEL_HTML = r'''<!DOCTYPE html>
   .global .n { font-size:36px; font-weight:700; line-height:1.1; }
   .global .m { font-size:14px; opacity:.95; margin-top:4px; }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
-  .kpi { background:#fff; border-radius:14px; padding:14px; box-shadow:0 1px 4px rgba(16,42,82,.08); }
+  .kpi { background:#fff; border-radius:14px; padding:14px; box-shadow:0 1px 4px rgba(16,42,82,.08); border-top:4px solid #2f6fbe; }
+  .kpi:nth-child(2) { border-top-color:#e6a817; } .kpi:nth-child(3) { border-top-color:#5b8dc9; }
+  .kpi:nth-child(4) { border-top-color:#1b7a3d; } .kpi:nth-child(5) { border-top-color:#c2185b; }
+  .kpi:nth-child(6) { border-top-color:#78909c; }
   .kpi .t { font-size:11px; color:#66788f; text-transform:uppercase; letter-spacing:.06em; }
   .kpi .v { font-size:22px; font-weight:700; margin-top:3px; }
   .kpi .s { font-size:11px; color:#66788f; }
   .card { background:#fff; border-radius:16px; padding:16px 18px; box-shadow:0 1px 4px rgba(16,42,82,.08); margin-bottom:14px; }
-  .card h2 { margin:0 0 4px; font-size:16px; }
+  .card h2 { margin:0 0 4px; font-size:16px; border-left:5px solid #2f6fbe; padding-left:10px; }
+  #lluviaCard h2 { border-left-color:#5b8dc9; } #pilaresCard h2 { border-left-color:#e6a817; }
+  #reportesCard h2 { border-left-color:#1b7a3d; } #alertasCard h2 { border-left-color:#c2185b; }
   .card .sub { margin:0 0 10px; font-size:12px; color:#66788f; }
   canvas { width:100%; height:230px; display:block; }
   .chip { display:inline-block; padding:2px 10px; border-radius:999px; color:#fff; font-size:11px; font-weight:700; }
@@ -618,9 +638,29 @@ PANEL_HTML = r'''<!DOCTYPE html>
 </style>
 </head>
 <body>
-<header>
-  <h1>Alerta Sede · Parámetros históricos</h1>
-  <p>INACAP Sede Maipú · Datos reales del servidor (capturas cada 5 min) · TIHV43 Unidad 3</p>
+<div class="navbar">
+  <div class="brand"><span class="dot">●</span> ALERTA SEDE · MAIPÚ</div>
+  <nav>
+    <a href="#resumen">Resumen</a>
+    <a href="#lluviaCard">Lluvia</a>
+    <a href="#pilaresCard">Pilares</a>
+    <a href="#reportesCard">Reportes</a>
+    <a href="#alertasCard">Alertas</a>
+    <a href="https://alertasede.tusitioya.cl/health" target="_blank" rel="noopener">API en vivo</a>
+  </nav>
+  <div class="badge">INACAP · SEDE MAIPÚ</div>
+</div>
+<header class="hero">
+  <div class="hero-inner">
+    <h1>Alerta Sede — Parámetros históricos</h1>
+    <p class="sub">Ecosistema multi-riesgo y respuesta de emergencias · Datos reales del servidor VPS (capturas cada 5 minutos) · Panel de evidencia para evaluación</p>
+    <div class="hero-grid">
+      <div class="hero-card"><div class="t">Asignatura</div><div class="v">Proyecto Integrado · TIHV43</div><div class="s">Sección V-FB50-N4-P14-C1/V · Maipú FB5</div></div>
+      <div class="hero-card"><div class="t">Estudiante</div><div class="v">Alexis Ferrada Pérez</div><div class="s">Grupo G08 · Área TI y Ciberseguridad</div></div>
+      <div class="hero-card"><div class="t">Docente evaluador</div><div class="v">Manuel Esteban Rojas Villarroel</div><div class="s">Evaluación Sumativa 03 · Evidencia en vivo</div></div>
+      <div class="hero-card"><div class="t">Sistema</div><div class="v">alertasede.tusitioya.cl</div><div class="s">5 pilares · Doble Botón · VPS + Cloudflare</div></div>
+    </div>
+  </div>
 </header>
 <div class="wrap">
   <div class="toolbar">
@@ -630,19 +670,19 @@ PANEL_HTML = r'''<!DOCTYPE html>
     <span class="live" id="liveTxt">Cargando…</span>
   </div>
   <div id="errBox"></div>
-  <section class="global" id="globalBox">
+  <section class="global" id="resumen">
     <div style="font-size:12px; letter-spacing:.08em;">NIVEL GLOBAL EN VIVO</div>
     <div class="n" id="globalNivel">—</div>
     <div class="m" id="globalMotivo">Esperando datos del servidor…</div>
   </section>
   <section class="kpis" id="kpis"></section>
-  <section class="card">
+  <section class="card" id="lluviaCard">
     <h2>Lluvia — acumulado 24 h (mm) y intensidad (mm/h)</h2>
     <p class="sub">Cada evaluación del Pilar 1 en la ventana. La proyección de 3 h se muestra en el detalle del motivo.</p>
     <canvas id="chartAcum" width="1000" height="230"></canvas>
     <canvas id="chartInt" width="1000" height="230"></canvas>
   </section>
-  <section class="card">
+  <section class="card" id="pilaresCard">
     <h2>Motivo actual de cada pilar</h2>
     <p class="sub">El pilar de mayor nivel manda en el global. Toca un pilar en la app para ver este mismo detalle.</p>
     <div id="motivos"></div>
@@ -651,18 +691,18 @@ PANEL_HTML = r'''<!DOCTYPE html>
     <h2>Conteo de niveles por pilar (ventana)</h2>
     <div id="niveles"></div>
   </section>
-  <section class="card">
+  <section class="card" id="reportesCard">
     <h2>Reportes de la comunidad</h2>
     <p class="sub">Por categoría en la ventana y últimos 8 reportes (sin correos, por privacidad).</p>
     <div id="repBars"></div>
     <div id="repList" style="margin-top:12px"></div>
   </section>
-  <section class="card">
+  <section class="card" id="alertasCard">
     <h2>Alertas del Doble Botón</h2>
     <p class="sub">Admin eleva (Botón 1) → Vicerrector autoriza con medida y hora (Botón 2).</p>
     <div id="alertas"></div>
   </section>
-  <footer>Fuente: PostgreSQL del VPS · alertasede.tusitioya.cl · Se actualiza solo cada 60 segundos · Panel de demostración académica</footer>
+  <footer>Fuente: PostgreSQL del VPS · alertasede.tusitioya.cl · Se actualiza solo cada 60 segundos · Panel de demostración académica<br>TIHV43 Proyecto Integrado — Alexis Ferrada Pérez (G08) · Docente: Manuel Esteban Rojas Villarroel · INACAP Sede Maipú</footer>
 </div>
 <script>
 const API = '';
@@ -715,7 +755,7 @@ function diezmar(arr, clave, nivelClave){
 function render(d){
   ULTIMO = d;
   const sema = d.semaforo || {}, g = sema.nivel_global || 'SIN_DATOS';
-  const gb = document.getElementById('globalBox'); gb.style.background = COL[g]||'#546e7a';
+  const gb = document.getElementById('resumen'); gb.style.background = COL[g]||'#546e7a';
   document.getElementById('globalNivel').textContent = g;
   const pilares = sema.pilares || {};
   let manda='', mejor=-1;
