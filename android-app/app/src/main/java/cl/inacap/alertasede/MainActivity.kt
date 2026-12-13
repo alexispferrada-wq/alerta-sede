@@ -39,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import android.graphics.Bitmap
@@ -318,17 +319,19 @@ fun HomeInacap(onAlerta: () -> Unit) {
                 for ((icono, etiqueta) in fila) {
                     val esAlerta = etiqueta == "Alerta Incidencia"
                     Card(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).height(92.dp),
                         onClick = { if (esAlerta) onAlerta() }
                     ) {
                         Column(
                             modifier = Modifier
+                                .fillMaxSize()
                                 .background(Color(0xFFF4F4F4))
-                                .padding(vertical = 10.dp, horizontal = 4.dp),
-                            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                                .padding(vertical = 8.dp, horizontal = 4.dp),
+                            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
                             Text(icono, fontSize = 22.sp)
-                            Text(etiqueta, fontSize = 10.sp, maxLines = 2)
+                            Text(etiqueta, fontSize = 10.sp, maxLines = 2, textAlign = TextAlign.Center)
                         }
                     }
                 }
