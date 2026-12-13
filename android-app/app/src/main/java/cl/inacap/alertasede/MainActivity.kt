@@ -417,6 +417,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var tituloAlerta by remember { mutableStateOf("") }
     var mensajeAlerta by remember { mutableStateOf("") }
     var pantallaReporte by remember { mutableStateOf(false) }
+    var pestana by remember { mutableStateOf(0) } // 0 Semáforo · 1 Reportes · 2 Panel (staff)
     var fotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var fotoB64 by remember { mutableStateOf<String?>(null) }
     val lanzadorCamara = rememberLauncherForActivityResult(
@@ -494,8 +495,37 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             }
         }
 
-        // El ESTUDIANTE no ve el semáforo: su unico acceso es subir reportes (decision del alumno).
+        // Barra negra + pestañas cortas para Admin/Vicerrector (misma piel INACAP, sin scroll infinito).
         if (u.rol != "ESTUDIANTE") {
+            Row(
+                modifier = Modifier.fillMaxWidth().background(Color.Black).padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("⚙️", color = Color.White, fontSize = 18.sp)
+                Text("APP INACAP", color = Color.White, fontSize = 17.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text("🔍", fontSize = 18.sp)
+                    Text("🔔", fontSize = 18.sp)
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val pestanas = listOf(
+                    "Semáforo",
+                    "Reportes",
+                    if (u.rol == "ADMIN_SEDE") "Alertas" else "Solicitudes"
+                )
+                pestanas.forEachIndexed { i, etiqueta ->
+                    if (pestana == i) {
+                        Button(onClick = { pestana = i }, modifier = Modifier.weight(1f)) { Text(etiqueta, fontSize = 12.sp) }
+                    } else {
+                        OutlinedButton(onClick = { pestana = i }, modifier = Modifier.weight(1f)) { Text(etiqueta, fontSize = 12.sp) }
+                    }
+                }
+            }
+        }
+
+        // El ESTUDIANTE no ve el semáforo: su unico acceso es subir reportes (decision del alumno).
+        if (u.rol != "ESTUDIANTE" && pestana == 0) {
         Text("Semáforo en vivo desde el servidor", fontSize = 14.sp, color = Color.Gray)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -535,7 +565,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             HomeInacap(onAlerta = { pantallaReporte = true })
             return@Column
         }
-        Text(if (u.rol == "ESTUDIANTE") "Subir reporte" else "Reportes de la comunidad", fontSize = 20.sp)
+        if (u.rol == "ESTUDIANTE" || pestana == 1) {
+            Text(if (u.rol == "ESTUDIANTE") "Subir reporte" else "Reportes de la comunidad", fontSize = 20.sp)
+        }
         if (u.rol == "ESTUDIANTE" && pantallaReporte) {
             OutlinedButton(onClick = { pantallaReporte = false }) { Text("← Volver al inicio") }
             Text("Categoría:", fontSize = 13.sp, color = Color.Gray)
@@ -618,7 +650,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             ) { Text("Enviar reporte") }
         }
 
-        if (u.rol != "ESTUDIANTE") {
+        if (u.rol != "ESTUDIANTE" && pestana == 1) {
         for (r in reportes) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -650,8 +682,12 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         } // fin lista de reportes (feed solo Admin/Vicerrector)
 
         // ---------- Panel Admin: Botón 1 + SENAPRED manual ----------
-        if (u.rol == "ADMIN_SEDE") {
+        if (u.rol == "ADMIN_SEDE" && pestana == 2) {
             Text("Panel Administrador (Botón 1)", fontSize = 20.sp)
+            Text(
+                "Eleva la solicitud al Vicerrector. Todavía NO se avisa a nadie.",
+                fontSize = 13.sp, color = Color.Gray
+            )
             OutlinedTextField(value = tituloAlerta, onValueChange = { tituloAlerta = it },
                 label = { Text("Título de la alerta") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = mensajeAlerta, onValueChange = { mensajeAlerta = it },
@@ -693,10 +729,14 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         }
 
         // ---------- Panel Vicerrector: Botón 2 ----------
-        if (u.rol == "VICERRECTOR") {
+        if (u.rol == "VICERRECTOR" && pestana == 2) {
             Text("Solicitudes para autorizar (Botón 2)", fontSize = 20.sp)
+            Text(
+                "Al autorizar se envía la alerta a 4.302 personas (push a sus celulares) y a Teams de la sede. No se puede deshacer.",
+                fontSize = 13.sp, color = Color.Gray
+            )
         }
-        if (u.rol == "ADMIN_SEDE" || u.rol == "VICERRECTOR") {
+        if ((u.rol == "ADMIN_SEDE" || u.rol == "VICERRECTOR") && pestana == 2) {
             for (a in alertas) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp)) {
