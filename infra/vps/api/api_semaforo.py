@@ -17,6 +17,7 @@ import os
 import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 SEDE_LAT, SEDE_LNG = -33.5098, -70.7574  # INACAP Sede Maipu (misma ubicacion del capturador de clima)
 
@@ -466,6 +467,325 @@ def listar_alertas():
     return [dict(zip(cols, f)) for f in filas]
 
 
+def historial(horas=24):
+    """Datos históricos agregados para el panel público parametros.tusitioya.cl.
+
+    Solo lectura y sin correos de autores: series del Pilar 1, conteos de
+    nivel por pilar, reportes y alertas dentro de la ventana pedida.
+    """
+    if horas not in (24, 168, 720):
+        horas = 24
+    paso = {24: 1, 168: 4, 720: 24}[horas]
+    tablas = {
+        "pilar1": "evaluaciones_pilar1",
+        "pilar2": "evaluaciones_pilar2",
+        "pilar3": "evaluaciones_pilar3",
+        "pilar4": "evaluaciones_pilar4",
+        "pilar5": "evaluaciones_pilar5",
+    }
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute(
+                """
+                WITH base AS (
+                    SELECT evaluated_at, intensidad_mm_h, acum24_mm, proyeccion_3h_mm, nivel,
+                           ROW_NUMBER() OVER (ORDER BY evaluated_at) AS rn
+                    FROM evaluaciones_pilar1
+                    WHERE evaluated_at >= now() - make_interval(hours => %s)
+                )
+                SELECT evaluated_at, intensidad_mm_h, acum24_mm, proyeccion_3h_mm, nivel
+                FROM base WHERE (rn - 1) %% %s = 0 ORDER BY evaluated_at
+                """,
+                (horas, paso),
+            )
+            p1_serie = [
+                dict(zip(["evaluated_at", "intensidad_mm_h", "acum24_mm", "proyeccion_3h_mm", "nivel"], f))
+                for f in db.fetchall()
+            ]
+            niveles = {}
+            for clave, tabla in tablas.items():
+                db.execute(
+                    f"SELECT nivel, COUNT(*) FROM {tabla} WHERE evaluated_at >= now() - make_interval(hours => %s) GROUP BY nivel",
+                    (horas,),
+                )
+                niveles[clave] = {n: c for n, c in db.fetchall()}
+            db.execute(
+                "SELECT categoria, COUNT(*) FROM reportes_colaborativos WHERE fecha_creacion >= now() - make_interval(hours => %s) GROUP BY categoria ORDER BY COUNT(*) DESC",
+                (horas,),
+            )
+            por_categoria = {c: n for c, n in db.fetchall()}
+            db.execute(
+                "SELECT estado, COUNT(*) FROM reportes_colaborativos WHERE fecha_creacion >= now() - make_interval(hours => %s) GROUP BY estado",
+                (horas,),
+            )
+            por_estado = {e: n for e, n in db.fetchall()}
+            db.execute(
+                """
+                SELECT id, categoria, descripcion, estado, ia_estado, votos_confirmacion, fecha_creacion
+                FROM reportes_colaborativos
+                WHERE fecha_creacion >= now() - make_interval(hours => %s)
+                ORDER BY id DESC LIMIT 8
+                """,
+                (horas,),
+            )
+            ultimos_reportes = [
+                dict(zip(["id", "categoria", "descripcion", "estado", "ia_estado", "votos_confirmacion", "fecha_creacion"], f))
+                for f in db.fetchall()
+            ]
+            db.execute(
+                "SELECT estado, COUNT(*) FROM solicitudes_alerta WHERE creada_at >= now() - make_interval(hours => %s) GROUP BY estado",
+                (horas,),
+            )
+            alertas_por_estado = {e: n for e, n in db.fetchall()}
+            db.execute(
+                """
+                SELECT id, titulo, estado, medida, hora_medida, creada_at
+                FROM solicitudes_alerta
+                WHERE creada_at >= now() - make_interval(hours => %s)
+                ORDER BY id DESC LIMIT 8
+                """,
+                (horas,),
+            )
+            ultimas_alertas = [
+                dict(zip(["id", "titulo", "estado", "medida", "hora_medida", "creada_at"], f))
+                for f in db.fetchall()
+            ]
+    return {
+        "horas": horas,
+        "generado_at": datetime.now(timezone.utc).isoformat(),
+        "semaforo": semaforo(),
+        "p1_serie": p1_serie,
+        "niveles": niveles,
+        "reportes": {
+            "total": sum(por_estado.values()),
+            "por_categoria": por_categoria,
+            "por_estado": por_estado,
+            "ultimos": ultimos_reportes,
+        },
+        "alertas": {
+            "por_estado": alertas_por_estado,
+            "ultimas": ultimas_alertas,
+        },
+    }
+
+
+PANEL_HTML = r'''<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerta Sede · Parámetros históricos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Poppins',system-ui,sans-serif; background:#f2f5f9; color:#1c1b1f; }
+  header { background:#000; color:#fff; padding:18px 22px; }
+  header h1 { margin:0; font-size:22px; }
+  header p { margin:4px 0 0; color:#bcd2ef; font-size:13px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:18px 16px 40px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0 16px; }
+  .toolbar button { font-family:inherit; border:0; border-radius:999px; padding:9px 18px; font-weight:600; cursor:pointer; background:#dbe7f7; color:#123c72; }
+  .toolbar button.activo { background:#2f6fbe; color:#fff; }
+  .toolbar .live { margin-left:auto; font-size:12px; color:#5b6b82; }
+  .global { border-radius:16px; padding:18px 20px; color:#fff; margin-bottom:14px; }
+  .global .n { font-size:36px; font-weight:700; line-height:1.1; }
+  .global .m { font-size:14px; opacity:.95; margin-top:4px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+  .kpi { background:#fff; border-radius:14px; padding:14px; box-shadow:0 1px 4px rgba(16,42,82,.08); }
+  .kpi .t { font-size:11px; color:#66788f; text-transform:uppercase; letter-spacing:.06em; }
+  .kpi .v { font-size:22px; font-weight:700; margin-top:3px; }
+  .kpi .s { font-size:11px; color:#66788f; }
+  .card { background:#fff; border-radius:16px; padding:16px 18px; box-shadow:0 1px 4px rgba(16,42,82,.08); margin-bottom:14px; }
+  .card h2 { margin:0 0 4px; font-size:16px; }
+  .card .sub { margin:0 0 10px; font-size:12px; color:#66788f; }
+  canvas { width:100%; height:230px; display:block; }
+  .chip { display:inline-block; padding:2px 10px; border-radius:999px; color:#fff; font-size:11px; font-weight:700; }
+  .ROJA { background:#c62828; } .AMARILLA { background:#e6a817; } .VERDE { background:#1b7a3d; }
+  .SIN_DATOS { background:#78909c; } .PENDIENTE_VICERRECTOR { background:#2f6fbe; }
+  .AUTORIZADA { background:#1b7a3d; } .RECHAZADA { background:#8e1616; } .VERIFICADO_COMUNIDAD { background:#1b7a3d; }
+  .EN_VALIDACION { background:#e6a817; } .DESCARTADO { background:#78909c; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid #e5ecf5; }
+  th { color:#52677f; font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+  .bar-row { display:grid; grid-template-columns:190px 1fr 44px; gap:10px; align-items:center; font-size:13px; margin:6px 0; }
+  .bar-track { background:#e8eff8; border-radius:999px; height:14px; overflow:hidden; }
+  .bar-fill { background:#2f6fbe; height:100%; border-radius:999px; }
+  .motivo { border-left:4px solid #2f6fbe; background:#f7fafd; border-radius:0 10px 10px 0; padding:10px 12px; margin:8px 0; }
+  .motivo b { font-size:13px; } .motivo p { margin:3px 0; font-size:13px; } .motivo small { color:#66788f; }
+  footer { text-align:center; color:#71839c; font-size:12px; margin-top:8px; }
+  .err { background:#fdecec; color:#8e1616; border-radius:12px; padding:12px 16px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Alerta Sede · Parámetros históricos</h1>
+  <p>INACAP Sede Maipú · Datos reales del servidor (capturas cada 5 min) · TIHV43 Unidad 3</p>
+</header>
+<div class="wrap">
+  <div class="toolbar">
+    <button id="b24" class="activo">Últimas 24 h</button>
+    <button id="b168">Últimos 7 días</button>
+    <button id="b720">Últimos 30 días</button>
+    <span class="live" id="liveTxt">Cargando…</span>
+  </div>
+  <div id="errBox"></div>
+  <section class="global" id="globalBox">
+    <div style="font-size:12px; letter-spacing:.08em;">NIVEL GLOBAL EN VIVO</div>
+    <div class="n" id="globalNivel">—</div>
+    <div class="m" id="globalMotivo">Esperando datos del servidor…</div>
+  </section>
+  <section class="kpis" id="kpis"></section>
+  <section class="card">
+    <h2>Lluvia — acumulado 24 h (mm) y intensidad (mm/h)</h2>
+    <p class="sub">Cada evaluación del Pilar 1 en la ventana. La proyección de 3 h se muestra en el detalle del motivo.</p>
+    <canvas id="chartAcum" width="1000" height="230"></canvas>
+    <canvas id="chartInt" width="1000" height="230"></canvas>
+  </section>
+  <section class="card">
+    <h2>Motivo actual de cada pilar</h2>
+    <p class="sub">El pilar de mayor nivel manda en el global. Toca un pilar en la app para ver este mismo detalle.</p>
+    <div id="motivos"></div>
+  </section>
+  <section class="card">
+    <h2>Conteo de niveles por pilar (ventana)</h2>
+    <div id="niveles"></div>
+  </section>
+  <section class="card">
+    <h2>Reportes de la comunidad</h2>
+    <p class="sub">Por categoría en la ventana y últimos 8 reportes (sin correos, por privacidad).</p>
+    <div id="repBars"></div>
+    <div id="repList" style="margin-top:12px"></div>
+  </section>
+  <section class="card">
+    <h2>Alertas del Doble Botón</h2>
+    <p class="sub">Admin eleva (Botón 1) → Vicerrector autoriza con medida y hora (Botón 2).</p>
+    <div id="alertas"></div>
+  </section>
+  <footer>Fuente: PostgreSQL del VPS · alertasede.tusitioya.cl · Se actualiza solo cada 60 segundos · Panel de demostración académica</footer>
+</div>
+<script>
+const API = '';
+let HORAS = 24, ULTIMO = null;
+const COL = { ROJA:'#c62828', AMARILLA:'#e6a817', VERDE:'#1b7a3d', SIN_DATOS:'#78909c' };
+const CLAVES = { pilar1_lluvia:'1 · Lluvia', pilar2_protestas:'2 · Protestas', pilar3_accidentes:'3 · Accidentes', pilar4_alertas_oficiales:'4 · Alertas oficiales', pilar5_reportes:'5 · Reportes de alumnos' };
+const NOMBRES = { pilar1:'1 · Lluvia', pilar2:'2 · Protestas', pilar3:'3 · Accidentes', pilar4:'4 · Alertas oficiales', pilar5:'5 · Reportes de alumnos' };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fdate(x){ if(!x) return '—'; const d=new Date(x); return isNaN(d)? String(x) : d.toLocaleString('es-CL'); }
+function num(v,dec){ return (v==null||isNaN(v)) ? '—' : Number(v).toFixed(dec==null?1:dec); }
+function chip(v){ return '<span class="chip '+esc(v)+'">'+esc(v)+'</span>'; }
+function ajustar(canvas){
+  const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
+  canvas.width = Math.max(300, Math.round(r.width*dpr));
+  canvas.height = Math.round(230*dpr);
+  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return [ctx, r.width, 230];
+}
+function ejes(ctx,W,H,maxV,unidad){
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#dbe4f0'; ctx.fillStyle='#71839c'; ctx.font='11px Poppins, sans-serif'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){ const y=18+(H-40)*i/4; ctx.beginPath(); ctx.moveTo(44,y); ctx.lineTo(W-8,y); ctx.stroke();
+    ctx.fillText(String(Math.round(maxV*(1-i/4))), 6, y+4); }
+  ctx.fillText(unidad, 44, 13);
+}
+function linea(ctx,W,H,pts,color){
+  if(!pts.length) return;
+  const maxV = Math.max(...pts.map(p=>p[1]), 1)*1.15;
+  ejes(ctx,W,H,maxV,'mm');
+  ctx.beginPath();
+  pts.forEach((p,i)=>{ const x=44+(W-52)*(pts.length===1?0.5:i/(pts.length-1)); const y=18+(H-40)*(1-p[1]/maxV); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.lineTo(44+(W-52), H-22); ctx.lineTo(44, H-22); ctx.closePath();
+  ctx.fillStyle=color+'22'; ctx.fill();
+}
+function barras(ctx,W,H,pts){
+  if(!pts.length) return;
+  const maxV = Math.max(...pts.map(p=>p[1]), 1)*1.30;
+  ejes(ctx,W,H,maxV,'mm/h');
+  const paso = (W-52)/pts.length, ancho = Math.max(1, Math.min(10, paso*0.62));
+  pts.forEach((p,i)=>{ const x=44+paso*i+(paso-ancho)/2; const h=(H-40)*p[1]/maxV;
+    ctx.fillStyle=COL[p[2]]||'#78909c'; ctx.fillRect(x, H-22-h, ancho, Math.max(1,h)); });
+}
+function diezmar(arr, clave, nivelClave){
+  const maxP=220; if(!arr.length) return [];
+  const paso=Math.max(1, Math.ceil(arr.length/maxP)); const out=[];
+  for(let i=0;i<arr.length;i+=paso){ const v=arr[i][clave]; out.push([arr[i].evaluated_at, v==null?0:Number(v), nivelClave?arr[i][nivelClave]:'']); }
+  return out;
+}
+function render(d){
+  ULTIMO = d;
+  const sema = d.semaforo || {}, g = sema.nivel_global || 'SIN_DATOS';
+  const gb = document.getElementById('globalBox'); gb.style.background = COL[g]||'#546e7a';
+  document.getElementById('globalNivel').textContent = g;
+  const pilares = sema.pilares || {};
+  let manda='', mejor=-1;
+  const orden = {ROJA:3, AMARILLA:2, SIN_DATOS:1, VERDE:0};
+  Object.keys(CLAVES).forEach(k=>{ const p=pilares[k]; if(p && (orden[p.nivel]||0)>mejor){ mejor=orden[p.nivel]||0; manda=k; } });
+  const mp = pilares[manda] || {};
+  document.getElementById('globalMotivo').textContent = (manda? (CLAVES[manda]+': '+mp.motivo) : 'Sin datos') + ' · Actualizado ' + fdate(sema.generado_at);
+  document.getElementById('liveTxt').textContent = 'Actualizado: ' + fdate(d.generado_at) + ' · Ventana: ' + d.horas + ' h';
+  const serie = d.p1_serie || [];
+  const ult = serie.length? serie[serie.length-1] : {};
+  const reps = d.reportes || {}, alerts = d.alertas || {};
+  const kpis = [
+    ['Lluvia acumulada 24 h', num(ult.acum24_mm) + ' mm', 'Pilar 1'],
+    ['Intensidad ahora', num(ult.intensidad_mm_h) + ' mm/h', 'últimos 15 min ×4'],
+    ['Proyección 3 h', num(ult.proyeccion_3h_mm) + ' mm', 'pronóstico Open-Meteo'],
+    ['Reportes verificados', String((reps.por_estado||{}).VERIFICADO_COMUNIDAD||0), 'en la ventana'],
+    ['Alertas autorizadas', String((alerts.por_estado||{}).AUTORIZADA||0), 'Doble Botón'],
+    ['Evaluaciones P1', String(serie.length), 'en la ventana']
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(k=>'<div class="kpi"><div class="t">'+esc(k[0])+'</div><div class="v">'+esc(k[1])+'</div><div class="s">'+esc(k[2])+'</div></div>').join('');
+  const [c1,W1,H1] = ajustar(document.getElementById('chartAcum'));
+  linea(c1,W1,H1,diezmar(serie,'acum24_mm'),'#2f6fbe');
+  const [c2,W2,H2] = ajustar(document.getElementById('chartInt'));
+  barras(c2,W2,H2,diezmar(serie,'intensidad_mm_h','nivel'));
+  document.getElementById('motivos').innerHTML = Object.keys(CLAVES).map(k=>{
+    const p=pilares[k]; if(!p) return '';
+    return '<div class="motivo"><b>'+esc(CLAVES[k])+'</b> '+chip(p.nivel)+'<p>'+esc(p.motivo)+'</p><small>Actualizado: '+esc(fdate(p.evaluated_at))+'</small></div>';
+  }).join('') || '<p>Sin datos.</p>';
+  const niveles = d.niveles || {};
+  let th = '<table><tr><th>Pilar</th><th>ROJA</th><th>AMARILLA</th><th>VERDE</th><th>SIN DATOS</th><th>Total</th></tr>';
+  Object.keys(NOMBRES).forEach(k=>{ const n=niveles[k]||{}; const tot=Object.values(n).reduce((a,b)=>a+b,0);
+    th += '<tr><td>'+esc(NOMBRES[k])+'</td><td>'+(n.ROJA||0)+'</td><td>'+(n.AMARILLA||0)+'</td><td>'+(n.VERDE||0)+'</td><td>'+(n.SIN_DATOS||0)+'</td><td><b>'+tot+'</b></td></tr>'; });
+  document.getElementById('niveles').innerHTML = th + '</table>';
+  const cats = reps.por_categoria || {}, maxCat = Math.max(1, ...Object.values(cats));
+  document.getElementById('repBars').innerHTML = Object.keys(cats).length ? Object.entries(cats).map(([c,n])=>
+    '<div class="bar-row"><span>'+esc(c)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(100*n/maxCat)+'%"></div></div><span>'+n+'</span></div>').join('') : '<p>Sin reportes en la ventana.</p>';
+  const ultReps = reps.ultimos || [];
+  document.getElementById('repList').innerHTML = ultReps.length ? '<table><tr><th>#</th><th>Categoría</th><th>IA</th><th>Estado</th><th>Votos</th><th>Fecha</th></tr>' +
+    ultReps.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.categoria)+'</td><td>'+esc(r.ia_estado||'—')+'</td><td>'+chip(r.estado)+'</td><td>'+esc(r.votos_confirmacion)+'</td><td>'+esc(fdate(r.fecha_creacion))+'</td></tr>').join('') + '</table>' : '';
+  const ultA = alerts.ultimas || [];
+  document.getElementById('alertas').innerHTML = ultA.length ? '<table><tr><th>#</th><th>Título</th><th>Estado</th><th>Medida / hora</th><th>Creada</th></tr>' +
+    ultA.map(a=>'<tr><td>'+a.id+'</td><td>'+esc(a.titulo)+'</td><td>'+chip(a.estado)+'</td><td>'+esc((a.medida||'—') + (a.hora_medida? ' · '+a.hora_medida:''))+'</td><td>'+esc(fdate(a.creada_at))+'</td></tr>').join('') + '</table>' : '<p>Sin alertas en la ventana.</p>';
+}
+async function cargar(){
+  try {
+    const r = await fetch(API + '/api/historial?horas=' + HORAS, {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    document.getElementById('errBox').innerHTML='';
+    render(d);
+  } catch(e) {
+    document.getElementById('errBox').innerHTML = '<div class="err">No se pudo cargar el historial ('+esc(e.message)+'). Revisa la conexión y toca Actualizar.</div>';
+  }
+}
+function setHoras(h){
+  HORAS=h;
+  [24,168,720].forEach(x=>document.getElementById('b'+x).classList.toggle('activo', x===h));
+  cargar();
+}
+document.getElementById('b24').onclick=()=>setHoras(24);
+document.getElementById('b168').onclick=()=>setHoras(168);
+document.getElementById('b720').onclick=()=>setHoras(720);
+window.addEventListener('resize', ()=>{ if(ULTIMO) render(ULTIMO); });
+cargar(); setInterval(cargar, 60000);
+</script>
+</body>
+</html>
+'''
+
+
 class Handler(BaseHTTPRequestHandler):
     def _json(self, codigo, cuerpo):
         data = json.dumps(cuerpo, default=jsonable, ensure_ascii=False).encode("utf-8")
@@ -476,11 +796,30 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _html(self, codigo, cuerpo):
+        data = cuerpo.encode("utf-8")
+        self.send_response(codigo)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
         ruta = self.path.split("?")[0]
+        host = self.headers.get("Host", "")
         try:
-            if ruta in ("/health", "/"):
+            if ruta == "/panel" or (ruta == "/" and host.lower().startswith("parametros")):
+                self._html(200, PANEL_HTML)
+            elif ruta in ("/health", "/"):
                 self._json(200, {"ok": True, "servicio": "api-semaforo"})
+            elif ruta == "/api/historial":
+                horas_q = parse_qs(urlparse(self.path).query).get("horas", ["24"])[0]
+                try:
+                    horas = int(horas_q)
+                except ValueError:
+                    horas = 24
+                self._json(200, historial(horas))
             elif ruta == "/api/semaforo":
                 self._json(200, semaforo())
             elif ruta == "/api/reportes":
