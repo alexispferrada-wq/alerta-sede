@@ -569,7 +569,13 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                     if (pestana == i) {
                         Button(onClick = { pestana = i }, modifier = Modifier.weight(1f)) { Text(etiqueta, fontSize = 12.sp) }
                     } else {
-                        OutlinedButton(onClick = { pestana = i }, modifier = Modifier.weight(1f)) { Text(etiqueta, fontSize = 12.sp) }
+                        OutlinedButton(
+                            onClick = { pestana = i },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = Color(0xFFEEF3FA), contentColor = Color(0xFF1C1B1F)
+                            )
+                        ) { Text(etiqueta, fontSize = 12.sp) }
                     }
                 }
             }
@@ -620,7 +626,12 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             Text(if (u.rol == "ESTUDIANTE") "Subir reporte" else "Reportes de la comunidad", fontSize = 20.sp)
         }
         if (u.rol == "ESTUDIANTE" && pantallaReporte) {
-            OutlinedButton(onClick = { pantallaReporte = false }) { Text("← Volver al inicio") }
+            OutlinedButton(
+                onClick = { pantallaReporte = false },
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color(0xFFEEF3FA), contentColor = Color(0xFF1C1B1F)
+                )
+            ) { Text("← Volver al inicio") }
             Text("Categoría:", fontSize = 13.sp, color = Color.Gray)
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -631,9 +642,14 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                     "ACCIDENTE_VESPUCIO" to "ACCIDENTE",
                     "ANEGAMIENTO" to "ANEGAMIENTO"
                 )) {
-                    OutlinedButton(
+                    Button(
                         onClick = { categoria = cat },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (categoria == cat) Color(0xFF2F6FBE) else Color(0xFFEEF3FA),
+                            contentColor = if (categoria == cat) Color.White else Color(0xFF1C1B1F)
+                        )
                     ) {
                         Text(if (categoria == cat) "● $etiqueta" else etiqueta, fontSize = 11.sp, maxLines = 1)
                     }
@@ -652,7 +668,10 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             }
             OutlinedButton(
                 onClick = { lanzadorCamara.launch(null) },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color(0xFFEEF3FA), contentColor = Color(0xFF1C1B1F)
+                )
             ) { Text(if (fotoB64 == null) "Tomar foto (cámara)" else "Tomar otra foto") }
             OutlinedButton(
                 onClick = {
@@ -662,7 +681,10 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                         lanzadorPermiso.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color(0xFFEEF3FA), contentColor = Color(0xFF1C1B1F)
+                )
             ) { Text("Usar mi ubicación (GPS)") }
             if (latActual != null && lngActual != null) {
                 Text(
@@ -787,6 +809,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (nivel in listOf("AMARILLA", "ROJA", "NINGUNA")) {
                     OutlinedButton(
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = Color(0xFFEEF3FA), contentColor = Color(0xFF1C1B1F)
+                        ),
                         onClick = {
                             alcance.launch {
                                 try {
@@ -834,6 +859,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                     }
                                 ) { Text("Autorizar (Botón 2)") }
                                 OutlinedButton(
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = Color(0xFFFDECEC), contentColor = Color(0xFF8E1616)
+                                    ),
                                     onClick = {
                                         alcance.launch {
                                             try {
