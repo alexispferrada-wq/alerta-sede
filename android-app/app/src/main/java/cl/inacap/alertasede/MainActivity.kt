@@ -49,8 +49,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 // La app NO calcula reglas: solo muestra lo que el servidor ya evaluó.
-// En el emulador se usa 127.0.0.1 + `adb reverse tcp:8091` (Mac -> túnel SSH -> VPS).
-private const val BASE_URL = "http://127.0.0.1:8091"
+// API publica via Cloudflare Tunnel: https://alertasede.tusitioya.cl (mismo resultado en emulador y telefono fisico).
+private const val BASE_URL = "https://alertasede.tusitioya.cl"
 
 data class Pilar(val nombre: String, val nivel: String, val motivo: String, val hora: String)
 data class Usuario(val correo: String, val nombre: String, val rol: String, val token: String)
