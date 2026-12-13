@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -85,7 +86,10 @@ data class Reporte(
     val id: Int, val categoria: String, val zona: String, val autor: String,
     val descripcion: String, val votos: Int, val estado: String, val ia: String
 )
-data class Solicitud(val id: Int, val titulo: String, val estado: String, val creadoPor: String)
+data class Solicitud(
+    val id: Int, val titulo: String, val estado: String, val creadoPor: String,
+    val detalleResumen: String = ""
+)
 
 fun colorNivel(nivel: String): Color = when (nivel) {
     "VERDE" -> Color(0xFF1B7A3D)
@@ -223,7 +227,19 @@ suspend fun cargarAlertas(): List<Solicitud> = withContext(Dispatchers.IO) {
     val arr = JSONObject(peticion("/api/alertas")).getJSONArray("alertas")
     List(arr.length()) { i ->
         val a = arr.getJSONObject(i)
-        Solicitud(a.getInt("id"), a.getString("titulo"), a.getString("estado"), a.getString("creado_por"))
+        val det = a.optJSONObject("detalle")
+        val resumen = if (det != null) {
+            val ch = det.optJSONObject("checklist")
+            fun marca(clave: String) = if (ch != null && ch.optBoolean(clave)) "✓" else "✗"
+            val origen = det.optInt("reporte_origen_id", 0)
+            "Revisión Admin: Semáforo ${marca("semaforo")} · Reportes ${marca("reportes")} · " +
+                "Oficiales ${marca("oficiales")} · Motivo ${marca("motivo")}" +
+                if (origen > 0) " · Origen: reporte #$origen" else ""
+        } else ""
+        Solicitud(
+            a.getInt("id"), a.getString("titulo"), a.getString("estado"),
+            a.getString("creado_por"), resumen
+        )
     }
 }
 
@@ -443,6 +459,10 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var descripcion by remember { mutableStateOf("") }
     var tituloAlerta by remember { mutableStateOf("") }
     var mensajeAlerta by remember { mutableStateOf("") }
+    var revSemaforo by remember { mutableStateOf(false) }
+    var revReportes by remember { mutableStateOf(false) }
+    var revOficiales by remember { mutableStateOf(false) }
+    var reporteSelId by remember { mutableStateOf<Int?>(null) }
     var pantallaReporte by remember { mutableStateOf(false) }
     var pestana by remember { mutableStateOf(0) } // 0 Semáforo · 1 Reportes · 2 Panel (staff)
     var fotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -826,18 +846,63 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             OutlinedTextField(value = tituloAlerta, onValueChange = { tituloAlerta = it },
                 label = { Text("Título de la alerta") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = mensajeAlerta, onValueChange = { mensajeAlerta = it },
-                label = { Text("Mensaje") }, modifier = Modifier.fillMaxWidth())
+                label = { Text("Mensaje (este es tu motivo)") }, modifier = Modifier.fillMaxWidth())
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Revisión obligatoria antes de elevar:", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(checked = revSemaforo, onCheckedChange = { revSemaforo = it })
+                        Text("Revisé el semáforo (pestaña Semáforo)", fontSize = 13.sp)
+                    }
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(checked = revReportes, onCheckedChange = { revReportes = it })
+                        Text("Revisé los reportes con foto (pestaña Reportes)", fontSize = 13.sp)
+                    }
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(checked = revOficiales, onCheckedChange = { revOficiales = it })
+                        Text("Revisé las alertas oficiales (SENAPRED/GDACS)", fontSize = 13.sp)
+                    }
+                }
+            }
+            Text("Reporte que origina esta alerta (elige uno):", fontSize = 14.sp)
+            for (r in reportes.take(5)) {
+                val sel = reporteSelId == r.id
+                Button(
+                    onClick = { reporteSelId = r.id },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (sel) Color(0xFF2F6FBE) else Color(0xFFEEF3FA),
+                        contentColor = if (sel) Color.White else Color(0xFF1C1B1F)
+                    )
+                ) { Text("#${r.id} · ${r.categoria} · ${r.autor}", fontSize = 12.sp) }
+            }
             Button(
+                enabled = revSemaforo && revReportes && revOficiales &&
+                    tituloAlerta.isNotBlank() && mensajeAlerta.isNotBlank() && reporteSelId != null,
                 onClick = {
                     alcance.launch {
                         try {
                             withContext(Dispatchers.IO) {
-                                val cuerpo = JSONObject().put("titulo", tituloAlerta).put("mensaje", mensajeAlerta).toString()
+                                val detalle = JSONObject()
+                                    .put("reporte_origen_id", reporteSelId ?: 0)
+                                    .put(
+                                        "checklist", JSONObject()
+                                            .put("semaforo", revSemaforo)
+                                            .put("reportes", revReportes)
+                                            .put("oficiales", revOficiales)
+                                            .put("motivo", mensajeAlerta.isNotBlank())
+                                    )
+                                val cuerpo = JSONObject()
+                                    .put("titulo", tituloAlerta)
+                                    .put("mensaje", mensajeAlerta)
+                                    .put("detalle", detalle)
+                                    .toString()
                                 peticion("/api/alertas", cuerpo, u.token)
                             }
                             aviso = "Alerta elevada. Esperando autorización del Vicerrector."
                             tituloAlerta = ""
                             mensajeAlerta = ""
+                            revSemaforo = false; revReportes = false; revOficiales = false; reporteSelId = null
                             cargarTodo()
                         } catch (e: Exception) { error = "No se pudo elevar: ${e.message}" }
                     }
@@ -882,6 +947,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text("#${a.id} · ${a.titulo}", fontSize = 15.sp)
                         Text("Estado: ${a.estado} · Creada por: ${a.creadoPor}", fontSize = 12.sp, color = Color.Gray)
+                        if (a.detalleResumen.isNotEmpty()) {
+                            Text(a.detalleResumen, fontSize = 12.sp, color = Color(0xFF2F6FBE))
+                        }
                         if (u.rol == "VICERRECTOR" && a.estado == "PENDIENTE_VICERRECTOR") {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(

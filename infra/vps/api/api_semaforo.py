@@ -368,7 +368,16 @@ def rol_de(correo):
 
 
 def crear_alerta(correo, cuerpo):
-    """Boton 1: solo ADMIN_SEDE (validado por el handler). Estado PENDIENTE_VICERRECTOR."""
+    """Boton 1: solo ADMIN_SEDE. Exige checklist de revision completo (semaforo, reportes, oficiales, motivo)."""
+    detalle = cuerpo.get("detalle") or {}
+    checklist = detalle.get("checklist") or {}
+    nombres = {"semaforo": "revisar el semáforo", "reportes": "revisar reportes con foto",
+               "oficiales": "revisar alertas oficiales", "motivo": "escribir el motivo"}
+    faltantes = [nombres[k] for k in nombres if not checklist.get(k)]
+    if faltantes:
+        return 422, {"error": "Alerta Sede determinó que el Admin aún debe: " + ", ".join(faltantes)}
+    if not (cuerpo.get("titulo") or "").strip() or not (cuerpo.get("mensaje") or "").strip():
+        return 400, {"error": "titulo y mensaje son obligatorios"}
     with conectar() as conn:
         with conn.cursor() as db:
             db.execute(
@@ -380,7 +389,7 @@ def crear_alerta(correo, cuerpo):
                     cuerpo.get("titulo", "Alerta de contingencia"),
                     cuerpo.get("mensaje", ""),
                     correo,
-                    Jsonb(cuerpo.get("detalle") or {}),
+                    Jsonb(detalle),
                 ),
             )
             sid, estado, creada = db.fetchone()
@@ -438,12 +447,12 @@ def listar_alertas():
         with conn.cursor() as db:
             db.execute(
                 """
-                SELECT id, titulo, mensaje, estado, creado_por, creada_at, autorizada_por, autorizada_at
+                SELECT id, titulo, mensaje, estado, creado_por, creada_at, autorizada_por, autorizada_at, detalle_json
                 FROM solicitudes_alerta ORDER BY id DESC LIMIT 10
                 """
             )
             filas = db.fetchall()
-    cols = ["id", "titulo", "mensaje", "estado", "creado_por", "creada_at", "autorizada_por", "autorizada_at"]
+    cols = ["id", "titulo", "mensaje", "estado", "creado_por", "creada_at", "autorizada_por", "autorizada_at", "detalle"]
     return [dict(zip(cols, f)) for f in filas]
 
 
