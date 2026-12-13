@@ -1,11 +1,18 @@
 package cl.inacap.alertasede
 
+import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.NotificationCompat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
@@ -69,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.inacap.alertasede.ui.theme.AlertaSedeTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -106,6 +114,38 @@ fun colorNivel(nivel: String): Color = when (nivel) {
     "AMARILLA" -> Color(0xFFE6A817)
     "ROJA" -> Color(0xFFC62828)
     else -> Color(0xFF78909C) // SIN_DATOS / CARGANDO
+}
+
+/** Aviso inmediato dentro del teléfono (notificación local del sistema).
+ *  No es FCM real a terceros: en esta etapa el aviso se muestra en la app
+ *  del equipo y en la bandeja, y el envío masivo queda declarado futuro. */
+fun notificar(ctx: Context, titulo: String, texto: String, idNotif: Int) {
+    try {
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val canalId = "alertas_sede"
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(
+                NotificationChannel(canalId, "Alertas Alerta Sede", NotificationManager.IMPORTANCE_HIGH)
+            )
+        }
+        val intent = Intent(ctx, MainActivity::class.java)
+        val pi = PendingIntent.getActivity(
+            ctx, idNotif, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = NotificationCompat.Builder(ctx, canalId)
+            .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .setContentTitle(titulo)
+            .setContentText(texto)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pi)
+            .build()
+        nm.notify(idNotif, n)
+    } catch (e: Exception) {
+        // Sin permiso de notificaciones el aviso en pantalla de todos modos se muestra en la app.
+    }
 }
 
 fun peticion(ruta: String, cuerpo: String? = null, token: String? = null): String {
@@ -504,6 +544,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var horaAlerta by remember { mutableStateOf("") }
     var colorAlerta by remember { mutableStateOf("ROJA") }
     var pilarSel by remember { mutableStateOf<String?>(null) }
+    var pendientesPrev by remember { mutableStateOf<Int?>(null) }
+    var autorizadaPrevId by remember { mutableStateOf<Int?>(null) }
     var analizandoFoto by remember { mutableStateOf(false) }
     var resultadoAnalisis by remember { mutableStateOf<String?>(null) }
     var pantallaReporte by remember { mutableStateOf(false) }
@@ -532,6 +574,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             fotoB64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
         }
     }
+    val lanzadorNoti = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* permiso concedido o denegado: el aviso en pantalla se muestra igual */ }
     val alcance = rememberCoroutineScope()
 
     fun cargarTodo() {
@@ -544,14 +589,47 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 }
                 reportes = cargarReportes("recientes")
                 historial = cargarReportes("historial")
-                alertas = cargarAlertas()
+                val listaAlertas = cargarAlertas()
+                alertas = listaAlertas
+                // Aviso inmediato en el teléfono cuando llega algo nuevo para este rol.
+                val rol = usuario?.rol
+                if (rol == "VICERRECTOR") {
+                    val pend = listaAlertas.count { it.estado == "PENDIENTE_VICERRECTOR" }
+                    val prev = pendientesPrev
+                    if (prev != null && pend > prev) {
+                        notificar(contexto, "Nueva solicitud de alerta", "Tienes $pend solicitud(es) pendiente(s) de autorización.", 1001)
+                    }
+                    pendientesPrev = pend
+                } else if (rol == "ADMIN_SEDE") {
+                    val ultimaAut = listaAlertas.filter { it.estado == "AUTORIZADA" }.maxByOrNull { it.id }
+                    val prevId = autorizadaPrevId
+                    if (prevId != null && ultimaAut != null && ultimaAut.id > prevId) {
+                        notificar(contexto, "Alerta autorizada", "La alerta #${ultimaAut.id} fue autorizada por el Vicerrector.", 1002)
+                    }
+                    if (ultimaAut != null) autorizadaPrevId = ultimaAut.id
+                }
             } catch (e: Exception) {
                 error = "Sin conexión con la API: ${e.message}"
             }
         }
     }
 
-    LaunchedEffect(usuario) { if (usuario != null) cargarTodo() }
+    LaunchedEffect(usuario) {
+        if (usuario != null) {
+            cargarTodo()
+            val u0 = usuario!!
+            if (u0.rol != "ESTUDIANTE" && Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(contexto, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                lanzadorNoti.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            // Refresco cada 30 s para staff: así el aviso "cae solo" sin tocar Actualizar.
+            while (true) {
+                delay(30000)
+                cargarTodo()
+            }
+        }
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         // Franja superior de prueba a TODO el ancho (fuera de la columna con margenes).
@@ -564,7 +642,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             ) {
                 Text("INTERFAZ EMULADA · PRUEBA", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Button(
-                    onClick = { usuario = null; pilares = emptyList(); reportes = emptyList(); historial = emptyList(); global = "CARGANDO" },
+                    onClick = { usuario = null; pilares = emptyList(); reportes = emptyList(); historial = emptyList(); global = "CARGANDO"; pendientesPrev = null; autorizadaPrevId = null },
                     colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                 ) { Text("Cerrar sesión", fontSize = 9.sp) }
@@ -945,6 +1023,21 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 "Eleva la solicitud al Vicerrector. Todavía NO se avisa a nadie.",
                 fontSize = 13.sp, color = Color.Gray
             )
+            val ultimaAutAdmin = alertas.filter { it.estado == "AUTORIZADA" }.maxByOrNull { it.id }
+            if (ultimaAutAdmin != null) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9))
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text("✓ Última alerta AUTORIZADA #${ultimaAutAdmin.id}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1B7A3D))
+                        Text(
+                            ultimaAutAdmin.medida + if (ultimaAutAdmin.horaMedida.isNotEmpty() && !ultimaAutAdmin.medida.contains(ultimaAutAdmin.horaMedida)) " desde las ${ultimaAutAdmin.horaMedida}" else "",
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
             // Sugerencia del semáforo de hoy
             val sugerido = if (global == "ROJA") "ROJA" else if (global == "AMARILLA") "AMARILLA" else "AMARILLA"
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -1073,6 +1166,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                 peticion("/api/alertas", cuerpo, u.token)
                             }
                             aviso = "Alerta elevada ($colorAlerta, evidencia $pesoSeleccionado). Esperando autorización del Vicerrector."
+                            notificar(contexto, "Solicitud enviada al Vicerrector", "Alerta elevada ($colorAlerta). Esperando autorización.", 1004)
                             tituloAlerta = ""
                             mensajeAlerta = ""
                             revSemaforo = false; revReportes = false; revOficiales = false; reporteSelId = null
@@ -1116,6 +1210,17 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 "El Vicerrector escribe la medida final y la hora. La alerta vale solo por hoy; mañana se eleva una nueva si corresponde.",
                 fontSize = 13.sp, color = Color.Gray
             )
+            val nPendVice = alertas.count { it.estado == "PENDIENTE_VICERRECTOR" }
+            if (nPendVice > 0) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1))
+                ) {
+                    Text("🔔 Tienes $nPendVice solicitud(es) pendiente(s) de autorización.", modifier = Modifier.padding(12.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF8D6E00))
+                }
+            } else {
+                Text("Sin solicitudes pendientes por ahora.", fontSize = 12.sp, color = Color.Gray)
+            }
         }
         if ((u.rol == "ADMIN_SEDE" || u.rol == "VICERRECTOR") && pestana == 2) {
             for (a in alertas.sortedWith(compareBy<Solicitud> { it.estado != "PENDIENTE_VICERRECTOR" }.thenByDescending { it.id })) {
@@ -1143,27 +1248,66 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                     label = { Text("Hora de inicio de la medida (ej: 17:00)") },
                                     modifier = Modifier.fillMaxWidth()
                                 )
+                                fun ejecutarAutorizacion() {
+                                    alcance.launch {
+                                        try {
+                                            withContext(Dispatchers.IO) {
+                                                peticion("/api/alertas/${a.id}/autorizar",
+                                                    JSONObject()
+                                                        .put("aprobar", true)
+                                                        .put("medida", medidaAlerta)
+                                                        .put("hora_medida", horaAlerta)
+                                                        .toString(), u.token)
+                                            }
+                                            aviso = "Alerta #${a.id} AUTORIZADA — ${medidaAlerta}" + if (!medidaAlerta.contains(horaAlerta)) " desde las $horaAlerta." else "."
+                                            notificar(contexto, "Alerta autorizada", "Alerta #${a.id}: $medidaAlerta", 1003)
+                                            medidaAlerta = ""; horaAlerta = ""
+                                            cargarTodo()
+                                        } catch (e: Exception) { error = "No se pudo autorizar: ${e.message}" }
+                                    }
+                                }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(
                                         enabled = medidaAlerta.isNotBlank() && horaAlerta.isNotBlank(),
                                         onClick = {
-                                            alcance.launch {
-                                                try {
-                                                    withContext(Dispatchers.IO) {
-                                                        peticion("/api/alertas/${a.id}/autorizar",
-                                                            JSONObject()
-                                                                .put("aprobar", true)
-                                                                .put("medida", medidaAlerta)
-                                                                .put("hora_medida", horaAlerta)
-                                                                .toString(), u.token)
+                                            val act = contexto as? Activity
+                                            if (act == null) {
+                                                error = "No se pudo autorizar: biometría no disponible en este equipo."
+                                            } else {
+                                                val executor = ContextCompat.getMainExecutor(act)
+                                                if (Build.VERSION.SDK_INT >= 28) {
+                                                    val builder = android.hardware.biometrics.BiometricPrompt.Builder(act)
+                                                        .setTitle("Autorizar alerta (Botón 2)")
+                                                        .setSubtitle("Confirma con tu huella, rostro o el PIN del equipo")
+                                                        .setConfirmationRequired(false)
+                                                        .setNegativeButton("Cancelar", executor) { _, _ -> error = "Autorización cancelada." }
+                                                    if (Build.VERSION.SDK_INT >= 30) {
+                                                        builder.setAllowedAuthenticators(
+                                                            android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                                                                android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                                                        )
                                                     }
-                                                    aviso = "Alerta #${a.id} AUTORIZADA — ${medidaAlerta}" + if (!medidaAlerta.contains(horaAlerta)) " desde las $horaAlerta." else "."
-                                                    medidaAlerta = ""; horaAlerta = ""
-                                                    cargarTodo()
-                                                } catch (e: Exception) { error = "No se pudo autorizar: ${e.message}" }
+                                                    val prompt = builder.build()
+                                                    prompt.authenticate(
+                                                        android.os.CancellationSignal(), executor,
+                                                        object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                                                            override fun onAuthenticationSucceeded(result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult?) {
+                                                                ejecutarAutorizacion()
+                                                            }
+                                                            override fun onAuthenticationError(code: Int, msg: CharSequence?) {
+                                                                error = "Autorización cancelada: $msg"
+                                                            }
+                                                            override fun onAuthenticationFailed() {
+                                                                // Intento no reconocido: el prompt sigue abierto.
+                                                            }
+                                                        }
+                                                    )
+                                                } else {
+                                                    error = "La biometría requiere Android 9 o superior en este equipo."
+                                                }
                                             }
                                         }
-                                    ) { Text("Autorizar (Botón 2)") }
+                                    ) { Text("Autorizar con huella (Botón 2)") }
                                     OutlinedButton(
                                         colors = ButtonDefaults.outlinedButtonColors(
                                             containerColor = Color(0xFFFDECEC), contentColor = Color(0xFF8E1616)

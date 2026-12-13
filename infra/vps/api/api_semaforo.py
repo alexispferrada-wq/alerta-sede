@@ -232,25 +232,31 @@ def difuminar_y_guardar(imagen_b64, detecciones, hash_foto):
 
 
 def crear_reporte(correo, cuerpo):
-    """Inserta un reporte. Si viene verificacion del Worker IA, la guarda y exige APROBADA para contar."""
+    """Inserta un reporte SOLO con foto verificada por IA (APROBADA).
+
+    Cierre QA 13-dic-2026: sin imagen_base64 o sin verificacion APROBADA
+    del Worker, el servidor rechaza (422). Ya no se aceptan reportes de
+    solo texto ni URLs externas: la unica imagen persistida es la copia
+    anonimizada (difuminada) generada en el VPS.
+    """
+    if not cuerpo.get("imagen_base64"):
+        return 422, {"error": "Alerta Sede determinó que el reporte debe venir con una foto tomada con la cámara: no es válido"}
     verif = cuerpo.get("verificacion") or {}
     ia_estado = {"APROBADA": "APROBADA", "EN_REVISION": "EN_REVISION", "RECHAZADA": "RECHAZADA"}.get(
         verif.get("veredicto"), "PENDIENTE"
     )
-    if ia_estado == "RECHAZADA":
-        return 422, {"error": f"Alerta Sede determinó que no es una foto válida: {verif.get('motivo')}"}
-    url_img = cuerpo.get("url_imagen_webp")
-    anonimizada = bool(cuerpo.get("imagen_anonimizada", False))
-    if cuerpo.get("imagen_base64"):
-        url_img = difuminar_y_guardar(
-            cuerpo["imagen_base64"], verif.get("detecciones"), verif.get("hash_sha256")
-        )
-        anonimizada = True  # solo se persiste la version difuminada
+    if ia_estado != "APROBADA":
+        motivo = verif.get("motivo") or "sin verificación IA aprobada"
+        return 422, {"error": f"Alerta Sede determinó que no es una foto válida: {motivo}"}
     lat, lng = cuerpo.get("latitud"), cuerpo.get("longitud")
     dist = distancia_m(lat, lng) if lat is not None and lng is not None else None
-    # Regla de distancia (decision del alumno): reporte sobre 9 km de la sede no se acepta.
+    # Regla de distancia ANTES de guardar: reporte sobre 9 km no se acepta ni se persiste.
     if dist is not None and dist > 9000:
         return 422, {"error": f"Alerta Sede determinó que el reporte está a {dist/1000:.1f} km de la sede (máximo 9 km): no es válido"}
+    url_img = difuminar_y_guardar(
+        cuerpo["imagen_base64"], verif.get("detecciones"), verif.get("hash_sha256")
+    )
+    anonimizada = True  # solo se persiste la version difuminada
     with conectar() as conn:
         with conn.cursor() as db:
             db.execute(
@@ -429,9 +435,11 @@ def parametros_actuales():
     }
 
 
-def autorizar_alerta(correo, sid, aprobar, medida=None, hora_medida=None):
+def autorizar_alerta(correo, sid, aprobar, medida=None, hora_medida=None, ip_origen=None):
     """Boton 2: solo VICERRECTOR (validado por el handler). Deja auditoria quien/cuando."""
     nuevo = "AUTORIZADA" if aprobar else "RECHAZADA"
+    snapshot = None
+    auditoria = None
     with conectar() as conn:
         with conn.cursor() as db:
             db.execute("SELECT estado, detalle_json FROM solicitudes_alerta WHERE id=%s", (sid,))
@@ -441,11 +449,23 @@ def autorizar_alerta(correo, sid, aprobar, medida=None, hora_medida=None):
             if fila[0] != "PENDIENTE_VICERRECTOR":
                 return 409, {"error": f"solicitud ya resuelta: {fila[0]}"}
             detalle = fila[1] if isinstance(fila[1], dict) else {}
-            snapshot = None
+            ahora_iso = datetime.now(timezone.utc).isoformat()
             if aprobar:
                 # Respaldo histórico: qué parámetros había al momento de autorizar.
                 snapshot = parametros_actuales()
                 detalle = {**detalle, "parametros_al_autorizar": snapshot}
+            # Sello de auditoría SHA-256 sobre la resolución (id, actor, instante, estado, medida/hora, nivel global).
+            nivel_global = (snapshot or {}).get("nivel_global", "")
+            cadena = f"{sid}|{correo}|{ahora_iso}|{nuevo}|{medida or ''}|{hora_medida or ''}|{nivel_global}"
+            sello = hashlib.sha256(cadena.encode("utf-8")).hexdigest()
+            auditoria = {
+                "hash_sha256": sello,
+                "resuelto_por": correo,
+                "resuelto_at": ahora_iso,
+                "estado": nuevo,
+                "ip_origen": ip_origen,
+            }
+            detalle = {**detalle, "auditoria": auditoria}
             db.execute(
                 """
                 UPDATE solicitudes_alerta
@@ -456,7 +476,7 @@ def autorizar_alerta(correo, sid, aprobar, medida=None, hora_medida=None):
                 (nuevo, correo, medida, hora_medida, Jsonb(detalle), sid),
             )
         conn.commit()
-    resp = {"id": sid, "estado": nuevo, "autorizada_por": correo, "medida": medida, "hora_medida": hora_medida}
+    resp = {"id": sid, "estado": nuevo, "autorizada_por": correo, "medida": medida, "hora_medida": hora_medida, "auditoria": auditoria}
     if snapshot is not None:
         resp["parametros_al_autorizar"] = snapshot
     return 200, resp
@@ -912,7 +932,8 @@ function render(d){
       const pa = a.detalle && a.detalle.parametros_al_autorizar;
       const cortos = {pilar1_lluvia:'P1 Lluvia', pilar2_protestas:'P2 Protestas', pilar3_accidentes:'P3 Accidentes', pilar4_alertas_oficiales:'P4 Oficiales', pilar5_reportes:'P5 Reportes'};
       const snap = pa ? '<br><small>Parámetros al autorizar ('+esc(fdate(pa.generado_at))+'): Global '+esc(pa.nivel_global)+' · ' + Object.entries(pa.pilares||{}).map(([k,v])=>esc(cortos[k]||k)+' '+esc(v.nivel)).join(' · ') + '</small>' : '';
-      return '<tr><td>'+a.id+'</td><td>'+esc(a.titulo)+'</td><td>'+chip(a.estado)+'</td><td>'+esc((a.medida||'—') + (a.hora_medida? ' · '+a.hora_medida:'')) + snap + '</td><td>'+esc(fdate(a.creada_at))+'</td></tr>';
+      const aud = a.detalle && a.detalle.auditoria && a.detalle.auditoria.hash_sha256 ? '<br><small>Sello SHA-256: '+esc(String(a.detalle.auditoria.hash_sha256).slice(0,16))+'…</small>' : '';
+      return '<tr><td>'+a.id+'</td><td>'+esc(a.titulo)+'</td><td>'+chip(a.estado)+'</td><td>'+esc((a.medida||'—') + (a.hora_medida? ' · '+a.hora_medida:'')) + snap + aud + '</td><td>'+esc(fdate(a.creada_at))+'</td></tr>';
     }).join('') + '</table>' : '<p>Sin alertas en la ventana.</p>';
 }
 async function cargar(){
@@ -1055,6 +1076,7 @@ class Handler(BaseHTTPRequestHandler):
                         bool(cuerpo.get("aprobar", True)),
                         medida=cuerpo.get("medida"),
                         hora_medida=cuerpo.get("hora_medida"),
+                        ip_origen=(self.headers.get("CF-Connecting-IP") or (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip() or (self.client_address[0] if self.client_address else None)),
                     )
                     self._json(codigo, resultado)
             elif self.path.startswith("/api/reportes/") and self.path.endswith("/votar"):
