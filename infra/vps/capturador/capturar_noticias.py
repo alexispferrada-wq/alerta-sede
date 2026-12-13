@@ -60,6 +60,13 @@ CREATE TABLE IF NOT EXISTS noticias (
     captured_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_noticias_publicado ON noticias (publicado_at DESC);
+-- Latido de la fuente: se actualiza en cada ciclo exitoso aunque no haya
+-- articulos nuevos. Sin esto, una hora sin novedades se confunde con caida.
+CREATE TABLE IF NOT EXISTS fuentes_estado (
+    nombre      TEXT PRIMARY KEY,
+    ultima_ok   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    detalle     TEXT
+);
 """
 
 
@@ -92,9 +99,11 @@ def ciclo(conn):
         db.execute(SCHEMA)
     conn.commit()
     total_nuevas = 0
+    consultas_ok = 0
     for consulta in CONSULTAS:
         try:
             root = fetch_rss(consulta)
+            consultas_ok += 1
         except Exception as exc:
             print(f"ERROR RSS {consulta}: {exc}", flush=True)
             continue
@@ -142,6 +151,18 @@ def ciclo(conn):
         conn.commit()
         total_nuevas += nuevas
         print(f"RSS '{consulta}': {nuevas} nuevas", flush=True)
+    # Latido: la fuente respondio (aunque haya 0 novedades). Esto evita el
+    # falso SIN_DATOS por falta de noticias nuevas en la ultima hora.
+    if consultas_ok:
+        with conn.cursor() as db:
+            db.execute(
+                """
+                INSERT INTO fuentes_estado (nombre, ultima_ok, detalle) VALUES ('noticias_rss', now(), %s)
+                ON CONFLICT (nombre) DO UPDATE SET ultima_ok=now(), detalle=EXCLUDED.detalle
+                """,
+                (f"ciclo_ok: {consultas_ok}/{len(CONSULTAS)} consultas, {total_nuevas} nuevas",),
+            )
+        conn.commit()
     print(f"OK ciclo noticias: {total_nuevas} nuevas en total", flush=True)
     return total_nuevas
 

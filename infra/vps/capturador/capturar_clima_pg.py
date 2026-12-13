@@ -82,6 +82,12 @@ CREATE TABLE IF NOT EXISTS noticias (
 );
 CREATE INDEX IF NOT EXISTS idx_noticias_publicado ON noticias (publicado_at DESC);
 
+CREATE TABLE IF NOT EXISTS fuentes_estado (
+    nombre      TEXT PRIMARY KEY,
+    ultima_ok   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    detalle     TEXT
+);
+
 CREATE TABLE IF NOT EXISTS evaluaciones_pilar2 (
     id                  BIGSERIAL PRIMARY KEY,
     evaluated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -402,6 +408,22 @@ def evaluar_y_guardar(conn, proj=(None, None, None)):
     return nivel, motivo
 
 
+def edad_fuente_noticias(conn):
+    """Edad (min) de la última respuesta exitosa de la fuente RSS.
+
+    Usa el latido `fuentes_estado` (se actualiza aunque no haya noticias
+    nuevas); si no existe, cae al último artículo capturado.
+    """
+    with conn.cursor() as db:
+        db.execute("SELECT EXTRACT(EPOCH FROM (now() - ultima_ok)) / 60.0 FROM fuentes_estado WHERE nombre='noticias_rss'")
+        fila = db.fetchone()
+        if fila and fila[0] is not None:
+            return float(fila[0])
+        db.execute("SELECT EXTRACT(EPOCH FROM (now() - MAX(captured_at))) / 60.0 FROM noticias")
+        fila = db.fetchone()
+        return float(fila[0]) if fila and fila[0] is not None else None
+
+
 def evaluar_pilar2_y_guardar(conn):
     """Evalúa el Pilar 2 con noticias recientes ya persistidas. Reportes (Pilar 5) aún no conectados."""
     with conn.cursor() as db:
@@ -416,6 +438,9 @@ def evaluar_pilar2_y_guardar(conn):
             (CONSULTAS_PROTESTA,),
         )
         noticias_recientes, edad_fuente = db.fetchone()
+        edad_latido = edad_fuente_noticias(conn)
+        if edad_latido is not None:
+            edad_fuente = edad_latido
         reportes_agrupados = conteo_agrupados(db, ["BARRICADA_PROTESTA", "METRO_CERRADO"])
         confirmacion_ops = False
         nivel, motivo = evaluar_pilar2(
@@ -446,6 +471,9 @@ def evaluar_pilar3_y_guardar(conn):
             (CONSULTAS_ACCIDENTE, CONSULTAS_ACCIDENTE),
         )
         noticias_recientes, medios_distintos, edad_fuente = db.fetchone()
+        edad_latido = edad_fuente_noticias(conn)
+        if edad_latido is not None:
+            edad_fuente = edad_latido
         reportes_agrupados = conteo_agrupados(db, ["ACCIDENTE_VESPUCIO"])
         confirmacion_ops = False
         nivel, motivo = evaluar_pilar3(

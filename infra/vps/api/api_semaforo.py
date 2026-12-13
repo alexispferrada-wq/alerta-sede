@@ -15,7 +15,11 @@ import json
 import math
 import os
 import time
+import unicodedata
+import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -482,6 +486,112 @@ def autorizar_alerta(correo, sid, aprobar, medida=None, hora_medida=None, ip_ori
     return 200, resp
 
 
+CONSULTAS_BUSQUEDA = [
+    "protesta Maipú", "manifestación Maipú", "corte Av. Pajaritos", "Metro Santiago Bueras cierre",
+    "accidente Vespucio Sur", "choque Pajaritos Maipú", "colisión Camino a Melipilla", "accidente Maipú tránsito",
+]
+# Hitos criticos a menos de ~3 km de INACAP Sede Maipu (-33.5098, -70.7574).
+# El RSS de Google News no trae coordenadas: el filtro <3 km es por hito conocido.
+HITOS_3KM = ["pajaritos", "santiago bueras", "metro bueras", "plaza de maipu", "plaza maipu", "maipu", "vespucio", "camino a melipilla"]
+EVENTOS_BUSQUEDA = [
+    "protesta", "manifestacion", "corte", "bloqueo", "desvio", "cierre", "interrupcion", "evacuacion",
+    "accidente", "choque", "colision", "pista cortada",
+]
+
+
+def _norm(texto):
+    nfkd = unicodedata.normalize("NFKD", texto or "")
+    return "".join(c for c in nfkd if not unicodedata.combining(c)).lower()
+
+
+def buscar_noticias_cerca():
+    """Busqueda manual bajo demanda (boton en la app): refresca el RSS ahora.
+
+    Inserta noticias nuevas (dedup por enlace), actualiza el latido de la
+    fuente y responde cuantas hay cerca de los hitos <3 km. El motor
+    (cada 5 min) reclasifica P2/P3 con el latido fresco.
+    """
+    with conectar() as conn:
+        with conn.cursor() as db:
+            db.execute(
+                """
+                CREATE TABLE IF NOT EXISTS noticias (
+                    id BIGSERIAL PRIMARY KEY, titulo TEXT NOT NULL, enlace TEXT NOT NULL UNIQUE,
+                    fuente TEXT, publicado_at TIMESTAMPTZ, consulta TEXT NOT NULL,
+                    match_lugar BOOLEAN NOT NULL DEFAULT FALSE, match_evento BOOLEAN NOT NULL DEFAULT FALSE,
+                    raw_json JSONB, captured_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                );
+                CREATE TABLE IF NOT EXISTS fuentes_estado (
+                    nombre TEXT PRIMARY KEY, ultima_ok TIMESTAMPTZ NOT NULL DEFAULT now(), detalle TEXT
+                );
+                """
+            )
+        conn.commit()
+    encontradas = 0
+    nuevas = 0
+    cerca = 0
+    consultas_ok = 0
+    with conectar() as conn:
+        for consulta in CONSULTAS_BUSQUEDA:
+            qs = urllib.parse.urlencode({"q": consulta, "hl": "es-CL", "gl": "CL", "ceid": "CL:es-419"})
+            req = urllib.request.Request(
+                f"https://news.google.com/rss/search?{qs}",
+                headers={"User-Agent": "AlertaSede-Capturador/1.0"},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    root = ET.fromstring(r.read())
+                consultas_ok += 1
+            except Exception:
+                continue
+            for item in root.findall(".//item"):
+                titulo = (item.findtext("title") or "").strip()
+                enlace = (item.findtext("link") or "").strip()
+                if not titulo or not enlace:
+                    continue
+                encontradas += 1
+                tnorm = _norm(titulo)
+                match_lugar = any(k in tnorm for k in HITOS_3KM)
+                match_evento = any(k in tnorm for k in EVENTOS_BUSQUEDA)
+                if match_lugar:
+                    cerca += 1
+                try:
+                    publicado = parsedate_to_datetime(item.findtext("pubDate") or "")
+                    if publicado is not None and publicado.tzinfo is None:
+                        publicado = publicado.replace(tzinfo=timezone.utc)
+                except Exception:
+                    publicado = None
+                raw = {"title": titulo, "link": enlace, "pubDate": item.findtext("pubDate"),
+                       "description": item.findtext("description"), "source": item.findtext("source")}
+                with conn.cursor() as db:
+                    cur = db.execute(
+                        """
+                        INSERT INTO noticias (titulo, enlace, fuente, publicado_at, consulta, match_lugar, match_evento, raw_json)
+                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (enlace) DO NOTHING
+                        """,
+                        (titulo, enlace, item.findtext("source"), publicado, consulta, match_lugar, match_evento, Jsonb(raw)),
+                    )
+                    nuevas += cur.rowcount
+            conn.commit()
+        if consultas_ok:
+            with conn.cursor() as db:
+                db.execute(
+                    """
+                    INSERT INTO fuentes_estado (nombre, ultima_ok, detalle) VALUES ('noticias_rss', now(), %s)
+                    ON CONFLICT (nombre) DO UPDATE SET ultima_ok=now(), detalle=EXCLUDED.detalle
+                    """,
+                    (f"busqueda manual: {consultas_ok}/{len(CONSULTAS_BUSQUEDA)} consultas, {nuevas} nuevas, {cerca} cerca <3km",),
+                )
+            conn.commit()
+    return {
+        "consultas_ok": consultas_ok,
+        "encontradas": encontradas,
+        "nuevas": nuevas,
+        "cerca_km": cerca,
+        "actualizado_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 def crear_senapred_manual(correo, cuerpo):
     """Ingreso manual validado de Operaciones (fuente SENAPRED_MANUAL que ya lee el motor P4)."""
     nivel = (cuerpo.get("nivel") or "").upper()
@@ -782,7 +892,7 @@ const NOMBRES = { pilar1:'1 · Lluvia', pilar2:'2 · Protestas', pilar3:'3 · Ac
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fdate(x){ if(!x) return '—'; const d=new Date(x); return isNaN(d)? String(x) : d.toLocaleString('es-CL'); }
 function num(v,dec){ return (v==null||isNaN(v)) ? '—' : Number(v).toFixed(dec==null?1:dec); }
-function chip(v){ return '<span class="chip '+esc(v)+'">'+esc(v)+'</span>'; }
+function chip(v){ const lbl = v==='SIN_DATOS' ? 'EN ESPERA' : v; return '<span class="chip '+esc(v)+'">'+esc(lbl)+'</span>'; }
 function ajustar(canvas){
   const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
   canvas.width = Math.max(300, Math.round(r.width*dpr));
@@ -879,7 +989,7 @@ function detallePilar(k,p){
   }
   return '<div class="pilar-card '+cls+'"><h3>'+esc(CLAVES[k])+' '+chip(n)+'</h3>'
     + '<div class="metrics">'+mets+'</div>'
-    + '<div class="porque"><b>Por qué está en '+esc(n)+':</b> '+esc(porque)+'</div>'
+    + '<div class="porque"><b>Por qué está en '+esc(n==='SIN_DATOS'?'EN ESPERA':n)+':</b> '+esc(porque)+'</div>'
     + '<p style="font-size:13px; margin:8px 0 2px;"><b>Motivo del motor:</b> '+esc(p.motivo)+'</p>'
     + '<div class="umbral">'+esc(umbral)+'</div>'
     + '<small style="color:#66788f">Actualizado: '+esc(fdate(p.evaluated_at))+'</small></div>';
@@ -887,7 +997,7 @@ function detallePilar(k,p){
 function render(d){
   ULTIMO = d;
   const sema = d.semaforo || {}, g = sema.nivel_global || 'SIN_DATOS';
-  const gn = document.getElementById('globalNivel'); gn.textContent = g; gn.className = 'chip ' + g;
+  const gn = document.getElementById('globalNivel'); gn.textContent = (g==='SIN_DATOS'?'EN ESPERA':g); gn.className = 'chip ' + g;
   const pilares = sema.pilares || {};
   let manda='', mejor=-1;
   const orden = {ROJA:3, AMARILLA:2, SIN_DATOS:1, VERDE:0};
@@ -1054,6 +1164,14 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     codigo, resultado = crear_alerta(correo, cuerpo)
                     self._json(codigo, resultado)
+            elif self.path == "/api/noticias/buscar":
+                correo = usuario_desde_token(self.headers.get("Authorization", ""))
+                if correo is None:
+                    self._json(401, {"error": "token invalido o ausente"})
+                elif rol_de(correo) != "ADMIN_SEDE":
+                    self._json(403, {"error": "solo Operaciones (Admin) puede buscar noticias bajo demanda"})
+                else:
+                    self._json(200, buscar_noticias_cerca())
             elif self.path == "/api/oficiales/senapred":
                 correo = usuario_desde_token(self.headers.get("Authorization", ""))
                 if correo is None:

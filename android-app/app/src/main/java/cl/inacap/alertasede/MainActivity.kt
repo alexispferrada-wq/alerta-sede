@@ -99,6 +99,9 @@ fun ordenNivel(nivel: String): Int = when (nivel) {
     "SIN_DATOS" -> 1
     else -> 0
 }
+
+/** Etiqueta visible: "Sin datos" de la regla se muestra como EN ESPERA (fuente en espera, no se afirma Verde). */
+fun etiquetaNivel(nivel: String): String = if (nivel == "SIN_DATOS") "EN ESPERA" else nivel
 data class Usuario(val correo: String, val nombre: String, val rol: String, val token: String)
 data class Reporte(
     val id: Int, val categoria: String, val zona: String, val autor: String,
@@ -148,10 +151,10 @@ fun notificar(ctx: Context, titulo: String, texto: String, idNotif: Int) {
     }
 }
 
-fun peticion(ruta: String, cuerpo: String? = null, token: String? = null): String {
+fun peticion(ruta: String, cuerpo: String? = null, token: String? = null, timeoutMs: Int = 20000): String {
     val conexion = URL(BASE_URL + ruta).openConnection() as HttpURLConnection
     conexion.connectTimeout = 8000
-    conexion.readTimeout = 20000
+    conexion.readTimeout = timeoutMs
     if (token != null) conexion.setRequestProperty("Authorization", "Bearer $token")
     if (cuerpo != null) {
         conexion.requestMethod = "POST"
@@ -544,6 +547,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var horaAlerta by remember { mutableStateOf("") }
     var colorAlerta by remember { mutableStateOf("ROJA") }
     var pilarSel by remember { mutableStateOf<String?>(null) }
+    var buscandoNoticias by remember { mutableStateOf(false) }
     var pendientesPrev by remember { mutableStateOf<Int?>(null) }
     var autorizadaPrevId by remember { mutableStateOf<Int?>(null) }
     var analizandoFoto by remember { mutableStateOf(false) }
@@ -740,11 +744,34 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth().background(colorNivel(global)).padding(18.dp)
             ) {
                 Text("NIVEL GLOBAL", color = Color.White, fontSize = 13.sp)
-                Text(global, color = Color.White, fontSize = 34.sp)
-                Text("Toca para ver por qué está en $global", color = Color.White, fontSize = 12.sp)
+                Text(etiquetaNivel(global), color = Color.White, fontSize = 34.sp)
+                Text("Toca para ver por qué está en ${etiquetaNivel(global)}", color = Color.White, fontSize = 12.sp)
             }
         }
         Button(onClick = { cargarTodo() }, modifier = Modifier.fillMaxWidth()) { Text("Actualizar") }
+        if (u.rol == "ADMIN_SEDE") {
+            OutlinedButton(
+                enabled = !buscandoNoticias,
+                onClick = {
+                    buscandoNoticias = true
+                    alcance.launch {
+                        try {
+                            val respTxt = withContext(Dispatchers.IO) {
+                                peticion("/api/noticias/buscar", JSONObject().put("forzar", true).toString(), u.token, 90000)
+                            }
+                            val r = JSONObject(respTxt)
+                            aviso = "Búsqueda <3 km lista: ${r.optInt("nuevas")} noticias nuevas (${r.optInt("cerca_km")} cerca de hitos críticos). Semáforo actualizado."
+                            cargarTodo()
+                        } catch (e: Exception) {
+                            error = "No se pudo buscar noticias: ${e.message}"
+                        }
+                        buscandoNoticias = false
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(if (buscandoNoticias) "Buscando noticias cerca de la sede…" else "🔍 Buscar noticias e incidencias < 3 km") }
+            Text("Refresca ahora las fuentes de Protestas/Accidentes por hitos críticos (Pajaritos, Metro Bueras, Vespucio).", fontSize = 11.sp, color = Color.Gray)
+        }
 
         val sel = pilares.firstOrNull { it.nombre == pilarSel }
             ?: pilares.maxByOrNull { ordenNivel(it.nivel) }
@@ -762,11 +789,11 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        if (sel.nivel == global) "¿Por qué está en $global? — manda ${sel.nombre}"
+                        if (sel.nivel == global) "¿Por qué está en ${etiquetaNivel(global)}? — manda ${sel.nombre}"
                         else "Detalle de ${sel.nombre} (el global sigue en $global)",
                         fontSize = 15.sp, fontWeight = FontWeight.Bold
                     )
-                    Text("${sel.nombre} · ${sel.nivel}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colorNivel(sel.nivel))
+                    Text("${sel.nombre} · ${etiquetaNivel(sel.nivel)}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colorNivel(sel.nivel))
                     Text(sel.motivo, fontSize = 14.sp)
                     if (sel.detalle.isNotEmpty()) Text(sel.detalle, fontSize = 12.sp, color = Color.Gray)
                     if (sel.hora.isNotEmpty()) Text(sel.hora, fontSize = 11.sp, color = Color.Gray)
@@ -787,7 +814,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(pilar.nombre, fontSize = 17.sp, fontWeight = if (esSel) FontWeight.Bold else FontWeight.Normal)
                         Text(
-                            pilar.nivel, color = Color.White,
+                            etiquetaNivel(pilar.nivel), color = Color.White,
                             modifier = Modifier.background(colorNivel(pilar.nivel), RoundedCornerShape(8.dp))
                                 .padding(horizontal = 10.dp, vertical = 3.dp)
                         )
