@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -102,6 +103,40 @@ fun peticionAbsoluta(url: String, cuerpo: String): String {
     conexion.disconnect()
     if (codigo >= 400) throw IllegalStateException("HTTP $codigo: $texto")
     return texto
+}
+
+/** Descarga los bytes de la foto anonimizada guardada en el VPS para un reporte. */
+fun peticionBytes(ruta: String): ByteArray {
+    val conexion = URL(BASE_URL + ruta).openConnection() as HttpURLConnection
+    conexion.connectTimeout = 8000
+    conexion.readTimeout = 20000
+    val codigo = conexion.responseCode
+    val bytes = (if (codigo < 400) conexion.inputStream else conexion.errorStream).readBytes()
+    conexion.disconnect()
+    if (codigo >= 400) throw IllegalStateException("HTTP $codigo")
+    return bytes
+}
+
+@Composable
+fun FotoReporte(reporteId: Int) {
+    var bmp by remember(reporteId) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(reporteId) {
+        try {
+            withContext(Dispatchers.IO) {
+                val bytes = peticionBytes("/api/reportes/$reporteId/imagen")
+                bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            }
+        } catch (e: Exception) {
+            bmp = null // reporte de solo texto: sin foto, no se muestra nada
+        }
+    }
+    if (bmp != null) {
+        Image(
+            bitmap = bmp!!.asImageBitmap(),
+            contentDescription = "Foto anonimizada del reporte",
+            modifier = Modifier.fillMaxWidth().height(180.dp).padding(top = 8.dp)
+        )
+    }
 }
 
 suspend fun loginApi(correo: String, clave: String): Usuario = withContext(Dispatchers.IO) {
@@ -391,6 +426,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text("#${r.id} · ${r.categoria} · ${r.zona}", fontSize = 15.sp)
                     Text(r.descripcion, fontSize = 13.sp)
+                    FotoReporte(r.id)
                     Text("Autor: ${r.autor} · IA: ${r.ia} · Estado: ${r.estado}", fontSize = 12.sp, color = Color.Gray)
                     Text("Confirmaciones: ${r.votos}", fontSize = 13.sp)
                     if (r.autor != u.correo && r.estado != "DESCARTADO") {
