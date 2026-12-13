@@ -17,6 +17,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,9 +42,11 @@ import java.net.URL
 
 // La app NO calcula reglas: solo muestra lo que el servidor ya evaluó.
 // En el emulador se usa 127.0.0.1 + `adb reverse tcp:8091` (Mac -> túnel SSH -> VPS).
-private const val API_URL = "http://127.0.0.1:8091/api/semaforo"
+private const val BASE_URL = "http://127.0.0.1:8091"
+private const val API_URL = "$BASE_URL/api/semaforo"
 
 data class Pilar(val nombre: String, val nivel: String, val motivo: String, val hora: String)
+data class Usuario(val correo: String, val nombre: String, val rol: String, val token: String)
 
 fun colorNivel(nivel: String): Color = when (nivel) {
     "VERDE" -> Color(0xFF1B7A3D)
@@ -51,13 +55,39 @@ fun colorNivel(nivel: String): Color = when (nivel) {
     else -> Color(0xFF78909C) // SIN_DATOS
 }
 
-suspend fun cargarSemaforo(): Pair<String, List<Pilar>> = withContext(Dispatchers.IO) {
-    val conexion = URL(API_URL).openConnection() as HttpURLConnection
+fun peticion(ruta: String, cuerpo: String? = null, token: String? = null): String {
+    val conexion = URL(BASE_URL + ruta).openConnection() as HttpURLConnection
     conexion.connectTimeout = 8000
-    conexion.readTimeout = 12000
-    val texto = conexion.inputStream.bufferedReader().use { it.readText() }
+    conexion.readTimeout = 15000
+    if (cuerpo != null) {
+        conexion.requestMethod = "POST"
+        conexion.doOutput = true
+        conexion.setRequestProperty("Content-Type", "application/json")
+        conexion.outputStream.use { it.write(cuerpo.toByteArray()) }
+    }
+    if (token != null) conexion.setRequestProperty("Authorization", "Bearer $token")
+    val codigo = conexion.responseCode
+    val texto = (if (codigo < 400) conexion.inputStream else conexion.errorStream)
+        .bufferedReader().use { it.readText() }
     conexion.disconnect()
-    val raiz = JSONObject(texto)
+    if (codigo >= 400) throw IllegalStateException("HTTP $codigo: $texto")
+    return texto
+}
+
+suspend fun loginApi(correo: String, clave: String): Usuario = withContext(Dispatchers.IO) {
+    val cuerpo = JSONObject().put("correo", correo).put("clave", clave).toString()
+    val raiz = JSONObject(peticion("/api/auth/login", cuerpo))
+    val u = raiz.getJSONObject("usuario")
+    Usuario(
+        correo = u.getString("correo"),
+        nombre = u.getString("nombre"),
+        rol = u.getString("rol"),
+        token = raiz.getString("token")
+    )
+}
+
+suspend fun cargarSemaforo(): Pair<String, List<Pilar>> = withContext(Dispatchers.IO) {
+    val raiz = JSONObject(peticion("/api/semaforo"))
     val nombres = mapOf(
         "pilar1_lluvia" to "1 · Lluvia",
         "pilar2_protestas" to "2 · Protestas",
@@ -99,6 +129,10 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun PantallaSemaforo(modifier: Modifier = Modifier) {
+    var usuario by remember { mutableStateOf<Usuario?>(null) }
+    var correo by remember { mutableStateOf("alumno1@correoinacap.cl") }
+    var clave by remember { mutableStateOf("demo1234") }
+    var errorLogin by remember { mutableStateOf<String?>(null) }
     var global by remember { mutableStateOf("CARGANDO") }
     var pilares by remember { mutableStateOf<List<Pilar>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -117,7 +151,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(Unit) { cargar() }
+    LaunchedEffect(usuario) { if (usuario != null) cargar() }
 
     Column(
         modifier = modifier
@@ -127,6 +161,51 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Alerta Sede · Maipú", fontSize = 26.sp, style = MaterialTheme.typography.headlineMedium)
+
+        if (usuario == null) {
+            Text("Ingreso con cuenta demo institucional", fontSize = 14.sp, color = Color.Gray)
+            OutlinedTextField(
+                value = correo, onValueChange = { correo = it },
+                label = { Text("Correo @correoinacap.cl") }, modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = clave, onValueChange = { clave = it },
+                label = { Text("Clave demo") }, modifier = Modifier.fillMaxWidth()
+            )
+            if (errorLogin != null) Text(errorLogin!!, color = Color(0xFFC62828))
+            Button(
+                onClick = {
+                    alcance.launch {
+                        errorLogin = null
+                        try {
+                            usuario = loginApi(correo.trim(), clave)
+                        } catch (e: Exception) {
+                            errorLogin = "No se pudo ingresar: ${e.message}"
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Entrar") }
+            Text(
+                "Cuentas demo: alumno1…alumno5@, admin@ y vicerrector@correoinacap.cl · clave demo1234",
+                fontSize = 12.sp, color = Color.Gray
+            )
+            return@Column
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text(usuario!!.correo, fontSize = 14.sp)
+                Text("Rol: ${usuario!!.rol}", fontSize = 12.sp, color = Color.Gray)
+            }
+            OutlinedButton(onClick = { usuario = null; pilares = emptyList(); global = "CARGANDO" }) {
+                Text("Cerrar sesión")
+            }
+        }
+
         Text("Semáforo en vivo desde el servidor", fontSize = 14.sp, color = Color.Gray)
 
         Card(modifier = Modifier.fillMaxWidth()) {
