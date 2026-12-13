@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -510,7 +511,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Alerta Sede · Maipú", fontSize = 14.sp, style = MaterialTheme.typography.headlineSmall)
+        if (!(usuario?.rol == "ESTUDIANTE" && pantallaReporte)) {
+            Text("Alerta Sede · Maipú", fontSize = 14.sp, style = MaterialTheme.typography.headlineSmall)
+        }
 
         if (usuario == null) {
             Text("Ingreso con cuenta demo institucional", fontSize = 14.sp, color = Color.Gray)
@@ -541,12 +544,14 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         }
 
         val u = usuario!!
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Column {
-                Text(u.correo, fontSize = 12.sp)
-                Text("Rol: ${u.rol}", fontSize = 10.sp, color = Color.Gray)
+        if (!(u.rol == "ESTUDIANTE" && pantallaReporte)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Column {
+                    Text(u.correo, fontSize = 12.sp)
+                    Text("Rol: ${u.rol}", fontSize = 10.sp, color = Color.Gray)
+                }
+                // Cerrar sesion vive en la franja superior, con contraste.
             }
-            // Cerrar sesion se movio a la franja superior (abajo), con contraste.
         }
 
         // (La franja INTERFAZ EMULADA vive arriba de esta columna, a todo el ancho.)
@@ -627,16 +632,29 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             HomeInacap(onAlerta = { pantallaReporte = true })
             return@Column
         }
-        if (u.rol == "ESTUDIANTE" || pestana == 1) {
-            Text(if (u.rol == "ESTUDIANTE") "Subir reporte" else "Reportes de la comunidad", fontSize = 20.sp)
+        if (u.rol == "ESTUDIANTE" && pantallaReporte) {
+            Row(
+                modifier = Modifier.fillMaxWidth().background(Color.Black)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Text(
+                    "←", color = Color.White, fontSize = 20.sp,
+                    modifier = Modifier.clickable { pantallaReporte = false }.padding(6.dp)
+                )
+                Text("APP INACAP", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text("🚨", fontSize = 18.sp)
+            }
+            Text("Alertar incidencia", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Cuéntanos qué pasa. Alerta Sede verifica la foto antes de enviarla.",
+                fontSize = 12.sp, color = Color.Gray
+            )
+        } else if (u.rol != "ESTUDIANTE" && pestana == 1) {
+            Text("Reportes de la comunidad", fontSize = 20.sp)
         }
         if (u.rol == "ESTUDIANTE" && pantallaReporte) {
-            OutlinedButton(
-                onClick = { pantallaReporte = false },
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color(0xFFEEF3FA), contentColor = Color(0xFF1C1B1F)
-                )
-            ) { Text("← Volver al inicio") }
             Text("Categoría:", fontSize = 13.sp, color = Color.Gray)
             Row(
                 modifier = Modifier.fillMaxWidth(),
