@@ -43,22 +43,26 @@ import java.net.URL
 // La app NO calcula reglas: solo muestra lo que el servidor ya evaluó.
 // En el emulador se usa 127.0.0.1 + `adb reverse tcp:8091` (Mac -> túnel SSH -> VPS).
 private const val BASE_URL = "http://127.0.0.1:8091"
-private const val API_URL = "$BASE_URL/api/semaforo"
 
 data class Pilar(val nombre: String, val nivel: String, val motivo: String, val hora: String)
 data class Usuario(val correo: String, val nombre: String, val rol: String, val token: String)
+data class Reporte(
+    val id: Int, val categoria: String, val zona: String, val autor: String,
+    val descripcion: String, val votos: Int, val estado: String, val ia: String
+)
+data class Solicitud(val id: Int, val titulo: String, val estado: String, val creadoPor: String)
 
 fun colorNivel(nivel: String): Color = when (nivel) {
     "VERDE" -> Color(0xFF1B7A3D)
     "AMARILLA" -> Color(0xFFE6A817)
     "ROJA" -> Color(0xFFC62828)
-    else -> Color(0xFF78909C) // SIN_DATOS
+    else -> Color(0xFF78909C) // SIN_DATOS / CARGANDO
 }
 
 fun peticion(ruta: String, cuerpo: String? = null, token: String? = null): String {
     val conexion = URL(BASE_URL + ruta).openConnection() as HttpURLConnection
     conexion.connectTimeout = 8000
-    conexion.readTimeout = 15000
+    conexion.readTimeout = 20000
     if (cuerpo != null) {
         conexion.requestMethod = "POST"
         conexion.doOutput = true
@@ -78,12 +82,7 @@ suspend fun loginApi(correo: String, clave: String): Usuario = withContext(Dispa
     val cuerpo = JSONObject().put("correo", correo).put("clave", clave).toString()
     val raiz = JSONObject(peticion("/api/auth/login", cuerpo))
     val u = raiz.getJSONObject("usuario")
-    Usuario(
-        correo = u.getString("correo"),
-        nombre = u.getString("nombre"),
-        rol = u.getString("rol"),
-        token = raiz.getString("token")
-    )
+    Usuario(u.getString("correo"), u.getString("nombre"), u.getString("rol"), raiz.getString("token"))
 }
 
 suspend fun cargarSemaforo(): Pair<String, List<Pilar>> = withContext(Dispatchers.IO) {
@@ -113,6 +112,26 @@ suspend fun cargarSemaforo(): Pair<String, List<Pilar>> = withContext(Dispatcher
     raiz.optString("nivel_global", "SIN_DATOS") to pilares
 }
 
+suspend fun cargarReportes(): List<Reporte> = withContext(Dispatchers.IO) {
+    val arr = JSONObject(peticion("/api/reportes")).getJSONArray("reportes")
+    List(arr.length()) { i ->
+        val r = arr.getJSONObject(i)
+        Reporte(
+            r.getInt("id"), r.getString("categoria"), r.getString("zona_critica"),
+            r.getString("usuario_alias"), r.getString("descripcion"),
+            r.getInt("votos_confirmacion"), r.getString("estado"), r.getString("ia_estado")
+        )
+    }
+}
+
+suspend fun cargarAlertas(): List<Solicitud> = withContext(Dispatchers.IO) {
+    val arr = JSONObject(peticion("/api/alertas")).getJSONArray("alertas")
+    List(arr.length()) { i ->
+        val a = arr.getJSONObject(i)
+        Solicitud(a.getInt("id"), a.getString("titulo"), a.getString("estado"), a.getString("creado_por"))
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -135,23 +154,31 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var errorLogin by remember { mutableStateOf<String?>(null) }
     var global by remember { mutableStateOf("CARGANDO") }
     var pilares by remember { mutableStateOf<List<Pilar>>(emptyList()) }
+    var reportes by remember { mutableStateOf<List<Reporte>>(emptyList()) }
+    var alertas by remember { mutableStateOf<List<Solicitud>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
+    var aviso by remember { mutableStateOf<String?>(null) }
+    var categoria by remember { mutableStateOf("BARRICADA_PROTESTA") }
+    var zona by remember { mutableStateOf("PAJARITOS") }
+    var descripcion by remember { mutableStateOf("") }
+    var tituloAlerta by remember { mutableStateOf("") }
+    var mensajeAlerta by remember { mutableStateOf("") }
     val alcance = rememberCoroutineScope()
 
-    fun cargar() {
+    fun cargarTodo() {
         alcance.launch {
             error = null
             try {
-                val (g, lista) = cargarSemaforo()
-                global = g
-                pilares = lista
+                val (g, lista) = cargarSemaforo(); global = g; pilares = lista
+                reportes = cargarReportes()
+                alertas = cargarAlertas()
             } catch (e: Exception) {
                 error = "Sin conexión con la API: ${e.message}"
             }
         }
     }
 
-    LaunchedEffect(usuario) { if (usuario != null) cargar() }
+    LaunchedEffect(usuario) { if (usuario != null) cargarTodo() }
 
     Column(
         modifier = modifier
@@ -177,11 +204,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 onClick = {
                     alcance.launch {
                         errorLogin = null
-                        try {
-                            usuario = loginApi(correo.trim(), clave)
-                        } catch (e: Exception) {
-                            errorLogin = "No se pudo ingresar: ${e.message}"
-                        }
+                        try { usuario = loginApi(correo.trim(), clave) }
+                        catch (e: Exception) { errorLogin = "No se pudo ingresar: ${e.message}" }
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
@@ -193,61 +217,197 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             return@Column
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+        val u = usuario!!
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
-                Text(usuario!!.correo, fontSize = 14.sp)
-                Text("Rol: ${usuario!!.rol}", fontSize = 12.sp, color = Color.Gray)
+                Text(u.correo, fontSize = 14.sp)
+                Text("Rol: ${u.rol}", fontSize = 12.sp, color = Color.Gray)
             }
-            OutlinedButton(onClick = { usuario = null; pilares = emptyList(); global = "CARGANDO" }) {
+            OutlinedButton(onClick = { usuario = null; pilares = emptyList(); reportes = emptyList(); global = "CARGANDO" }) {
                 Text("Cerrar sesión")
             }
         }
 
         Text("Semáforo en vivo desde el servidor", fontSize = 14.sp, color = Color.Gray)
-
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(colorNivel(global))
-                    .padding(18.dp)
+                modifier = Modifier.fillMaxWidth().background(colorNivel(global)).padding(18.dp)
             ) {
                 Text("NIVEL GLOBAL", color = Color.White, fontSize = 13.sp)
                 Text(global, color = Color.White, fontSize = 34.sp)
             }
         }
-
-        Button(onClick = { cargar() }, modifier = Modifier.fillMaxWidth()) {
-            Text("Actualizar")
-        }
-
-        if (error != null) {
-            Text(error!!, color = Color(0xFFC62828))
-            Text("Revisa que el túnel SSH (puerto 8091) esté activo en el Mac.", fontSize = 13.sp)
-        }
+        Button(onClick = { cargarTodo() }, modifier = Modifier.fillMaxWidth()) { Text("Actualizar") }
+        if (error != null) Text(error!!, color = Color(0xFFC62828))
+        if (aviso != null) Text(aviso!!, color = Color(0xFF1B7A3D))
 
         for (pilar in pilares) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(pilar.nombre, fontSize = 17.sp)
                         Text(
-                            pilar.nivel,
-                            color = Color.White,
-                            modifier = Modifier
-                                .background(colorNivel(pilar.nivel), RoundedCornerShape(8.dp))
+                            pilar.nivel, color = Color.White,
+                            modifier = Modifier.background(colorNivel(pilar.nivel), RoundedCornerShape(8.dp))
                                 .padding(horizontal = 10.dp, vertical = 3.dp)
                         )
                     }
                     Text(pilar.motivo, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
-                    if (pilar.hora.isNotEmpty()) {
-                        Text(pilar.hora, fontSize = 11.sp, color = Color.Gray)
+                    if (pilar.hora.isNotEmpty()) Text(pilar.hora, fontSize = 11.sp, color = Color.Gray)
+                }
+            }
+        }
+
+        // ---------- Reportes: visibles para todos; votar/crear segun rol ----------
+        Text("Reportes de la comunidad", fontSize = 20.sp)
+        if (u.rol == "ESTUDIANTE") {
+            Text("Categoría:", fontSize = 13.sp, color = Color.Gray)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (cat in listOf("BARRICADA_PROTESTA", "ACCIDENTE_VESPUCIO", "ANEGAMIENTO")) {
+                    OutlinedButton(onClick = { categoria = cat }) {
+                        Text(if (categoria == cat) "● $cat" else cat, fontSize = 10.sp)
+                    }
+                }
+            }
+            OutlinedTextField(value = zona, onValueChange = { zona = it },
+                label = { Text("Zona crítica") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = descripcion, onValueChange = { descripcion = it },
+                label = { Text("Descripción del incidente") }, modifier = Modifier.fillMaxWidth())
+            Button(
+                onClick = {
+                    alcance.launch {
+                        try {
+                            withContext(Dispatchers.IO) {
+                                val cuerpo = JSONObject()
+                                    .put("categoria", categoria)
+                                    .put("descripcion", descripcion)
+                                    .put("zona_critica", zona.uppercase())
+                                    .put("latitud", -33.5167).put("longitud", -70.7633)
+                                    .toString()
+                                peticion("/api/reportes", cuerpo, u.token)
+                            }
+                            aviso = "Reporte enviado. Queda EN_VALIDACION (IA: PENDIENTE)."
+                            descripcion = ""
+                            cargarTodo()
+                        } catch (e: Exception) { error = "No se pudo enviar: ${e.message}" }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Enviar reporte") }
+        }
+
+        for (r in reportes) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text("#${r.id} · ${r.categoria} · ${r.zona}", fontSize = 15.sp)
+                    Text(r.descripcion, fontSize = 13.sp)
+                    Text("Autor: ${r.autor} · IA: ${r.ia} · Estado: ${r.estado}", fontSize = 12.sp, color = Color.Gray)
+                    Text("Confirmaciones: ${r.votos}", fontSize = 13.sp)
+                    if (r.autor != u.correo && r.estado != "DESCARTADO") {
+                        OutlinedButton(
+                            onClick = {
+                                alcance.launch {
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            peticion("/api/reportes/${r.id}/votar",
+                                                JSONObject().put("voto", 1).toString(), u.token)
+                                        }
+                                        aviso = "Voto registrado en el reporte #${r.id}."
+                                        cargarTodo()
+                                    } catch (e: Exception) { error = "No se pudo votar: ${e.message}" }
+                                }
+                            }
+                        ) { Text("Confirmar (+1)") }
+                    }
+                }
+            }
+        }
+
+        // ---------- Panel Admin: Botón 1 + SENAPRED manual ----------
+        if (u.rol == "ADMIN_SEDE") {
+            Text("Panel Administrador (Botón 1)", fontSize = 20.sp)
+            OutlinedTextField(value = tituloAlerta, onValueChange = { tituloAlerta = it },
+                label = { Text("Título de la alerta") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = mensajeAlerta, onValueChange = { mensajeAlerta = it },
+                label = { Text("Mensaje") }, modifier = Modifier.fillMaxWidth())
+            Button(
+                onClick = {
+                    alcance.launch {
+                        try {
+                            withContext(Dispatchers.IO) {
+                                val cuerpo = JSONObject().put("titulo", tituloAlerta).put("mensaje", mensajeAlerta).toString()
+                                peticion("/api/alertas", cuerpo, u.token)
+                            }
+                            aviso = "Alerta elevada. Esperando autorización del Vicerrector."
+                            cargarTodo()
+                        } catch (e: Exception) { error = "No se pudo elevar: ${e.message}" }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Elevar alerta (Botón 1)") }
+
+            Text("SENAPRED manual (Operaciones):", fontSize = 14.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (nivel in listOf("AMARILLA", "ROJA", "NINGUNA")) {
+                    OutlinedButton(
+                        onClick = {
+                            alcance.launch {
+                                try {
+                                    withContext(Dispatchers.IO) {
+                                        peticion("/api/oficiales/senapred",
+                                            JSONObject().put("nivel", nivel).toString(), u.token)
+                                    }
+                                    aviso = "SENAPRED manual registrado: $nivel."
+                                } catch (e: Exception) { error = "No se pudo registrar: ${e.message}" }
+                            }
+                        }
+                    ) { Text(nivel, fontSize = 12.sp) }
+                }
+            }
+        }
+
+        // ---------- Panel Vicerrector: Botón 2 ----------
+        if (u.rol == "VICERRECTOR") {
+            Text("Solicitudes para autorizar (Botón 2)", fontSize = 20.sp)
+        }
+        if (u.rol == "ADMIN_SEDE" || u.rol == "VICERRECTOR") {
+            for (a in alertas) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Text("#${a.id} · ${a.titulo}", fontSize = 15.sp)
+                        Text("Estado: ${a.estado} · Creada por: ${a.creadoPor}", fontSize = 12.sp, color = Color.Gray)
+                        if (u.rol == "VICERRECTOR" && a.estado == "PENDIENTE_VICERRECTOR") {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = {
+                                        alcance.launch {
+                                            try {
+                                                withContext(Dispatchers.IO) {
+                                                    peticion("/api/alertas/${a.id}/autorizar",
+                                                        JSONObject().put("aprobar", true).toString(), u.token)
+                                                }
+                                                aviso = "Alerta #${a.id} AUTORIZADA."
+                                                cargarTodo()
+                                            } catch (e: Exception) { error = "No se pudo autorizar: ${e.message}" }
+                                        }
+                                    }
+                                ) { Text("Autorizar (Botón 2)") }
+                                OutlinedButton(
+                                    onClick = {
+                                        alcance.launch {
+                                            try {
+                                                withContext(Dispatchers.IO) {
+                                                    peticion("/api/alertas/${a.id}/autorizar",
+                                                        JSONObject().put("aprobar", false).toString(), u.token)
+                                                }
+                                                aviso = "Alerta #${a.id} RECHAZADA."
+                                                cargarTodo()
+                                            } catch (e: Exception) { error = "No se pudo rechazar: ${e.message}" }
+                                        }
+                                    }
+                                ) { Text("Rechazar") }
+                            }
+                        }
                     }
                 }
             }
