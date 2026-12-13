@@ -280,11 +280,19 @@ def crear_reporte(correo, cuerpo):
 
 
 def votar(correo, reporte_id, voto):
-    """Voto comunitario CU-06: +1/-1, no al propio reporte. >=5 netos VERIFICADO; <=-3 DESCARTADO."""
+    """Voto comunitario CU-06: UN voto por persona (repetir el mismo no suma). >=5 netos VERIFICADO."""
     if voto not in (1, -1):
         return 400, {"error": "voto debe ser 1 o -1"}
     with conectar() as conn:
         with conn.cursor() as db:
+            db.execute(
+                """
+                CREATE TABLE IF NOT EXISTS votos_reporte (
+                    reporte_id INTEGER NOT NULL, correo TEXT NOT NULL, voto INTEGER NOT NULL,
+                    PRIMARY KEY (reporte_id, correo)
+                )
+                """
+            )
             db.execute("SELECT usuario_alias, votos_confirmacion, votos_desmentido, estado FROM reportes_colaborativos WHERE id=%s", (reporte_id,))
             fila = db.fetchone()
             if not fila:
@@ -294,13 +302,31 @@ def votar(correo, reporte_id, voto):
                 return 403, {"error": "no puedes votar tu propio reporte"}
             if estado == "DESCARTADO":
                 return 409, {"error": "reporte descartado"}
-            conf += 1 if voto == 1 else 0
-            desm += 1 if voto == -1 else 0
+            db.execute("SELECT voto FROM votos_reporte WHERE reporte_id=%s AND correo=%s", (reporte_id, correo))
+            previo = db.fetchone()
+            if previo and previo[0] == voto:
+                return 200, {"id": reporte_id, "votos_confirmacion": conf, "votos_desmentido": desm,
+                             "neto": conf - desm, "estado": estado, "voto_de": correo, "duplicado": True}
+            if previo:  # cambio de voto: ajusta ambos contadores
+                conf += 1 if voto == 1 else -1
+                desm += 1 if voto == -1 else -1
+            else:
+                conf += 1 if voto == 1 else 0
+                desm += 1 if voto == -1 else 0
+            db.execute(
+                """
+                INSERT INTO votos_reporte (reporte_id, correo, voto) VALUES (%s,%s,%s)
+                ON CONFLICT (reporte_id, correo) DO UPDATE SET voto=EXCLUDED.voto
+                """,
+                (reporte_id, correo, voto),
+            )
             neto = conf - desm
             if neto >= 5:
                 estado = "VERIFICADO_COMUNIDAD"
             elif neto <= -3:
                 estado = "DESCARTADO"
+            elif estado == "VERIFICADO_COMUNIDAD" and neto < 5:
+                estado = "EN_VALIDACION"
             db.execute(
                 "UPDATE reportes_colaborativos SET votos_confirmacion=%s, votos_desmentido=%s, estado=%s WHERE id=%s",
                 (conf, desm, estado, reporte_id),

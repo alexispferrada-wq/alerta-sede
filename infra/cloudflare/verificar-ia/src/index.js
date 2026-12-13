@@ -42,7 +42,9 @@ export default {
       `REGLAS ESTRICTAS: coincide=true solo si se ve claramente lo declarado en la imagen. ` +
       `Describe SOLO elementos visibles. NO infieras instituciones, uniformes, personas ni hechos ` +
       `que no se distingan claramente (ejemplo: no afirmes que hay policias o carabineros si no ` +
-      `se ven insignias legibles). Si hay duda razonable, coincide=false y confianza baja.`;
+      `se ven insignias legibles). Si la imagen parece una FOTO DE UNA PANTALLA o monitor ` +
+      `(brillo uniforme, bordes de pantalla, reflejos, pixeles de pantalla), coincide=false y ` +
+      `motivo="parece foto de pantalla, no escena real". Si hay duda razonable, coincide=false y confianza baja.`;
     let vision = { coincide: false, confianza: 0, motivo: "sin respuesta del modelo" };
     try {
       const r = await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", {
