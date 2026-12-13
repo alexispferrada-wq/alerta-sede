@@ -394,7 +394,7 @@ def crear_alerta(correo, cuerpo):
             )
             sid, estado, creada = db.fetchone()
         conn.commit()
-    return {"id": sid, "estado": estado, "creada_at": creada, "creado_por": correo}
+    return 201, {"id": sid, "estado": estado, "creada_at": creada, "creado_por": correo}
 
 
 def autorizar_alerta(correo, sid, aprobar):
@@ -526,7 +526,8 @@ class Handler(BaseHTTPRequestHandler):
                 elif rol_de(correo) != "ADMIN_SEDE":
                     self._json(403, {"error": "solo el Administrador de Sede puede elevar (Boton 1)"})
                 else:
-                    self._json(201, crear_alerta(correo, cuerpo))
+                    codigo, resultado = crear_alerta(correo, cuerpo)
+                    self._json(codigo, resultado)
             elif self.path == "/api/oficiales/senapred":
                 correo = usuario_desde_token(self.headers.get("Authorization", ""))
                 if correo is None:
