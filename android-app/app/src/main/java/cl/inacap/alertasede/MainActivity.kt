@@ -410,7 +410,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Escala de letra levemente menor: en pantallas con zoom grande todo cuadra.
             CompositionLocalProvider(
-                LocalDensity provides Density(LocalDensity.current.density, 0.85f)
+                LocalDensity provides Density(LocalDensity.current.density, 0.70f)
             ) {
                 AlertaSedeTheme {
                     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -491,16 +491,16 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         if (usuario != null) {
             Row(
                 modifier = Modifier.fillMaxWidth().background(Color.Black)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
-                Text("INTERFAZ EMULADA · PRUEBA", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("INTERFAZ EMULADA · PRUEBA", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Button(
                     onClick = { usuario = null; pilares = emptyList(); reportes = emptyList(); historial = emptyList(); global = "CARGANDO" },
                     colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                ) { Text("Cerrar sesión", fontSize = 11.sp) }
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                ) { Text("Cerrar sesión", fontSize = 9.sp) }
             }
         }
     Column(
@@ -510,7 +510,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Alerta Sede · Maipú", fontSize = 20.sp, style = MaterialTheme.typography.headlineSmall)
+        Text("Alerta Sede · Maipú", fontSize = 14.sp, style = MaterialTheme.typography.headlineSmall)
 
         if (usuario == null) {
             Text("Ingreso con cuenta demo institucional", fontSize = 14.sp, color = Color.Gray)
@@ -543,8 +543,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         val u = usuario!!
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
-                Text(u.correo, fontSize = 14.sp)
-                Text("Rol: ${u.rol}", fontSize = 12.sp, color = Color.Gray)
+                Text(u.correo, fontSize = 12.sp)
+                Text("Rol: ${u.rol}", fontSize = 10.sp, color = Color.Gray)
             }
             // Cerrar sesion se movio a la franja superior (abajo), con contraste.
         }
