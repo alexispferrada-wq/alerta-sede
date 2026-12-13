@@ -1116,20 +1116,16 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                     r.ia == "APROBADA" -> "PESO MEDIO"
                     else -> "PESO BAJO"
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                ) {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Button(
                         onClick = { reporteSelId = r.id },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (sel) Color(0xFF2F6FBE) else Color(0xFFEEF3FA),
                             contentColor = if (sel) Color.White else Color(0xFF1C1B1F)
                         )
-                    ) { Text("#${r.id} · ${r.categoria}", fontSize = 11.sp, maxLines = 1) }
-                    Text("$peso · ${r.autor}", fontSize = 11.sp, color = Color.Gray, maxLines = 1)
+                    ) { Text("#${r.id} · ${r.categoria}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                    Text("$peso · ${r.autor} · IA ${r.ia} · votos ${r.votos}", fontSize = 11.sp, color = Color.Gray, maxLines = 1)
                 }
             }
             val pesoSeleccionado = evidencia.firstOrNull { it.id == reporteSelId }?.let { r ->
@@ -1266,8 +1262,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                         } catch (e: Exception) { error = "No se pudo autorizar: ${e.message}" }
                                     }
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(
+                                        modifier = Modifier.fillMaxWidth().height(54.dp),
                                         enabled = medidaAlerta.isNotBlank() && horaAlerta.isNotBlank(),
                                         onClick = {
                                             val act = contexto as? Activity
@@ -1280,12 +1277,14 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                                         .setTitle("Autorizar alerta (Botón 2)")
                                                         .setSubtitle("Confirma con tu huella, rostro o el PIN del equipo")
                                                         .setConfirmationRequired(false)
-                                                        .setNegativeButton("Cancelar", executor) { _, _ -> error = "Autorización cancelada." }
                                                     if (Build.VERSION.SDK_INT >= 30) {
+                                                        // Con credencial del equipo NO se puede mostrar botón negativo (Android lo rechaza).
                                                         builder.setAllowedAuthenticators(
                                                             android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK or
                                                                 android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
                                                         )
+                                                    } else {
+                                                        builder.setNegativeButton("Cancelar", executor) { _, _ -> error = "Autorización cancelada." }
                                                     }
                                                     val prompt = builder.build()
                                                     prompt.authenticate(
@@ -1307,8 +1306,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                                 }
                                             }
                                         }
-                                    ) { Text("Autorizar con huella (Botón 2)") }
+                                    ) { Text("🔔 Autorizar con huella y avisar (Botón 2)", fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
                                     OutlinedButton(
+                                        modifier = Modifier.fillMaxWidth().height(48.dp),
                                         colors = ButtonDefaults.outlinedButtonColors(
                                             containerColor = Color(0xFFFDECEC), contentColor = Color(0xFF8E1616)
                                         ),
@@ -1324,7 +1324,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                                 } catch (e: Exception) { error = "No se pudo rechazar: ${e.message}" }
                                             }
                                         }
-                                    ) { Text("Rechazar") }
+                                    ) { Text("Rechazar solicitud", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+                                    Text("Al autorizar: se pide tu huella/PIN, queda el sello SHA-256 y se avisa de inmediato en la app del Admin. El envío masivo FCM a toda la comunidad es etapa siguiente.", fontSize = 11.sp, color = Color.Gray)
                                 }
                             }
                         }
