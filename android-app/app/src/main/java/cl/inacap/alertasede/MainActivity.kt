@@ -228,6 +228,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             }
         }
 
+        // El ESTUDIANTE no ve el semáforo: su unico acceso es subir reportes (decision del alumno).
+        if (u.rol != "ESTUDIANTE") {
         Text("Semáforo en vivo desde el servidor", fontSize = 14.sp, color = Color.Gray)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -258,14 +260,26 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             }
         }
 
-        // ---------- Reportes: visibles para todos; votar/crear segun rol ----------
-        Text("Reportes de la comunidad", fontSize = 20.sp)
+        } // fin semaforo (solo Admin/Vicerrector)
+
+        // ---------- Estudiantes: solo subir reportes. Otros roles: feed completo ----------
+        Text(if (u.rol == "ESTUDIANTE") "Subir reporte" else "Reportes de la comunidad", fontSize = 20.sp)
         if (u.rol == "ESTUDIANTE") {
             Text("Categoría:", fontSize = 13.sp, color = Color.Gray)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (cat in listOf("BARRICADA_PROTESTA", "ACCIDENTE_VESPUCIO", "ANEGAMIENTO")) {
-                    OutlinedButton(onClick = { categoria = cat }) {
-                        Text(if (categoria == cat) "● $cat" else cat, fontSize = 10.sp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                for ((cat, etiqueta) in listOf(
+                    "BARRICADA_PROTESTA" to "BARRICADA",
+                    "ACCIDENTE_VESPUCIO" to "ACCIDENTE",
+                    "ANEGAMIENTO" to "ANEGAMIENTO"
+                )) {
+                    OutlinedButton(
+                        onClick = { categoria = cat },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(if (categoria == cat) "● $etiqueta" else etiqueta, fontSize = 11.sp, maxLines = 1)
                     }
                 }
             }
@@ -296,6 +310,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             ) { Text("Enviar reporte") }
         }
 
+        if (u.rol != "ESTUDIANTE") {
         for (r in reportes) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -322,6 +337,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 }
             }
         }
+
+        } // fin lista de reportes (feed solo Admin/Vicerrector)
 
         // ---------- Panel Admin: Botón 1 + SENAPRED manual ----------
         if (u.rol == "ADMIN_SEDE") {
