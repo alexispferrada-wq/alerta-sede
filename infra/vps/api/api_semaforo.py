@@ -232,7 +232,7 @@ def crear_reporte(correo, cuerpo):
         verif.get("veredicto"), "PENDIENTE"
     )
     if ia_estado == "RECHAZADA":
-        return 422, {"error": "foto rechazada por verificacion IA", "motivo": verif.get("motivo")}
+        return 422, {"error": f"Alerta Sede determinó que no es una foto válida: {verif.get('motivo')}"}
     url_img = cuerpo.get("url_imagen_webp")
     anonimizada = bool(cuerpo.get("imagen_anonimizada", False))
     if cuerpo.get("imagen_base64"):
@@ -242,6 +242,9 @@ def crear_reporte(correo, cuerpo):
         anonimizada = True  # solo se persiste la version difuminada
     lat, lng = cuerpo.get("latitud"), cuerpo.get("longitud")
     dist = distancia_m(lat, lng) if lat is not None and lng is not None else None
+    # Regla de distancia (decision del alumno): reporte sobre 9 km de la sede no se acepta.
+    if dist is not None and dist > 9000:
+        return 422, {"error": f"Alerta Sede determinó que el reporte está a {dist/1000:.1f} km de la sede (máximo 9 km): no es válido"}
     with conectar() as conn:
         with conn.cursor() as db:
             db.execute(
@@ -306,15 +309,22 @@ def votar(correo, reporte_id, voto):
     return 200, {"id": reporte_id, "votos_confirmacion": conf, "votos_desmentido": desm, "neto": neto, "estado": estado, "voto_de": correo}
 
 
-def listar_reportes():
+def listar_reportes(modo="recientes"):
+    """recientes: ultimas 24 h (en vivo). historial: anterior a 24 h (archivo)."""
+    filtro = (
+        "fecha_creacion >= now() - interval '24 hours'"
+        if modo == "recientes"
+        else "fecha_creacion < now() - interval '24 hours'"
+    )
+    limite = 10 if modo == "recientes" else 30
     with conectar() as conn:
         with conn.cursor() as db:
             db.execute(
-                """
+                f"""
                 SELECT id, categoria, zona_critica, usuario_alias, descripcion,
                        distancia_sede_m, votos_confirmacion, votos_desmentido,
                        estado, ia_estado, fecha_creacion
-                FROM reportes_colaborativos ORDER BY id DESC LIMIT 10
+                FROM reportes_colaborativos WHERE {filtro} ORDER BY id DESC LIMIT {limite}
                 """
             )
             filas = db.fetchall()
@@ -422,14 +432,16 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        ruta = self.path.split("?")[0]
         try:
-            if self.path in ("/health", "/"):
+            if ruta in ("/health", "/"):
                 self._json(200, {"ok": True, "servicio": "api-semaforo"})
-            elif self.path == "/api/semaforo":
+            elif ruta == "/api/semaforo":
                 self._json(200, semaforo())
-            elif self.path == "/api/reportes":
-                self._json(200, {"reportes": listar_reportes()})
-            elif self.path.startswith("/api/reportes/") and self.path.endswith("/imagen"):
+            elif ruta == "/api/reportes":
+                modo = "historial" if "modo=historial" in self.path else "recientes"
+                self._json(200, {"reportes": listar_reportes(modo)})
+            elif ruta.startswith("/api/reportes/") and ruta.endswith("/imagen"):
                 rid = int(self.path.split("/")[3])
                 with conectar() as conn:
                     with conn.cursor() as db:
@@ -448,7 +460,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(datos)
                 else:
                     self._json(404, {"error": "imagen no encontrada"})
-            elif self.path == "/api/alertas":
+            elif ruta == "/api/alertas":
                 self._json(200, {"alertas": listar_alertas()})
             else:
                 self._json(404, {"error": "ruta no encontrada"})

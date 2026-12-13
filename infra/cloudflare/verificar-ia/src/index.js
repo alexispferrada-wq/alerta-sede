@@ -39,7 +39,10 @@ export default {
       `Analiza la imagen. El alumno declara categoria "${cuerpo.categoria || ""}" ` +
       `y descripcion "${cuerpo.descripcion || ""}". Responde SOLO un JSON valido, sin texto extra, ` +
       `con esta forma exacta: {"coincide": true, "confianza": 0.85, "motivo": "texto breve"}. ` +
-      `coincide=true solo si la imagen muestra realmente lo declarado.`;
+      `REGLAS ESTRICTAS: coincide=true solo si se ve claramente lo declarado en la imagen. ` +
+      `Describe SOLO elementos visibles. NO infieras instituciones, uniformes, personas ni hechos ` +
+      `que no se distingan claramente (ejemplo: no afirmes que hay policias o carabineros si no ` +
+      `se ven insignias legibles). Si hay duda razonable, coincide=false y confianza baja.`;
     let vision = { coincide: false, confianza: 0, motivo: "sin respuesta del modelo" };
     try {
       const r = await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", {

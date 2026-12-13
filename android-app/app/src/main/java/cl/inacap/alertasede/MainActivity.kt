@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -41,11 +43,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.location.LocationManager
 import android.util.Base64
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -183,8 +196,16 @@ suspend fun cargarSemaforo(): Pair<String, List<Pilar>> = withContext(Dispatcher
     raiz.optString("nivel_global", "SIN_DATOS") to pilares
 }
 
-suspend fun cargarReportes(): List<Reporte> = withContext(Dispatchers.IO) {
-    val arr = JSONObject(peticion("/api/reportes")).getJSONArray("reportes")
+/** Distancia GPS -> sede (misma formula del servidor, solo para mostrarla al alumno). */
+fun distanciaM(lat: Double, lng: Double): Double {
+    val p1 = Math.toRadians(-33.5098); val p2 = Math.toRadians(lat)
+    val dp = Math.toRadians(lat - (-33.5098)); val dl = Math.toRadians(lng - (-70.7574))
+    val a = sin(dp / 2).pow(2) + cos(p1) * cos(p2) * sin(dl / 2).pow(2)
+    return 6371000 * 2 * asin(sqrt(a))
+}
+
+suspend fun cargarReportes(modo: String = "recientes"): List<Reporte> = withContext(Dispatchers.IO) {
+    val arr = JSONObject(peticion("/api/reportes?modo=$modo")).getJSONArray("reportes")
     List(arr.length()) { i ->
         val r = arr.getJSONObject(i)
         Reporte(
@@ -408,6 +429,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var global by remember { mutableStateOf("CARGANDO") }
     var pilares by remember { mutableStateOf<List<Pilar>>(emptyList()) }
     var reportes by remember { mutableStateOf<List<Reporte>>(emptyList()) }
+    var historial by remember { mutableStateOf<List<Reporte>>(emptyList()) }
+    var latActual by remember { mutableStateOf<Double?>(null) }
+    var lngActual by remember { mutableStateOf<Double?>(null) }
     var alertas by remember { mutableStateOf<List<Solicitud>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var aviso by remember { mutableStateOf<String?>(null) }
@@ -420,6 +444,18 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var pestana by remember { mutableStateOf(0) } // 0 Semáforo · 1 Reportes · 2 Panel (staff)
     var fotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var fotoB64 by remember { mutableStateOf<String?>(null) }
+    val contexto = LocalContext.current
+    fun obtenerUbicacion() {
+        try {
+            val lm = contexto.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+            val loc = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                ?: lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+            if (loc != null) { latActual = loc.latitude; lngActual = loc.longitude }
+        } catch (e: Exception) { /* sin GPS: se usa ubicacion de prueba */ }
+    }
+    val lanzadorPermiso = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { ok -> if (ok) obtenerUbicacion() }
     val lanzadorCamara = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicturePreview()
     ) { bmp: Bitmap? ->
@@ -437,7 +473,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             error = null
             try {
                 val (g, lista) = cargarSemaforo(); global = g; pilares = lista
-                reportes = cargarReportes()
+                reportes = cargarReportes("recientes")
+                historial = cargarReportes("historial")
                 alertas = cargarAlertas()
             } catch (e: Exception) {
                 error = "Sin conexión con la API: ${e.message}"
@@ -490,8 +527,12 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 Text(u.correo, fontSize = 14.sp)
                 Text("Rol: ${u.rol}", fontSize = 12.sp, color = Color.Gray)
             }
-            OutlinedButton(onClick = { usuario = null; pilares = emptyList(); reportes = emptyList(); global = "CARGANDO" }) {
-                Text("Cerrar sesión")
+            Button(
+                onClick = { usuario = null; pilares = emptyList(); reportes = emptyList(); historial = emptyList(); global = "CARGANDO" },
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text("Cerrar sesión", fontSize = 11.sp)
             }
         }
 
@@ -603,6 +644,28 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 onClick = { lanzadorCamara.launch(null) },
                 modifier = Modifier.fillMaxWidth()
             ) { Text(if (fotoB64 == null) "Tomar foto (cámara)" else "Tomar otra foto") }
+            OutlinedButton(
+                onClick = {
+                    if (ContextCompat.checkSelfPermission(contexto, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                        obtenerUbicacion()
+                    } else {
+                        lanzadorPermiso.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Usar mi ubicación (GPS)") }
+            if (latActual != null && lngActual != null) {
+                Text(
+                    String.format("Distancia a la sede: %.1f km", distanciaM(latActual!!, lngActual!!) / 1000),
+                    fontSize = 13.sp, color = Color.Gray
+                )
+            } else {
+                Text("Sin GPS aún: se usará ubicación de prueba (Pajaritos).", fontSize = 12.sp, color = Color.Gray)
+            }
+            Text(
+                "Alerta Sede verifica antes de enviar: foto tomada con la cámara · a menos de 9 km de la sede · coincide con lo declarado · no reutilizada. Si algo falla, el reporte no se envía.",
+                fontSize = 12.sp, color = Color.Gray
+            )
             Button(
                 onClick = {
                     alcance.launch {
@@ -613,7 +676,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                     .put("categoria", categoria)
                                     .put("descripcion", descripcion)
                                     .put("zona_critica", zona.uppercase())
-                                    .put("latitud", -33.5167).put("longitud", -70.7633)
+                                    .put("latitud", latActual ?: -33.5167)
+                                    .put("longitud", lngActual ?: -70.7633)
                                 val b64 = fotoB64
                                 if (b64 != null) {
                                     // 1) Worker IA (Cloudflare) verifica la foto ANTES de enviarla como prueba.
@@ -629,11 +693,11 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                     val veredicto = verif.optString("veredicto")
                                     if (veredicto == "RECHAZADA") {
                                         throw IllegalStateException(
-                                            "IA RECHAZÓ la foto: ${verif.optString("motivo")}"
+                                            "Alerta Sede determinó que no es una foto válida: ${verif.optString("motivo")}"
                                         )
                                     }
                                     cuerpo.put("imagen_base64", b64).put("verificacion", verif)
-                                    textoAviso = "Foto $veredicto por IA (confianza " +
+                                    textoAviso = "Alerta Sede validó la foto (confianza " +
                                         "${verif.optDouble("confianza")}): guardada anonimizada en el VPS."
                                 }
                                 peticion("/api/reportes", cuerpo.toString(), u.token)
@@ -651,6 +715,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         }
 
         if (u.rol != "ESTUDIANTE" && pestana == 1) {
+        Text("Últimas 24 horas", fontSize = 15.sp)
+        if (reportes.isEmpty()) Text("Sin reportes en las últimas 24 h.", fontSize = 13.sp, color = Color.Gray)
         for (r in reportes) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -659,26 +725,25 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                     FotoReporte(r.id)
                     Text("Autor: ${r.autor} · IA: ${r.ia} · Estado: ${r.estado}", fontSize = 12.sp, color = Color.Gray)
                     Text("Confirmaciones: ${r.votos}", fontSize = 13.sp)
-                    if (r.autor != u.correo && r.estado != "DESCARTADO") {
-                        OutlinedButton(
-                            onClick = {
-                                alcance.launch {
-                                    try {
-                                        withContext(Dispatchers.IO) {
-                                            peticion("/api/reportes/${r.id}/votar",
-                                                JSONObject().put("voto", 1).toString(), u.token)
-                                        }
-                                        aviso = "Voto registrado en el reporte #${r.id}."
-                                        cargarTodo()
-                                    } catch (e: Exception) { error = "No se pudo votar: ${e.message}" }
-                                }
-                            }
-                        ) { Text("Confirmar (+1)") }
-                    }
+                    // Sin boton votar: este feed es de supervision (solo lectura).
+                    // Votar es accion de la comunidad de alumnos (API), no del staff.
                 }
             }
         }
 
+        Text("Historial (+24 h)", fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+        if (historial.isEmpty()) Text("Sin historial.", fontSize = 13.sp, color = Color.Gray)
+        for (r in historial) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text("#${r.id} · ${r.categoria} · ${r.zona}", fontSize = 15.sp)
+                    Text(r.descripcion, fontSize = 13.sp)
+                    FotoReporte(r.id)
+                    Text("Autor: ${r.autor} · IA: ${r.ia} · Estado: ${r.estado}", fontSize = 12.sp, color = Color.Gray)
+                    Text("Confirmaciones: ${r.votos}", fontSize = 13.sp)
+                }
+            }
+        }
         } // fin lista de reportes (feed solo Admin/Vicerrector)
 
         // ---------- Panel Admin: Botón 1 + SENAPRED manual ----------
