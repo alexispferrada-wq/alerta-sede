@@ -63,13 +63,13 @@ fun peticion(ruta: String, cuerpo: String? = null, token: String? = null): Strin
     val conexion = URL(BASE_URL + ruta).openConnection() as HttpURLConnection
     conexion.connectTimeout = 8000
     conexion.readTimeout = 20000
+    if (token != null) conexion.setRequestProperty("Authorization", "Bearer $token")
     if (cuerpo != null) {
         conexion.requestMethod = "POST"
         conexion.doOutput = true
         conexion.setRequestProperty("Content-Type", "application/json")
         conexion.outputStream.use { it.write(cuerpo.toByteArray()) }
     }
-    if (token != null) conexion.setRequestProperty("Authorization", "Bearer $token")
     val codigo = conexion.responseCode
     val texto = (if (codigo < 400) conexion.inputStream else conexion.errorStream)
         .bufferedReader().use { it.readText() }
@@ -240,8 +240,6 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             }
         }
         Button(onClick = { cargarTodo() }, modifier = Modifier.fillMaxWidth()) { Text("Actualizar") }
-        if (error != null) Text(error!!, color = Color(0xFFC62828))
-        if (aviso != null) Text(aviso!!, color = Color(0xFF1B7A3D))
 
         for (pilar in pilares) {
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -261,6 +259,10 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         }
 
         } // fin semaforo (solo Admin/Vicerrector)
+
+        // Avisos visibles para TODOS los roles (incluido el estudiante)
+        if (error != null) Text(error!!, color = Color(0xFFC62828))
+        if (aviso != null) Text(aviso!!, color = Color(0xFF1B7A3D))
 
         // ---------- Estudiantes: solo subir reportes. Otros roles: feed completo ----------
         Text(if (u.rol == "ESTUDIANTE") "Subir reporte" else "Reportes de la comunidad", fontSize = 20.sp)
