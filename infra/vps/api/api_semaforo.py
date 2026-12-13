@@ -123,7 +123,7 @@ def jsonable(valor):
 
 
 def semaforo():
-    cols_p1 = "evaluated_at,sample_ts,intensidad_mm_h,acum24_mm,nivel,motivo"
+    cols_p1 = "evaluated_at,sample_ts,intensidad_mm_h,acum24_mm,proyeccion_3h_mm,proyeccion_max_mm_h,proyeccion_prob_max,nivel,motivo"
     cols_p2 = "evaluated_at,noticias_recientes,reportes_agrupados,confirmacion_ops,nivel,motivo"
     cols_p3 = "evaluated_at,noticias_recientes,medios_distintos,reportes_agrupados,confirmacion_ops,nivel,motivo"
     cols_p4 = "evaluated_at,senapred_nivel,gdacs_relevantes,corte_confirmado,edad_fuente_min,nivel,motivo"

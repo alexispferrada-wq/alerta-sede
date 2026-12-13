@@ -80,7 +80,17 @@ import java.net.URL
 // API publica via Cloudflare Tunnel: https://alertasede.tusitioya.cl (mismo resultado en emulador y telefono fisico).
 private const val BASE_URL = "https://alertasede.tusitioya.cl"
 
-data class Pilar(val nombre: String, val nivel: String, val motivo: String, val hora: String)
+data class Pilar(
+    val nombre: String, val nivel: String, val motivo: String, val hora: String,
+    val detalle: String = ""
+)
+
+fun ordenNivel(nivel: String): Int = when (nivel) {
+    "ROJA" -> 3
+    "AMARILLA" -> 2
+    "SIN_DATOS" -> 1
+    else -> 0
+}
 data class Usuario(val correo: String, val nombre: String, val rol: String, val token: String)
 data class Reporte(
     val id: Int, val categoria: String, val zona: String, val autor: String,
@@ -190,12 +200,33 @@ suspend fun cargarSemaforo(): Pair<String, List<Pilar>> = withContext(Dispatcher
     for ((clave, nombre) in nombres) {
         val p = obj?.optJSONObject(clave)
         if (p != null) {
+            fun num(k: String): Double = p.optDouble(k, 0.0)
+            fun fmt(v: Double): String = String.format(java.util.Locale.US, "%.1f", v)
+            fun siNo(b: Boolean): String = if (b) "sí" else "no"
+            val detalle = when (clave) {
+                "pilar1_lluvia" -> buildString {
+                    append("Intensidad ahora: ${fmt(num("intensidad_mm_h"))} mm/h · Acumulado 24 h: ${fmt(num("acum24_mm"))} mm")
+                    if (p.has("proyeccion_3h_mm")) {
+                        append(" · Proyección próximas 3 h: ${fmt(num("proyeccion_3h_mm"))} mm (prob. máx. ${num("proyeccion_prob_max").toInt()}%)")
+                    }
+                }
+                "pilar2_protestas" -> "Noticias recientes: ${p.optInt("noticias_recientes")} · Reportes agrupados: ${p.optInt("reportes_agrupados")} · Confirmado por Operaciones: ${siNo(p.optBoolean("confirmacion_ops"))}"
+                "pilar3_accidentes" -> "Noticias recientes: ${p.optInt("noticias_recientes")} · Medios distintos: ${p.optInt("medios_distintos")} · Reportes agrupados: ${p.optInt("reportes_agrupados")} · Confirmado por Operaciones: ${siNo(p.optBoolean("confirmacion_ops"))}"
+                "pilar4_alertas_oficiales" -> "SENAPRED: ${if (p.isNull("senapred_nivel")) "sin alerta" else p.optString("senapred_nivel")} · GDACS relevantes: ${p.optInt("gdacs_relevantes")} · Corte confirmado: ${siNo(p.optBoolean("corte_confirmado"))} · Fuente actualizada hace ${fmt(num("edad_fuente_min"))} min"
+                "pilar5_reportes" -> "Verificados vigentes: ${p.optInt("verificados_vigentes")} · Agrupados máx.: ${p.optInt("agrupados_max")} · Reportes hace ${fmt(num("edad_heartbeat_min"))} min"
+                else -> ""
+            }
+            val crudaHora = p.optString("evaluated_at", "")
+            val hora = if (crudaHora.contains("T")) {
+                "Actualizado: ${crudaHora.substringBefore("T")} ${crudaHora.substringAfter("T").take(5)}"
+            } else crudaHora
             pilares.add(
                 Pilar(
                     nombre = nombre,
                     nivel = p.optString("nivel", "SIN_DATOS"),
                     motivo = p.optString("motivo", "Sin información"),
-                    hora = p.optString("evaluated_at", "")
+                    hora = hora,
+                    detalle = detalle
                 )
             )
         }
@@ -239,7 +270,8 @@ suspend fun cargarAlertas(): List<Solicitud> = withContext(Dispatchers.IO) {
         Solicitud(
             a.getInt("id"), a.getString("titulo"), a.getString("estado"),
             a.getString("creado_por"), resumen,
-            a.optString("medida", ""), a.optString("hora_medida", "")
+            if (a.isNull("medida")) "" else a.optString("medida", ""),
+            if (a.isNull("hora_medida")) "" else a.optString("hora_medida", "")
         )
     }
 }
@@ -276,13 +308,17 @@ fun HomeInacap(onAlerta: () -> Unit) {
                 Triple("Bases de Datos", "5,0", "75%")
             )
             for ((nombre, nota, asis) in cursos) {
-                Card(modifier = Modifier.width(172.dp)) {
-                    Row(modifier = Modifier.background(Color(0xFFEAF1F8)).padding(12.dp)) {
+                Card(
+                    modifier = Modifier.width(172.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF1F8))
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
                         Box(
                             modifier = Modifier
+                                .width(4.dp)
+                                .height(44.dp)
                                 .background(Color(0xFF5B8DC9), RoundedCornerShape(4.dp))
-                                .padding(1.dp)
-                        ) { Text(" ", fontSize = 8.sp) }
+                        )
                         Column(modifier = Modifier.padding(start = 8.dp)) {
                             Text(nombre, fontSize = 13.sp, maxLines = 2)
                             Text(nota, fontSize = 24.sp, color = Color(0xFF2F6FBE))
@@ -467,6 +503,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var medidaAlerta by remember { mutableStateOf("") }
     var horaAlerta by remember { mutableStateOf("") }
     var colorAlerta by remember { mutableStateOf("ROJA") }
+    var pilarSel by remember { mutableStateOf<String?>(null) }
     var analizandoFoto by remember { mutableStateOf(false) }
     var resultadoAnalisis by remember { mutableStateOf<String?>(null) }
     var pantallaReporte by remember { mutableStateOf(false) }
@@ -502,6 +539,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             error = null
             try {
                 val (g, lista) = cargarSemaforo(); global = g; pilares = lista
+                if (pilarSel == null) {
+                    pilarSel = lista.maxByOrNull { ordenNivel(it.nivel) }?.nombre
+                }
                 reportes = cargarReportes("recientes")
                 historial = cargarReportes("historial")
                 alertas = cargarAlertas()
@@ -537,8 +577,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (!(usuario?.rol == "ESTUDIANTE" && pantallaReporte)) {
-            Text("Alerta Sede · Maipú", fontSize = 14.sp, style = MaterialTheme.typography.headlineSmall)
+        if (usuario == null) {
+            Text("Alerta Sede · Maipú", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
 
         if (usuario == null) {
@@ -571,13 +611,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
 
         val u = usuario!!
         if (!(u.rol == "ESTUDIANTE" && pantallaReporte)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column {
-                    Text(u.correo, fontSize = 12.sp)
-                    Text("Rol: ${u.rol}", fontSize = 10.sp, color = Color.Gray)
-                }
-                // Cerrar sesion vive en la franja superior, con contraste.
-            }
+            Text("${u.correo} · ${u.rol}", fontSize = 11.sp, color = Color.Gray)
         }
 
         // (La franja INTERFAZ EMULADA vive arriba de esta columna, a todo el ancho.)
@@ -620,25 +654,60 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         // El ESTUDIANTE no ve el semáforo: su unico acceso es subir reportes (decision del alumno).
         if (u.rol != "ESTUDIANTE" && pestana == 0) {
         Text("Semáforo en vivo desde el servidor", fontSize = 14.sp, color = Color.Gray)
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { pilarSel = pilares.maxByOrNull { ordenNivel(it.nivel) }?.nombre }
+        ) {
             Column(
                 modifier = Modifier.fillMaxWidth().background(colorNivel(global)).padding(18.dp)
             ) {
                 Text("NIVEL GLOBAL", color = Color.White, fontSize = 13.sp)
                 Text(global, color = Color.White, fontSize = 34.sp)
+                Text("Toca para ver por qué está en $global", color = Color.White, fontSize = 12.sp)
             }
         }
         Button(onClick = { cargarTodo() }, modifier = Modifier.fillMaxWidth()) { Text("Actualizar") }
-        Text("Toca un pilar para ver sus reportes con foto.", fontSize = 12.sp, color = Color.Gray)
 
-        for (pilar in pilares) {
+        val sel = pilares.firstOrNull { it.nombre == pilarSel }
+            ?: pilares.maxByOrNull { ordenNivel(it.nivel) }
+        if (sel != null) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { pestana = 1 }
+                colors = CardDefaults.cardColors(
+                    containerColor = when (sel.nivel) {
+                        "ROJA" -> Color(0xFFFFEBEE)
+                        "AMARILLA" -> Color(0xFFFFF8E1)
+                        "SIN_DATOS" -> Color(0xFFECEFF1)
+                        else -> Color(0xFFE8F5E9)
+                    }
+                )
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        if (sel.nivel == global) "¿Por qué está en $global? — manda ${sel.nombre}"
+                        else "Detalle de ${sel.nombre} (el global sigue en $global)",
+                        fontSize = 15.sp, fontWeight = FontWeight.Bold
+                    )
+                    Text("${sel.nombre} · ${sel.nivel}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colorNivel(sel.nivel))
+                    Text(sel.motivo, fontSize = 14.sp)
+                    if (sel.detalle.isNotEmpty()) Text(sel.detalle, fontSize = 12.sp, color = Color.Gray)
+                    if (sel.hora.isNotEmpty()) Text(sel.hora, fontSize = 11.sp, color = Color.Gray)
+                    OutlinedButton(onClick = { pestana = 1 }) { Text("Ver reportes relacionados") }
+                }
+            }
+        }
+        Text("Toca un pilar para ver su detalle.", fontSize = 12.sp, color = Color.Gray)
+
+        for (pilar in pilares) {
+            val esSel = pilar.nombre == pilarSel
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { pilarSel = pilar.nombre },
+                colors = CardDefaults.cardColors(containerColor = if (esSel) Color(0xFFEAF1F8) else Color.White)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(pilar.nombre, fontSize = 17.sp)
+                        Text(pilar.nombre, fontSize = 17.sp, fontWeight = if (esSel) FontWeight.Bold else FontWeight.Normal)
                         Text(
                             pilar.nivel, color = Color.White,
                             modifier = Modifier.background(colorNivel(pilar.nivel), RoundedCornerShape(8.dp))
@@ -885,21 +954,23 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 ) {
                     Text("Semáforo de hoy sugiere: $sugerido", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     Text("Elige el color de la alerta (ROJA requiere evidencia de peso ALTO o SENAPRED Roja).", color = Color.White, fontSize = 12.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(
                             onClick = { colorAlerta = "AMARILLA" },
+                            modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (colorAlerta == "AMARILLA") Color(0xFFE6A817) else Color(0xFFEEF3FA),
-                                contentColor = if (colorAlerta == "AMARILLA") Color.White else Color(0xFF1C1B1F)
+                                containerColor = Color.White,
+                                contentColor = Color(0xFF8D6E00)
                             )
-                        ) { Text("🟡 AMARILLA", fontSize = 12.sp) }
+                        ) { Text(if (colorAlerta == "AMARILLA") "✓ AMARILLA" else "AMARILLA", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                         Button(
                             onClick = { colorAlerta = "ROJA" },
+                            modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (colorAlerta == "ROJA") Color(0xFFC62828) else Color(0xFFEEF3FA),
-                                contentColor = if (colorAlerta == "ROJA") Color.White else Color(0xFF1C1B1F)
+                                containerColor = Color.White,
+                                contentColor = Color(0xFFC62828)
                             )
-                        ) { Text("🔴 ROJA", fontSize = 12.sp) }
+                        ) { Text(if (colorAlerta == "ROJA") "✓ ROJA" else "ROJA", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                     }
                 }
             }
@@ -935,8 +1006,17 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                     }
                 }
             }
-            Text("Reporte que origina esta alerta (elige uno — el peso se muestra a la derecha):", fontSize = 14.sp)
-            for (r in reportes.take(5)) {
+            Text("Reporte que origina esta alerta (elige uno — peso ALTO primero):", fontSize = 14.sp)
+            val evidencia = (reportes + historial).distinctBy { it.id }.sortedWith(
+                compareByDescending<Reporte> { r ->
+                    when {
+                        r.estado == "VERIFICADO_COMUNIDAD" && r.votos >= 5 -> 3
+                        r.ia == "APROBADA" -> 2
+                        else -> 1
+                    }
+                }.thenByDescending { it.id }
+            ).take(10)
+            for (r in evidencia) {
                 val sel = reporteSelId == r.id
                 val peso = when {
                     r.estado == "VERIFICADO_COMUNIDAD" && r.votos >= 5 -> "PESO ALTO"
@@ -959,7 +1039,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                     Text("$peso · ${r.autor}", fontSize = 11.sp, color = Color.Gray, maxLines = 1)
                 }
             }
-            val pesoSeleccionado = reportes.firstOrNull { it.id == reporteSelId }?.let { r ->
+            val pesoSeleccionado = evidencia.firstOrNull { it.id == reporteSelId }?.let { r ->
                 when {
                     r.estado == "VERIFICADO_COMUNIDAD" && r.votos >= 5 -> "ALTO"
                     r.ia == "APROBADA" -> "MEDIO"
@@ -1038,7 +1118,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             )
         }
         if ((u.rol == "ADMIN_SEDE" || u.rol == "VICERRECTOR") && pestana == 2) {
-            for (a in alertas) {
+            for (a in alertas.sortedWith(compareBy<Solicitud> { it.estado != "PENDIENTE_VICERRECTOR" }.thenByDescending { it.id })) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text("#${a.id} · ${a.titulo}", fontSize = 15.sp)
@@ -1047,7 +1127,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                             Text(a.detalleResumen, fontSize = 12.sp, color = Color(0xFF2F6FBE))
                         }
                         if (a.medida.isNotEmpty()) {
-                            Text("Medida autorizada: ${a.medida}" + if (a.horaMedida.isNotEmpty()) " desde las ${a.horaMedida}" else "", fontSize = 13.sp, color = Color(0xFF1B7A3D))
+                            // Evita duplicar la hora si la medida ya la trae escrita.
+                            val anexar = a.horaMedida.isNotEmpty() && !a.medida.contains(a.horaMedida)
+                            Text("Medida autorizada: ${a.medida}" + if (anexar) " desde las ${a.horaMedida}" else "", fontSize = 13.sp, color = Color(0xFF1B7A3D))
                         }
                         if (u.rol == "VICERRECTOR" && a.estado == "PENDIENTE_VICERRECTOR") {
                             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1075,7 +1157,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                                                 .put("hora_medida", horaAlerta)
                                                                 .toString(), u.token)
                                                     }
-                                                    aviso = "Alerta #${a.id} AUTORIZADA — ${medidaAlerta} desde las ${horaAlerta}."
+                                                    aviso = "Alerta #${a.id} AUTORIZADA — ${medidaAlerta}" + if (!medidaAlerta.contains(horaAlerta)) " desde las $horaAlerta." else "."
                                                     medidaAlerta = ""; horaAlerta = ""
                                                     cargarTodo()
                                                 } catch (e: Exception) { error = "No se pudo autorizar: ${e.message}" }

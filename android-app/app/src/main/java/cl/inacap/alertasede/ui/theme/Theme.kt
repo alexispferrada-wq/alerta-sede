@@ -20,7 +20,15 @@ private val AlertaSedeColors = lightColorScheme(
     onSurface = Color(0xFF1C1B1F),
     surfaceVariant = Color(0xFFF4F4F4),
     onSurfaceVariant = Color(0xFF44474F),
-    outline = Color(0xFFC4C7CF)
+    outline = Color(0xFFC4C7CF),
+    // QA diseño/UX: contenedores de tarjetas NEUTROS. Sin esto, Material3
+    // usa su paleta lila por defecto y cada tarjeta se ve morada, distinta
+    // de las tarjetas blancas del inicio del alumno.
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color.White,
+    surfaceContainer = Color(0xFFF4F4F4),
+    surfaceContainerHigh = Color(0xFFEEF3FA),
+    surfaceContainerHighest = Color(0xFFE3EEF9)
 )
 
 @Composable

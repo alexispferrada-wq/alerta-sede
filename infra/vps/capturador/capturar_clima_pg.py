@@ -30,6 +30,7 @@ URL = (
     "?latitude=-33.5098&longitude=-70.7574"
     "&current=temperature_2m,relative_humidity_2m,precipitation,rain,"
     "wind_speed_10m,wind_gusts_10m"
+    "&hourly=precipitation,precipitation_probability&forecast_days=3"
     "&timezone=America/Santiago"
 )
 INTERVALO_SEG = 300  # 5 minutos
@@ -56,9 +57,16 @@ CREATE TABLE IF NOT EXISTS evaluaciones_pilar1 (
     sample_ts     TEXT,
     intensidad_mm_h DOUBLE PRECISION,
     acum24_mm       DOUBLE PRECISION,
+    proyeccion_3h_mm DOUBLE PRECISION,
+    proyeccion_max_mm_h DOUBLE PRECISION,
+    proyeccion_prob_max DOUBLE PRECISION,
     nivel           TEXT NOT NULL,
     motivo          TEXT
 );
+-- Migración QA diseño/UX 13-dic-2026: proyección 3 h para tablas ya creadas.
+ALTER TABLE evaluaciones_pilar1 ADD COLUMN IF NOT EXISTS proyeccion_3h_mm DOUBLE PRECISION;
+ALTER TABLE evaluaciones_pilar1 ADD COLUMN IF NOT EXISTS proyeccion_max_mm_h DOUBLE PRECISION;
+ALTER TABLE evaluaciones_pilar1 ADD COLUMN IF NOT EXISTS proyeccion_prob_max DOUBLE PRECISION;
 
 CREATE TABLE IF NOT EXISTS noticias (
     id            BIGSERIAL PRIMARY KEY,
@@ -183,19 +191,34 @@ CONSULTAS_ACCIDENTE = [
 ]
 
 
-def evaluar_pilar1(intensidad_mm_h, acum24_mm, edad_muestra_min):
-    """Función pura: misma regla que el simulador. Retorna (nivel, motivo)."""
+def evaluar_pilar1(intensidad_mm_h, acum24_mm, edad_muestra_min,
+                   proyeccion_3h_mm=None, proyeccion_max_mm_h=None, proyeccion_prob_max=None):
+    """Función pura: misma regla que el simulador + proyección 3 h (QA 13-dic-2026).
+
+    La proyección NUNCA baja un nivel ni declara Roja por sí sola: solo
+    puede subir Verde -> Amarilla por precaución cuando se espera lluvia
+    intensa o sostenida en las próximas 3 horas. Siempre se informa en
+    el motivo cuando hay dato de proyección.
+    """
     if edad_muestra_min is None or edad_muestra_min > 30:
         return "SIN_DATOS", "Última muestra hace más de 30 min (o no hay datos): no se afirma Verde."
+    sufijo = ""
+    if proyeccion_3h_mm is not None and proyeccion_prob_max is not None:
+        sufijo = f" Proyección próximas 3 h: {proyeccion_3h_mm:.1f} mm (prob. máx. {proyeccion_prob_max:.0f}%)."
     if intensidad_mm_h is not None and intensidad_mm_h >= 12:
-        return "ROJA", f"Intensidad {intensidad_mm_h:.2f} mm/h ≥ 12 mm/h."
+        return "ROJA", f"Intensidad {intensidad_mm_h:.2f} mm/h ≥ 12 mm/h.{sufijo}"
     if acum24_mm is not None and acum24_mm >= 40:
-        return "ROJA", f"Acumulado 24 h {acum24_mm:.2f} mm ≥ 40 mm."
+        return "ROJA", f"Acumulado 24 h {acum24_mm:.2f} mm ≥ 40 mm.{sufijo}"
     if intensidad_mm_h is not None and intensidad_mm_h > 5:
-        return "AMARILLA", f"Intensidad {intensidad_mm_h:.2f} mm/h > 5 mm/h."
+        return "AMARILLA", f"Intensidad {intensidad_mm_h:.2f} mm/h > 5 mm/h.{sufijo}"
     if acum24_mm is not None and acum24_mm >= 20:
-        return "AMARILLA", f"Acumulado 24 h {acum24_mm:.2f} mm ≥ 20 mm."
-    return "VERDE", "Sin umbrales superados (intensidad < 5 mm/h y acumulado < 20 mm)."
+        return "AMARILLA", f"Acumulado 24 h {acum24_mm:.2f} mm ≥ 20 mm.{sufijo}"
+    # Tercer reloj (proyección): precaución Verde -> Amarilla, nunca Roja directa.
+    if proyeccion_max_mm_h is not None and proyeccion_max_mm_h > 5:
+        return "AMARILLA", f"Proyección: se esperan hasta {proyeccion_max_mm_h:.1f} mm/h en las próximas 3 h (> 5 mm/h).{sufijo}"
+    if proyeccion_3h_mm is not None and proyeccion_3h_mm >= 3 and (proyeccion_prob_max or 0) >= 70:
+        return "AMARILLA", f"Proyección: {proyeccion_3h_mm:.1f} mm en las próximas 3 h con prob. máx. {proyeccion_prob_max:.0f}% (lluvia sostenida esperada).{sufijo}"
+    return "VERDE", f"Sin umbrales superados (intensidad < 5 mm/h y acumulado < 20 mm).{sufijo}"
 
 
 def evaluar_pilar2(noticias_recientes, reportes_agrupados, confirmacion_ops, edad_fuente_min):
@@ -294,10 +317,34 @@ def conectar():
     )
 
 
+def proyeccion_3h(data, ts_muestra):
+    """Suma/máx. de precipitación pronosticada en las próximas 3 horas desde la muestra.
+
+    Retorna (suma_3h_mm, max_mm_h, prob_max_pct) o (None, None, None) si
+    el pronóstico horario no viene en la respuesta.
+    """
+    hourly = data.get("hourly") or {}
+    tiempos = hourly.get("time") or []
+    precs = hourly.get("precipitation") or []
+    probs = hourly.get("precipitation_probability") or []
+    if not tiempos or not precs:
+        return None, None, None
+    inicio = next((i for i, t in enumerate(tiempos) if t >= ts_muestra), None)
+    if inicio is None:
+        return None, None, None
+    ventana = precs[inicio:inicio + 3]
+    ventana_prob = probs[inicio:inicio + 3] if len(probs) >= inicio + 1 else []
+    suma = float(sum(v or 0 for v in ventana))
+    maxima = float(max(v or 0 for v in ventana)) if ventana else 0.0
+    prob_max = float(max(v or 0 for v in ventana_prob)) if ventana_prob else None
+    return suma, maxima, prob_max
+
+
 def capturar(conn):
     with urllib.request.urlopen(URL, timeout=15) as r:
         data = json.load(r)
     cur = data["current"]
+    proj = proyeccion_3h(data, cur["time"])
     with conn.cursor() as db:
         db.execute(SCHEMA)
         db.execute(
@@ -320,11 +367,11 @@ def capturar(conn):
             ),
         )
     conn.commit()
-    print(f"OK captura {cur['time']} | temp={cur['temperature_2m']}C | prec={cur['precipitation']}mm", flush=True)
-    return cur
+    print(f"OK captura {cur['time']} | temp={cur['temperature_2m']}C | prec={cur['precipitation']}mm | proy3h={proj[0]}mm", flush=True)
+    return cur, proj
 
 
-def evaluar_y_guardar(conn):
+def evaluar_y_guardar(conn, proj=(None, None, None)):
     """Evalúa el Pilar 1 con la última muestra y la ventana de 24 h ya persistidas."""
     with conn.cursor() as db:
         db.execute("SELECT ts, prec_mm FROM capturas ORDER BY ts DESC LIMIT 1")
@@ -345,13 +392,13 @@ def evaluar_y_guardar(conn):
         intensidad = (float(prec_mm) * 4) if prec_mm is not None else None
         ahora_stgo = datetime.now(timezone.utc).astimezone(SANTIAGO).replace(tzinfo=None)
         edad_min = (ahora_stgo - ts_muestra).total_seconds() / 60
-        nivel, motivo = evaluar_pilar1(intensidad, acum24, edad_min)
+        nivel, motivo = evaluar_pilar1(intensidad, acum24, edad_min, proj[0], proj[1], proj[2])
         db.execute(
-            "INSERT INTO evaluaciones_pilar1 (sample_ts, intensidad_mm_h, acum24_mm, nivel, motivo) VALUES (%s,%s,%s,%s,%s)",
-            (ts_str, intensidad, acum24, nivel, motivo),
+            "INSERT INTO evaluaciones_pilar1 (sample_ts, intensidad_mm_h, acum24_mm, proyeccion_3h_mm, proyeccion_max_mm_h, proyeccion_prob_max, nivel, motivo) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+            (ts_str, intensidad, acum24, proj[0], proj[1], proj[2], nivel, motivo),
         )
     conn.commit()
-    print(f"SEMAFORO P1 {nivel} | intensidad={intensidad} mm/h | acum24={acum24:.2f} mm | muestra={ts_str} (hace {edad_min:.0f} min)", flush=True)
+    print(f"SEMAFORO P1 {nivel} | intensidad={intensidad} mm/h | acum24={acum24:.2f} mm | proy3h={proj[0]} mm | muestra={ts_str} (hace {edad_min:.0f} min)", flush=True)
     return nivel, motivo
 
 
@@ -486,8 +533,8 @@ def main():
     while True:
         try:
             with conectar() as conn:
-                capturar(conn)
-                evaluar_y_guardar(conn)
+                _cur, proj = capturar(conn)
+                evaluar_y_guardar(conn, proj)
                 evaluar_pilar2_y_guardar(conn)
                 evaluar_pilar3_y_guardar(conn)
                 evaluar_pilar4_y_guardar(conn)
