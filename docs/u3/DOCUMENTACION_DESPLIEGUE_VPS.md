@@ -186,3 +186,10 @@ docker compose exec db psql -U alerta -d alerta_sede \
 - Nuevo servicio `alerta-api` (`infra/vps/api/api_semaforo.py`, solo biblioteca estándar + psycopg): `GET /health` y `GET /api/semaforo` devuelven el nivel global y la última evaluación de los cinco pilares con sus motivos, leyendo las tablas `evaluaciones_pilar1..5`. Escrituras respondidas con 405; rutas desconocidas, 404.
 - Publicado **solo en `127.0.0.1:8091`** del host (la base sigue sin puerto público); la exposición externa llegará con el dominio mediante proxy inverso + autenticación. Detalle completo en `docs/u3/API_SEMAFORO.md`.
 - Verificación en vivo: `/health` OK; `/api/semaforo` con los 5 pilares (al momento de la prueba: **Pilar 1 en AMARILLA** por acumulado real de 24 h, resto VERDE → global AMARILLA).
+
+## 15. Dominio público vía Cloudflare Tunnel (implementado 13-dic-2026)
+
+- Túnel `alerta-sede` (Cloudflare Tunnel, sin abrir puertos en el VPS): `alertasede.tusitioya.cl` → `http://127.0.0.1:8091` (la API sigue escuchando solo en localhost; las escrituras exigen token de login, la lectura del semáforo es pública para la demo).
+- Respaldo en el VPS: `~/.cloudflared/` (certificado y credenciales del túnel — **nunca versionados**), `config.yml` con el ingress sobre, y servicio systemd `alerta-tunel.service` (reinicio automático).
+- Verificación: `curl https://alertasede.tusitioya.cl/health` → `{"ok": true}` y `/api/semaforo` responde el nivel global desde internet.
+- La app Android en el emulador sigue usando el túnel SSH + `adb reverse` en desarrollo; con el dominio ya creado, el paso siguiente de la app es apuntar a `https://alertasede.tusitioya.cl` (también sirve para teléfono físico).
