@@ -43,6 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import kotlin.math.asin
@@ -527,13 +528,22 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 Text(u.correo, fontSize = 14.sp)
                 Text("Rol: ${u.rol}", fontSize = 12.sp, color = Color.Gray)
             }
+            // Cerrar sesion se movio a la franja superior (abajo), con contraste.
+        }
+
+        // Franja superior de prueba: se nota al tiro que es una emulacion; cerrar sesion en contraste.
+        Row(
+            modifier = Modifier.fillMaxWidth().background(Color.Black, RoundedCornerShape(10.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Text("INTERFAZ EMULADA · PRUEBA", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Button(
                 onClick = { usuario = null; pilares = emptyList(); reportes = emptyList(); historial = emptyList(); global = "CARGANDO" },
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-            ) {
-                Text("Cerrar sesión", fontSize = 11.sp)
-            }
+            ) { Text("Cerrar sesión", fontSize = 11.sp) }
         }
 
         // Barra negra + pestañas cortas para Admin/Vicerrector (misma piel INACAP, sin scroll infinito).
