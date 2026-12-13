@@ -429,6 +429,25 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, semaforo())
             elif self.path == "/api/reportes":
                 self._json(200, {"reportes": listar_reportes()})
+            elif self.path.startswith("/api/reportes/") and self.path.endswith("/imagen"):
+                rid = int(self.path.split("/")[3])
+                with conectar() as conn:
+                    with conn.cursor() as db:
+                        db.execute("SELECT url_imagen_webp FROM reportes_colaborativos WHERE id=%s", (rid,))
+                        fila = db.fetchone()
+                ruta = (fila or [None])[0] or ""
+                # Solo archivos dentro de la carpeta de reportes del VPS (sin traversal).
+                seguro = os.path.basename(ruta)
+                archivo = os.path.join("/app/data/reportes", seguro)
+                if seguro and os.path.isfile(archivo):
+                    datos = open(archivo, "rb").read()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/jpeg")
+                    self.send_header("Content-Length", str(len(datos)))
+                    self.end_headers()
+                    self.wfile.write(datos)
+                else:
+                    self._json(404, {"error": "imagen no encontrada"})
             elif self.path == "/api/alertas":
                 self._json(200, {"alertas": listar_alertas()})
             else:

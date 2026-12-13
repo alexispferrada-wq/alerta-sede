@@ -3,7 +3,11 @@ package cl.inacap.alertasede
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,6 +33,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import android.graphics.Bitmap
+import android.util.Base64
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +44,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -70,6 +78,24 @@ fun peticion(ruta: String, cuerpo: String? = null, token: String? = null): Strin
         conexion.setRequestProperty("Content-Type", "application/json")
         conexion.outputStream.use { it.write(cuerpo.toByteArray()) }
     }
+    val codigo = conexion.responseCode
+    val texto = (if (codigo < 400) conexion.inputStream else conexion.errorStream)
+        .bufferedReader().use { it.readText() }
+    conexion.disconnect()
+    if (codigo >= 400) throw IllegalStateException("HTTP $codigo: $texto")
+    return texto
+}
+
+/** POST a una URL absoluta (Worker IA en Cloudflare). Headers ANTES del body. */
+fun peticionAbsoluta(url: String, cuerpo: String): String {
+    val conexion = URL(url).openConnection() as HttpURLConnection
+    conexion.connectTimeout = 15000
+    conexion.readTimeout = 90000
+    conexion.requestMethod = "POST"
+    conexion.doOutput = true
+    conexion.setRequestProperty("Content-Type", "application/json")
+    conexion.setRequestProperty("User-Agent", "AlertaSedeAndroid/1.0")
+    conexion.outputStream.use { it.write(cuerpo.toByteArray()) }
     val codigo = conexion.responseCode
     val texto = (if (codigo < 400) conexion.inputStream else conexion.errorStream)
         .bufferedReader().use { it.readText() }
@@ -163,6 +189,18 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var descripcion by remember { mutableStateOf("") }
     var tituloAlerta by remember { mutableStateOf("") }
     var mensajeAlerta by remember { mutableStateOf("") }
+    var fotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var fotoB64 by remember { mutableStateOf<String?>(null) }
+    val lanzadorCamara = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicturePreview()
+    ) { bmp: Bitmap? ->
+        if (bmp != null) {
+            fotoBitmap = bmp
+            val baos = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.JPEG, 80, baos)
+            fotoB64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
+        }
+    }
     val alcance = rememberCoroutineScope()
 
     fun cargarTodo() {
@@ -289,21 +327,56 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 label = { Text("Zona crítica") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = descripcion, onValueChange = { descripcion = it },
                 label = { Text("Descripción del incidente") }, modifier = Modifier.fillMaxWidth())
+            if (fotoBitmap != null) {
+                Image(
+                    bitmap = fotoBitmap!!.asImageBitmap(),
+                    contentDescription = "Foto del incidente",
+                    modifier = Modifier.fillMaxWidth().height(180.dp)
+                )
+            }
+            OutlinedButton(
+                onClick = { lanzadorCamara.launch(null) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(if (fotoB64 == null) "Tomar foto (cámara)" else "Tomar otra foto") }
             Button(
                 onClick = {
                     alcance.launch {
                         try {
+                            var textoAviso = "Reporte enviado. Queda EN_VALIDACION (IA: PENDIENTE)."
                             withContext(Dispatchers.IO) {
                                 val cuerpo = JSONObject()
                                     .put("categoria", categoria)
                                     .put("descripcion", descripcion)
                                     .put("zona_critica", zona.uppercase())
                                     .put("latitud", -33.5167).put("longitud", -70.7633)
-                                    .toString()
-                                peticion("/api/reportes", cuerpo, u.token)
+                                val b64 = fotoB64
+                                if (b64 != null) {
+                                    // 1) Worker IA (Cloudflare) verifica la foto ANTES de enviarla como prueba.
+                                    val verifTexto = peticionAbsoluta(
+                                        "https://alerta-sede-ia.alexispferrada.workers.dev/verificar-foto",
+                                        JSONObject()
+                                            .put("imagen_base64", b64)
+                                            .put("categoria", categoria)
+                                            .put("descripcion", descripcion)
+                                            .toString()
+                                    )
+                                    val verif = JSONObject(verifTexto)
+                                    val veredicto = verif.optString("veredicto")
+                                    if (veredicto == "RECHAZADA") {
+                                        throw IllegalStateException(
+                                            "IA RECHAZÓ la foto: ${verif.optString("motivo")}"
+                                        )
+                                    }
+                                    cuerpo.put("imagen_base64", b64).put("verificacion", verif)
+                                    textoAviso = "Foto $veredicto por IA (confianza " +
+                                        "${verif.optDouble("confianza")}): guardada anonimizada en el VPS."
+                                }
+                                peticion("/api/reportes", cuerpo.toString(), u.token)
                             }
-                            aviso = "Reporte enviado. Queda EN_VALIDACION (IA: PENDIENTE)."
+                            aviso = textoAviso
                             descripcion = ""
+                            fotoBitmap = null
+                            fotoB64 = null
                             cargarTodo()
                         } catch (e: Exception) { error = "No se pudo enviar: ${e.message}" }
                     }
