@@ -45,3 +45,8 @@ TrackAI*/
 *.swp
 .idea/
 .vscode/
+
+# --- Python cache ---
+__pycache__/
+*.pyc
+*.pyo

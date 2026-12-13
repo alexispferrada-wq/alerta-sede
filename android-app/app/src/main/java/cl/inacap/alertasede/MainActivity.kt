@@ -88,7 +88,7 @@ data class Reporte(
 )
 data class Solicitud(
     val id: Int, val titulo: String, val estado: String, val creadoPor: String,
-    val detalleResumen: String = ""
+    val detalleResumen: String = "", val medida: String = "", val horaMedida: String = ""
 )
 
 fun colorNivel(nivel: String): Color = when (nivel) {
@@ -238,7 +238,8 @@ suspend fun cargarAlertas(): List<Solicitud> = withContext(Dispatchers.IO) {
         } else ""
         Solicitud(
             a.getInt("id"), a.getString("titulo"), a.getString("estado"),
-            a.getString("creado_por"), resumen
+            a.getString("creado_por"), resumen,
+            a.optString("medida", ""), a.optString("hora_medida", "")
         )
     }
 }
@@ -463,6 +464,11 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var revReportes by remember { mutableStateOf(false) }
     var revOficiales by remember { mutableStateOf(false) }
     var reporteSelId by remember { mutableStateOf<Int?>(null) }
+    var medidaAlerta by remember { mutableStateOf("") }
+    var horaAlerta by remember { mutableStateOf("") }
+    var colorAlerta by remember { mutableStateOf("ROJA") }
+    var analizandoFoto by remember { mutableStateOf(false) }
+    var resultadoAnalisis by remember { mutableStateOf<String?>(null) }
     var pantallaReporte by remember { mutableStateOf(false) }
     var pestana by remember { mutableStateOf(0) } // 0 Semáforo · 1 Reportes · 2 Panel (staff)
     var fotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -745,10 +751,16 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 "Alerta Sede verifica antes de enviar: foto tomada con la cámara · a menos de 9 km de la sede · coincide con lo declarado · no reutilizada. Si algo falla, el reporte no se envía.",
                 fontSize = 12.sp, color = Color.Gray
             )
+            if (analizandoFoto) {
+                Text("Analizando tu foto...", fontSize = 13.sp, color = Color(0xFF2F6FBE))
+            }
             Button(
+                enabled = fotoB64 != null && descripcion.isNotBlank() && !analizandoFoto,
                 onClick = {
                     alcance.launch {
                         try {
+                            analizandoFoto = true
+                            resultadoAnalisis = null
                             var textoAviso = "Reporte enviado. Queda EN_VALIDACION (IA: PENDIENTE)."
                             withContext(Dispatchers.IO) {
                                 val cuerpo = JSONObject()
@@ -770,27 +782,59 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                     )
                                     val verif = JSONObject(verifTexto)
                                     val veredicto = verif.optString("veredicto")
-                                    if (veredicto == "RECHAZADA") {
-                                        throw IllegalStateException(
-                                            "Alerta Sede determinó que no es una foto válida: ${verif.optString("motivo")}"
-                                        )
+                                    val confianza = verif.optDouble("confianza")
+                                    val motivo = verif.optString("motivo")
+                                    if (veredicto == "RECHAZADA" || veredicto == "EN_REVISION") {
+                                        resultadoAnalisis = "Foto no válida: $motivo. Enviala de nuevo con una foto más clara del incidente."
+                                        analizandoFoto = false
+                                        return@withContext
                                     }
                                     cuerpo.put("imagen_base64", b64).put("verificacion", verif)
-                                    textoAviso = "Alerta Sede validó la foto (confianza " +
-                                        "${verif.optDouble("confianza")}): guardada anonimizada en el VPS."
+                                    textoAviso = "Alerta Sede validó la foto (confianza $confianza): guardada anonimizada en el VPS."
+                                    resultadoAnalisis = "Foto aceptada (confianza $confianza). Se enviará el reporte."
                                 }
                                 peticion("/api/reportes", cuerpo.toString(), u.token)
                             }
-                            aviso = textoAviso
-                            descripcion = ""
-                            fotoBitmap = null
-                            fotoB64 = null
-                            cargarTodo()
-                        } catch (e: Exception) { error = "No se pudo enviar: ${e.message}" }
+                            analizandoFoto = false
+                            if (resultadoAnalisis == null || resultadoAnalisis!!.startsWith("Foto aceptada")) {
+                                aviso = textoAviso
+                                descripcion = ""
+                                fotoBitmap = null
+                                fotoB64 = null
+                                cargarTodo()
+                            }
+                        } catch (e: Exception) {
+                            analizandoFoto = false
+                            resultadoAnalisis = "Error: ${e.message}"
+                        }
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Enviar reporte") }
+            if (analizandoFoto) {
+                Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Analizando tu foto...", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF2F6FBE))
+                        Text("Alerta Sede verifica que la imagen coincida con lo declarado.", fontSize = 12.sp, color = Color.Gray)
+                    }
+                }
+            } else if (resultadoAnalisis != null) {
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (resultadoAnalisis!!.startsWith("Foto aceptada")) Color(0xFFE8F5E9) else Color(0xFFFFEBEE)
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            if (resultadoAnalisis!!.startsWith("Foto aceptada")) "✓ Foto aceptada" else "✗ Foto no válida",
+                            fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                            color = if (resultadoAnalisis!!.startsWith("Foto aceptada")) Color(0xFF1B7A3D) else Color(0xFFC62828)
+                        )
+                        Text(resultadoAnalisis!!, fontSize = 13.sp, color = Color(0xFF1C1B1F))
+                    }
+                }
+            }
         }
 
         if (u.rol != "ESTUDIANTE" && pestana == 1) {
@@ -832,6 +876,33 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 "Eleva la solicitud al Vicerrector. Todavía NO se avisa a nadie.",
                 fontSize = 13.sp, color = Color.Gray
             )
+            // Sugerencia del semáforo de hoy
+            val sugerido = if (global == "ROJA") "ROJA" else if (global == "AMARILLA") "AMARILLA" else "AMARILLA"
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().background(colorNivel(sugerido)).padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text("Semáforo de hoy sugiere: $sugerido", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Elige el color de la alerta (ROJA requiere evidencia de peso ALTO o SENAPRED Roja).", color = Color.White, fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { colorAlerta = "AMARILLA" },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (colorAlerta == "AMARILLA") Color(0xFFE6A817) else Color(0xFFEEF3FA),
+                                contentColor = if (colorAlerta == "AMARILLA") Color.White else Color(0xFF1C1B1F)
+                            )
+                        ) { Text("🟡 AMARILLA", fontSize = 12.sp) }
+                        Button(
+                            onClick = { colorAlerta = "ROJA" },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (colorAlerta == "ROJA") Color(0xFFC62828) else Color(0xFFEEF3FA),
+                                contentColor = if (colorAlerta == "ROJA") Color.White else Color(0xFF1C1B1F)
+                            )
+                        ) { Text("🔴 ROJA", fontSize = 12.sp) }
+                    }
+                }
+            }
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.fillMaxWidth().background(Color(0xFFEEF3FA)).padding(14.dp),
@@ -839,14 +910,14 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 ) {
                     Text("¿Cómo envío la primera alerta?", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text("1. Revisa la pestaña Reportes (fotos ya verificadas).", fontSize = 13.sp)
-                    Text("2. Escribe título y mensaje aquí abajo.", fontSize = 13.sp)
-                    Text("3. Toca “Elevar alerta (Botón 1)”. El Vicerrector autoriza después.", fontSize = 13.sp)
+                    Text("2. Elige color y evidencia con peso. Escribe título y motivo.", fontSize = 13.sp)
+                    Text("3. Marca la revisión obligatoria y toca “Elevar alerta (Botón 1)”.", fontSize = 13.sp)
                 }
             }
             OutlinedTextField(value = tituloAlerta, onValueChange = { tituloAlerta = it },
                 label = { Text("Título de la alerta") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = mensajeAlerta, onValueChange = { mensajeAlerta = it },
-                label = { Text("Mensaje (este es tu motivo)") }, modifier = Modifier.fillMaxWidth())
+                label = { Text("Mensaje / motivo de la alerta") }, modifier = Modifier.fillMaxWidth())
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("Revisión obligatoria antes de elevar:", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -864,27 +935,49 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                     }
                 }
             }
-            Text("Reporte que origina esta alerta (elige uno):", fontSize = 14.sp)
+            Text("Reporte que origina esta alerta (elige uno — el peso se muestra a la derecha):", fontSize = 14.sp)
             for (r in reportes.take(5)) {
                 val sel = reporteSelId == r.id
-                Button(
-                    onClick = { reporteSelId = r.id },
+                val peso = when {
+                    r.estado == "VERIFICADO_COMUNIDAD" && r.votos >= 5 -> "PESO ALTO"
+                    r.ia == "APROBADA" -> "PESO MEDIO"
+                    else -> "PESO BAJO"
+                }
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (sel) Color(0xFF2F6FBE) else Color(0xFFEEF3FA),
-                        contentColor = if (sel) Color.White else Color(0xFF1C1B1F)
-                    )
-                ) { Text("#${r.id} · ${r.categoria} · ${r.autor}", fontSize = 12.sp) }
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = { reporteSelId = r.id },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (sel) Color(0xFF2F6FBE) else Color(0xFFEEF3FA),
+                            contentColor = if (sel) Color.White else Color(0xFF1C1B1F)
+                        )
+                    ) { Text("#${r.id} · ${r.categoria}", fontSize = 11.sp, maxLines = 1) }
+                    Text("$peso · ${r.autor}", fontSize = 11.sp, color = Color.Gray, maxLines = 1)
+                }
             }
+            val pesoSeleccionado = reportes.firstOrNull { it.id == reporteSelId }?.let { r ->
+                when {
+                    r.estado == "VERIFICADO_COMUNIDAD" && r.votos >= 5 -> "ALTO"
+                    r.ia == "APROBADA" -> "MEDIO"
+                    else -> "BAJO"
+                }
+            } ?: "BAJO"
+            val rojaSinPesoAlto = colorAlerta == "ROJA" && pesoSeleccionado != "ALTO"
             Button(
                 enabled = revSemaforo && revReportes && revOficiales &&
-                    tituloAlerta.isNotBlank() && mensajeAlerta.isNotBlank() && reporteSelId != null,
+                    tituloAlerta.isNotBlank() && mensajeAlerta.isNotBlank() && reporteSelId != null && !rojaSinPesoAlto,
                 onClick = {
                     alcance.launch {
                         try {
                             withContext(Dispatchers.IO) {
                                 val detalle = JSONObject()
                                     .put("reporte_origen_id", reporteSelId ?: 0)
+                                    .put("color_sugerido", colorAlerta)
+                                    .put("peso_evidencia", pesoSeleccionado)
                                     .put(
                                         "checklist", JSONObject()
                                             .put("semaforo", revSemaforo)
@@ -899,7 +992,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                     .toString()
                                 peticion("/api/alertas", cuerpo, u.token)
                             }
-                            aviso = "Alerta elevada. Esperando autorización del Vicerrector."
+                            aviso = "Alerta elevada ($colorAlerta, evidencia $pesoSeleccionado). Esperando autorización del Vicerrector."
                             tituloAlerta = ""
                             mensajeAlerta = ""
                             revSemaforo = false; revReportes = false; revOficiales = false; reporteSelId = null
@@ -909,6 +1002,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Elevar alerta (Botón 1)") }
+            if (rojaSinPesoAlto) {
+                Text("ROJA requiere evidencia de peso ALTO (reporte verificado con ≥5 votos). Elige otro reporte o usa AMARILLA.", fontSize = 12.sp, color = Color(0xFFC62828))
+            }
 
             Text("SENAPRED manual (Operaciones):", fontSize = 14.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -937,7 +1033,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         if (u.rol == "VICERRECTOR" && pestana == 2) {
             Text("Solicitudes para autorizar (Botón 2)", fontSize = 20.sp)
             Text(
-                "Al autorizar se envía la alerta a 4.302 personas (push a sus celulares) y a Teams de la sede. No se puede deshacer.",
+                "El Vicerrector escribe la medida final y la hora. La alerta vale solo por hoy; mañana se eleva una nueva si corresponde.",
                 fontSize = 13.sp, color = Color.Gray
             )
         }
@@ -950,45 +1046,66 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                         if (a.detalleResumen.isNotEmpty()) {
                             Text(a.detalleResumen, fontSize = 12.sp, color = Color(0xFF2F6FBE))
                         }
+                        if (a.medida.isNotEmpty()) {
+                            Text("Medida autorizada: ${a.medida}" + if (a.horaMedida.isNotEmpty()) " desde las ${a.horaMedida}" else "", fontSize = 13.sp, color = Color(0xFF1B7A3D))
+                        }
                         if (u.rol == "VICERRECTOR" && a.estado == "PENDIENTE_VICERRECTOR") {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = {
-                                        alcance.launch {
-                                            try {
-                                                withContext(Dispatchers.IO) {
-                                                    peticion("/api/alertas/${a.id}/autorizar",
-                                                        JSONObject().put("aprobar", true).toString(), u.token)
-                                                }
-                                                aviso = "Alerta #${a.id} AUTORIZADA."
-                                                cargarTodo()
-                                            } catch (e: Exception) { error = "No se pudo autorizar: ${e.message}" }
+                            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedTextField(
+                                    value = medidaAlerta, onValueChange = { medidaAlerta = it },
+                                    label = { Text("Medida final (ej: Clases presenciales suspendidas desde las 17:00)") },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                OutlinedTextField(
+                                    value = horaAlerta, onValueChange = { horaAlerta = it },
+                                    label = { Text("Hora de inicio de la medida (ej: 17:00)") },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        enabled = medidaAlerta.isNotBlank() && horaAlerta.isNotBlank(),
+                                        onClick = {
+                                            alcance.launch {
+                                                try {
+                                                    withContext(Dispatchers.IO) {
+                                                        peticion("/api/alertas/${a.id}/autorizar",
+                                                            JSONObject()
+                                                                .put("aprobar", true)
+                                                                .put("medida", medidaAlerta)
+                                                                .put("hora_medida", horaAlerta)
+                                                                .toString(), u.token)
+                                                    }
+                                                    aviso = "Alerta #${a.id} AUTORIZADA — ${medidaAlerta} desde las ${horaAlerta}."
+                                                    medidaAlerta = ""; horaAlerta = ""
+                                                    cargarTodo()
+                                                } catch (e: Exception) { error = "No se pudo autorizar: ${e.message}" }
+                                            }
                                         }
-                                    }
-                                ) { Text("Autorizar (Botón 2)") }
-                                OutlinedButton(
-                                    colors = ButtonDefaults.outlinedButtonColors(
-                                        containerColor = Color(0xFFFDECEC), contentColor = Color(0xFF8E1616)
-                                    ),
-                                    onClick = {
-                                        alcance.launch {
-                                            try {
-                                                withContext(Dispatchers.IO) {
-                                                    peticion("/api/alertas/${a.id}/autorizar",
-                                                        JSONObject().put("aprobar", false).toString(), u.token)
-                                                }
-                                                aviso = "Alerta #${a.id} RECHAZADA."
-                                                cargarTodo()
-                                            } catch (e: Exception) { error = "No se pudo rechazar: ${e.message}" }
+                                    ) { Text("Autorizar (Botón 2)") }
+                                    OutlinedButton(
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            containerColor = Color(0xFFFDECEC), contentColor = Color(0xFF8E1616)
+                                        ),
+                                        onClick = {
+                                            alcance.launch {
+                                                try {
+                                                    withContext(Dispatchers.IO) {
+                                                        peticion("/api/alertas/${a.id}/autorizar",
+                                                            JSONObject().put("aprobar", false).toString(), u.token)
+                                                    }
+                                                    aviso = "Alerta #${a.id} RECHAZADA."
+                                                    cargarTodo()
+                                                } catch (e: Exception) { error = "No se pudo rechazar: ${e.message}" }
+                                            }
                                         }
-                                    }
-                                ) { Text("Rechazar") }
+                                    ) { Text("Rechazar") }
+                                }
                             }
                         }
                     }
                 }
             }
         }
-    }
-    } // fin columna exterior (franja superior)
+    } // fin columna interior
+    } // fin columna exterior
 }

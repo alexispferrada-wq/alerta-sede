@@ -79,6 +79,8 @@ def asegurar_alertas(conn):
                 id              BIGSERIAL PRIMARY KEY,
                 titulo          TEXT NOT NULL,
                 mensaje         TEXT NOT NULL,
+                medida          TEXT,
+                hora_medida     TEXT,
                 estado          TEXT NOT NULL DEFAULT 'PENDIENTE_VICERRECTOR' CHECK (estado IN ('PENDIENTE_VICERRECTOR','AUTORIZADA','RECHAZADA')),
                 creado_por      TEXT NOT NULL,
                 creada_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -88,6 +90,9 @@ def asegurar_alertas(conn):
             )
             """
         )
+        # Migracion: añadir columnas si la tabla ya existe sin ellas
+        db.execute("ALTER TABLE solicitudes_alerta ADD COLUMN IF NOT EXISTS medida TEXT")
+        db.execute("ALTER TABLE solicitudes_alerta ADD COLUMN IF NOT EXISTS hora_medida TEXT")
     conn.commit()
 
 
@@ -397,7 +402,7 @@ def crear_alerta(correo, cuerpo):
     return 201, {"id": sid, "estado": estado, "creada_at": creada, "creado_por": correo}
 
 
-def autorizar_alerta(correo, sid, aprobar):
+def autorizar_alerta(correo, sid, aprobar, medida=None, hora_medida=None):
     """Boton 2: solo VICERRECTOR (validado por el handler). Deja auditoria quien/cuando."""
     nuevo = "AUTORIZADA" if aprobar else "RECHAZADA"
     with conectar() as conn:
@@ -409,11 +414,16 @@ def autorizar_alerta(correo, sid, aprobar):
             if fila[0] != "PENDIENTE_VICERRECTOR":
                 return 409, {"error": f"solicitud ya resuelta: {fila[0]}"}
             db.execute(
-                "UPDATE solicitudes_alerta SET estado=%s, autorizada_por=%s, autorizada_at=now() WHERE id=%s",
-                (nuevo, correo, sid),
+                """
+                UPDATE solicitudes_alerta
+                SET estado=%s, autorizada_por=%s, autorizada_at=now(),
+                    medida=%s, hora_medida=%s
+                WHERE id=%s
+                """,
+                (nuevo, correo, medida, hora_medida, sid),
             )
         conn.commit()
-    return 200, {"id": sid, "estado": nuevo, "autorizada_por": correo}
+    return 200, {"id": sid, "estado": nuevo, "autorizada_por": correo, "medida": medida, "hora_medida": hora_medida}
 
 
 def crear_senapred_manual(correo, cuerpo):
@@ -447,12 +457,12 @@ def listar_alertas():
         with conn.cursor() as db:
             db.execute(
                 """
-                SELECT id, titulo, mensaje, estado, creado_por, creada_at, autorizada_por, autorizada_at, detalle_json
+                SELECT id, titulo, mensaje, medida, hora_medida, estado, creado_por, creada_at, autorizada_por, autorizada_at, detalle_json
                 FROM solicitudes_alerta ORDER BY id DESC LIMIT 10
                 """
             )
             filas = db.fetchall()
-    cols = ["id", "titulo", "mensaje", "estado", "creado_por", "creada_at", "autorizada_por", "autorizada_at", "detalle"]
+    cols = ["id", "titulo", "mensaje", "medida", "hora_medida", "estado", "creado_por", "creada_at", "autorizada_por", "autorizada_at", "detalle"]
     return [dict(zip(cols, f)) for f in filas]
 
 
@@ -545,7 +555,12 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(403, {"error": "solo el Vicerrector puede autorizar (Boton 2)"})
                 else:
                     sid = int(self.path.split("/")[3])
-                    codigo, resultado = autorizar_alerta(correo, sid, bool(cuerpo.get("aprobar", True)))
+                    codigo, resultado = autorizar_alerta(
+                        correo, sid,
+                        bool(cuerpo.get("aprobar", True)),
+                        medida=cuerpo.get("medida"),
+                        hora_medida=cuerpo.get("hora_medida"),
+                    )
                     self._json(codigo, resultado)
             elif self.path.startswith("/api/reportes/") and self.path.endswith("/votar"):
                 correo = usuario_desde_token(self.headers.get("Authorization", ""))
