@@ -538,7 +538,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 .layout { measurable, constraints ->
                     val extra = (32.dp).roundToPx()
                     val placeable = measurable.measure(
-                        constraints.copy(maxWidth = constraints.maxWidth + extra)
+                        constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth + extra)
                     )
                     layout(constraints.maxWidth + extra, placeable.height) {
                         placeable.placeWithLayer(-(16.dp).roundToPx(), 0)
