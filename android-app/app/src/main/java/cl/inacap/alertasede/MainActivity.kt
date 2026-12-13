@@ -533,8 +533,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
 
         // Franja superior de prueba: se nota al tiro que es una emulacion; cerrar sesion en contraste.
         Row(
-            modifier = Modifier.fillMaxWidth().background(Color.Black, RoundedCornerShape(10.dp))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().background(Color.Black)
+                .padding(horizontal = (-16).dp, vertical = 0.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
