@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
@@ -24,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -292,7 +294,11 @@ fun HomeInacap(onAlerta: () -> Unit) {
                 Triple("✉️", "INACAP Mail", Color(0xFFE3E8FF)),
                 Triple("📈", "Mi Trayectoria", Color(0xFFFDEBD2))
             )) {
-                Card(modifier = Modifier.weight(1f), shape = RoundedCornerShape(24.dp)) {
+                Card(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -320,7 +326,8 @@ fun HomeInacap(onAlerta: () -> Unit) {
                     val esAlerta = etiqueta == "Alerta Incidencia"
                     Card(
                         modifier = Modifier.weight(1f).height(92.dp),
-                        onClick = { if (esAlerta) onAlerta() }
+                        onClick = { if (esAlerta) onAlerta() },
+                        colors = CardDefaults.cardColors(containerColor = Color.White)
                     ) {
                         Column(
                             modifier = Modifier
@@ -335,6 +342,8 @@ fun HomeInacap(onAlerta: () -> Unit) {
                         }
                     }
                 }
+                // Relleno para que la ultima fila incompleta no estire sus tarjetas
+                repeat(4 - fila.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
 
