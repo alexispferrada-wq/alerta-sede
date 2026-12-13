@@ -486,8 +486,25 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
 
     LaunchedEffect(usuario) { if (usuario != null) cargarTodo() }
 
+    Column(modifier = modifier.fillMaxSize()) {
+        // Franja superior de prueba a TODO el ancho (fuera de la columna con margenes).
+        if (usuario != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth().background(Color.Black)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Text("INTERFAZ EMULADA · PRUEBA", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Button(
+                    onClick = { usuario = null; pilares = emptyList(); reportes = emptyList(); historial = emptyList(); global = "CARGANDO" },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) { Text("Cerrar sesión", fontSize = 11.sp) }
+            }
+        }
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
@@ -532,30 +549,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             // Cerrar sesion se movio a la franja superior (abajo), con contraste.
         }
 
-        // Franja superior de prueba: se nota al tiro que es una emulacion; cerrar sesion en contraste.
-        Row(
-            modifier = Modifier.fillMaxWidth()
-                .layout { measurable, constraints ->
-                    val extra = (90.dp).roundToPx()
-                    val placeable = measurable.measure(
-                        constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth + extra)
-                    )
-                    layout(constraints.maxWidth + extra, placeable.height) {
-                        placeable.placeWithLayer(-(16.dp).roundToPx(), 0)
-                    }
-                }
-                .background(Color.Black)
-                .padding(horizontal = 32.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            Text("INTERFAZ EMULADA · PRUEBA", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Button(
-                onClick = { usuario = null; pilares = emptyList(); reportes = emptyList(); historial = emptyList(); global = "CARGANDO" },
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-            ) { Text("Cerrar sesión", fontSize = 11.sp) }
-        }
+        // (La franja INTERFAZ EMULADA vive arriba de esta columna, a todo el ancho.)
 
         // Barra negra + pestañas cortas para Admin/Vicerrector (misma piel INACAP, sin scroll infinito).
         if (u.rol != "ESTUDIANTE") {
@@ -893,4 +887,5 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             }
         }
     }
+    } // fin columna exterior (franja superior)
 }
