@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +29,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +38,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
@@ -227,7 +231,7 @@ fun HomeInacap(onAlerta: () -> Unit) {
                 Triple("Bases de Datos", "5,0", "75%")
             )
             for ((nombre, nota, asis) in cursos) {
-                Card(modifier = Modifier.fillMaxWidth(0.42f)) {
+                Card(modifier = Modifier.width(155.dp)) {
                     Row(modifier = Modifier.background(Color(0xFFEAF1F8)).padding(12.dp)) {
                         Box(
                             modifier = Modifier
@@ -337,9 +341,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AlertaSedeTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    PantallaSemaforo(modifier = Modifier.padding(innerPadding))
+            // Escala de letra levemente menor: en pantallas con zoom grande todo cuadra.
+            CompositionLocalProvider(
+                LocalDensity provides Density(LocalDensity.current.density, 0.85f)
+            ) {
+                AlertaSedeTheme {
+                    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                        PantallaSemaforo(modifier = Modifier.padding(innerPadding))
+                    }
                 }
             }
         }
