@@ -400,7 +400,7 @@ fun HomeInacap(onAlerta: () -> Unit) {
                 }
             }
         }
-        Text("Prototipo académico que emula la interfaz: solo Alerta Incidencia es funcional.", fontSize = 11.sp, color = Color.Gray)
+        // Sin texto de prueba al pie: la franja superior ya lo declara.
     }
 }
 
@@ -603,9 +603,13 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             }
         }
         Button(onClick = { cargarTodo() }, modifier = Modifier.fillMaxWidth()) { Text("Actualizar") }
+        Text("Toca un pilar para ver sus reportes con foto.", fontSize = 12.sp, color = Color.Gray)
 
         for (pilar in pilares) {
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { pestana = 1 }
+            ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(pilar.nombre, fontSize = 17.sp)
@@ -808,6 +812,17 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 "Eleva la solicitud al Vicerrector. Todavía NO se avisa a nadie.",
                 fontSize = 13.sp, color = Color.Gray
             )
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().background(Color(0xFFEEF3FA)).padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text("¿Cómo envío la primera alerta?", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("1. Revisa la pestaña Reportes (fotos ya verificadas).", fontSize = 13.sp)
+                    Text("2. Escribe título y mensaje aquí abajo.", fontSize = 13.sp)
+                    Text("3. Toca “Elevar alerta (Botón 1)”. El Vicerrector autoriza después.", fontSize = 13.sp)
+                }
+            }
             OutlinedTextField(value = tituloAlerta, onValueChange = { tituloAlerta = it },
                 label = { Text("Título de la alerta") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = mensajeAlerta, onValueChange = { mensajeAlerta = it },
@@ -821,6 +836,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                 peticion("/api/alertas", cuerpo, u.token)
                             }
                             aviso = "Alerta elevada. Esperando autorización del Vicerrector."
+                            tituloAlerta = ""
+                            mensajeAlerta = ""
                             cargarTodo()
                         } catch (e: Exception) { error = "No se pudo elevar: ${e.message}" }
                     }
