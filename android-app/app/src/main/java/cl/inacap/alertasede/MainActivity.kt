@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import kotlin.math.asin
@@ -533,9 +534,18 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
 
         // Franja superior de prueba: se nota al tiro que es una emulacion; cerrar sesion en contraste.
         Row(
-            modifier = Modifier.fillMaxWidth().background(Color.Black)
-                .padding(horizontal = (-16).dp, vertical = 0.dp)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth()
+                .layout { measurable, constraints ->
+                    val extra = (32.dp).roundToPx()
+                    val placeable = measurable.measure(
+                        constraints.copy(maxWidth = constraints.maxWidth + extra)
+                    )
+                    layout(constraints.maxWidth + extra, placeable.height) {
+                        placeable.placeWithLayer(-(16.dp).roundToPx(), 0)
+                    }
+                }
+                .background(Color.Black)
+                .padding(horizontal = 32.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
