@@ -10,11 +10,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -193,6 +195,143 @@ suspend fun cargarAlertas(): List<Solicitud> = withContext(Dispatchers.IO) {
     }
 }
 
+/**
+ * Inicio emulando la APP INACAP real (solo visual): el UNICO elemento funcional
+ * es "Alerta Incidencia", que abre la pantalla de subir el reporte.
+ * Nombre generico "Alumno" (sin datos personales reales en el prototipo).
+ */
+@Composable
+fun HomeInacap(onAlerta: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // Barra superior negra
+        Row(
+            modifier = Modifier.fillMaxWidth().background(Color.Black).padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("⚙️", color = Color.White, fontSize = 18.sp)
+            Text("APP INACAP", color = Color.White, fontSize = 17.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text("🔍", fontSize = 20.sp)
+                Text("🔔", fontSize = 20.sp)
+            }
+        }
+
+        Text("Mis Cursos", fontSize = 18.sp)
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            val cursos = listOf(
+                Triple("Aplicaciones Móviles", "5,5", "80%"),
+                Triple("Ingeniería de Software", "6,0", "85%"),
+                Triple("Bases de Datos", "5,0", "75%")
+            )
+            for ((nombre, nota, asis) in cursos) {
+                Card(modifier = Modifier.fillMaxWidth(0.42f)) {
+                    Row(modifier = Modifier.background(Color(0xFFEAF1F8)).padding(12.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .background(Color(0xFF5B8DC9), RoundedCornerShape(4.dp))
+                                .padding(1.dp)
+                        ) { Text(" ", fontSize = 8.sp) }
+                        Column(modifier = Modifier.padding(start = 8.dp)) {
+                            Text(nombre, fontSize = 13.sp)
+                            Text(nota, fontSize = 22.sp, color = Color(0xFF2F6FBE))
+                            Text("● Asistencia: $asis", fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Segmentado Horario / Próximas Evaluaciones + tarjeta del día
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Box(
+                        modifier = Modifier.background(Color(0xFF2F6FBE), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 18.dp, vertical = 8.dp)
+                    ) { Text("Horario", color = Color.White) }
+                    Text("Próximas Evaluaciones", modifier = Modifier.padding(vertical = 8.dp))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().background(Color(0xFFF6D9E2), RoundedCornerShape(12.dp))
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text("Hoy", color = Color(0xFFB03060), fontSize = 13.sp)
+                        Text("Maipú", fontSize = 20.sp)
+                    }
+                    Text("20° / 11°  →", fontSize = 18.sp)
+                }
+                Text("Sin Clases", modifier = Modifier.fillMaxWidth().padding(top = 4.dp), fontSize = 16.sp)
+            }
+        }
+
+        Text("Accesos Directos", fontSize = 18.sp)
+        // Alerta Incidencia: UN icono chico mas, discreto (decision del alumno:
+        // un boton rojo grande invita a apretarlo por broma).
+        val accesos = listOf(
+            "🚨" to "Alerta Incidencia",
+            "✉️" to "INACAP Mail", "📈" to "Mi Trayectoria",
+            "📺" to "Ambiente de Aprendizaje", "✨" to "EstudIA",
+            "📅" to "Horario", "🪪" to "Credencial Virtual",
+            "📄" to "Certificados", "🏛️" to "Malla Curricular",
+            "🏢" to "DAE", "🏫" to "Mi Sede"
+        )
+        accesos.chunked(4).forEach { fila ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for ((icono, etiqueta) in fila) {
+                    val esAlerta = etiqueta == "Alerta Incidencia"
+                    Card(
+                        modifier = Modifier.weight(1f),
+                        onClick = { if (esAlerta) onAlerta() }
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .background(Color(0xFFF4F4F4))
+                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                        ) {
+                            Text(icono, fontSize = 22.sp)
+                            Text(etiqueta, fontSize = 10.sp, maxLines = 2)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Barra inferior (solo visual; Inicio activa)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                    Text("🏠", fontSize = 20.sp); Text("Inicio", fontSize = 11.sp, color = Color(0xFF2F6FBE))
+                }
+                Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                    Text("📚", fontSize = 20.sp); Text("Cursos", fontSize = 11.sp)
+                }
+                Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                    Text("🗂️", fontSize = 20.sp); Text("Mi Trayect…", fontSize = 11.sp)
+                }
+                Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                    Text("📋", fontSize = 20.sp); Text("Servicios", fontSize = 11.sp)
+                }
+                Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                    Text("👤", fontSize = 20.sp); Text("Alumno", fontSize = 11.sp)
+                }
+            }
+        }
+        Text("Prototipo académico que emula la interfaz: solo Alerta Incidencia es funcional.", fontSize = 11.sp, color = Color.Gray)
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -224,6 +363,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var descripcion by remember { mutableStateOf("") }
     var tituloAlerta by remember { mutableStateOf("") }
     var mensajeAlerta by remember { mutableStateOf("") }
+    var pantallaReporte by remember { mutableStateOf(false) }
     var fotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var fotoB64 by remember { mutableStateOf<String?>(null) }
     val lanzadorCamara = rememberLauncherForActivityResult(
@@ -260,7 +400,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Alerta Sede · Maipú", fontSize = 26.sp, style = MaterialTheme.typography.headlineMedium)
+        Text("Alerta Sede · Maipú", fontSize = 20.sp, style = MaterialTheme.typography.headlineSmall)
 
         if (usuario == null) {
             Text("Ingreso con cuenta demo institucional", fontSize = 14.sp, color = Color.Gray)
@@ -337,9 +477,14 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         if (error != null) Text(error!!, color = Color(0xFFC62828))
         if (aviso != null) Text(aviso!!, color = Color(0xFF1B7A3D))
 
-        // ---------- Estudiantes: solo subir reportes. Otros roles: feed completo ----------
+        // ---------- Estudiantes: inicio tipo APP INACAP; solo funciona Alerta Incidencia ----------
+        if (u.rol == "ESTUDIANTE" && !pantallaReporte) {
+            HomeInacap(onAlerta = { pantallaReporte = true })
+            return@Column
+        }
         Text(if (u.rol == "ESTUDIANTE") "Subir reporte" else "Reportes de la comunidad", fontSize = 20.sp)
-        if (u.rol == "ESTUDIANTE") {
+        if (u.rol == "ESTUDIANTE" && pantallaReporte) {
+            OutlinedButton(onClick = { pantallaReporte = false }) { Text("← Volver al inicio") }
             Text("Categoría:", fontSize = 13.sp, color = Color.Gray)
             Row(
                 modifier = Modifier.fillMaxWidth(),
