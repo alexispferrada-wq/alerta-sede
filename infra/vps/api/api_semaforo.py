@@ -403,28 +403,63 @@ def crear_alerta(correo, cuerpo):
     return 201, {"id": sid, "estado": estado, "creada_at": creada, "creado_por": correo}
 
 
+def parametros_actuales():
+    """Foto compacta de los 5 pilares al momento de autorizar (historial auditable)."""
+    sem = semaforo()
+    def serial(v):
+        return v.isoformat() if isinstance(v, datetime) else v
+    compacto = {}
+    for clave, p in (sem.get("pilares") or {}).items():
+        if not p:
+            continue
+        item = {"nivel": p.get("nivel"), "motivo": p.get("motivo"), "evaluated_at": serial(p.get("evaluated_at"))}
+        for campo in (
+            "intensidad_mm_h", "acum24_mm", "proyeccion_3h_mm", "proyeccion_max_mm_h", "proyeccion_prob_max",
+            "noticias_recientes", "reportes_agrupados", "medios_distintos", "confirmacion_ops",
+            "senapred_nivel", "gdacs_relevantes", "corte_confirmado", "edad_fuente_min",
+            "verificados_vigentes", "agrupados_max", "edad_heartbeat_min",
+        ):
+            if campo in p:
+                item[campo] = serial(p[campo])
+        compacto[clave] = item
+    return {
+        "generado_at": sem.get("generado_at"),
+        "nivel_global": sem.get("nivel_global"),
+        "pilares": compacto,
+    }
+
+
 def autorizar_alerta(correo, sid, aprobar, medida=None, hora_medida=None):
     """Boton 2: solo VICERRECTOR (validado por el handler). Deja auditoria quien/cuando."""
     nuevo = "AUTORIZADA" if aprobar else "RECHAZADA"
     with conectar() as conn:
         with conn.cursor() as db:
-            db.execute("SELECT estado FROM solicitudes_alerta WHERE id=%s", (sid,))
+            db.execute("SELECT estado, detalle_json FROM solicitudes_alerta WHERE id=%s", (sid,))
             fila = db.fetchone()
             if not fila:
                 return 404, {"error": "solicitud no encontrada"}
             if fila[0] != "PENDIENTE_VICERRECTOR":
                 return 409, {"error": f"solicitud ya resuelta: {fila[0]}"}
+            detalle = fila[1] if isinstance(fila[1], dict) else {}
+            snapshot = None
+            if aprobar:
+                # Respaldo histórico: qué parámetros había al momento de autorizar.
+                snapshot = parametros_actuales()
+                detalle = {**detalle, "parametros_al_autorizar": snapshot}
             db.execute(
                 """
                 UPDATE solicitudes_alerta
                 SET estado=%s, autorizada_por=%s, autorizada_at=now(),
-                    medida=%s, hora_medida=%s
+                    medida=%s, hora_medida=%s, detalle_json=%s
                 WHERE id=%s
                 """,
-                (nuevo, correo, medida, hora_medida, sid),
+                (nuevo, correo, medida, hora_medida, Jsonb(detalle), sid),
             )
         conn.commit()
-    return 200, {"id": sid, "estado": nuevo, "autorizada_por": correo, "medida": medida, "hora_medida": hora_medida}
+    resp = {"id": sid, "estado": nuevo, "autorizada_por": correo, "medida": medida, "hora_medida": hora_medida}
+    if snapshot is not None:
+        resp["parametros_al_autorizar"] = snapshot
+    return 200, resp
 
 
 def crear_senapred_manual(correo, cuerpo):
@@ -539,7 +574,7 @@ def historial(horas=24):
             alertas_por_estado = {e: n for e, n in db.fetchall()}
             db.execute(
                 """
-                SELECT id, titulo, estado, medida, hora_medida, creada_at
+                SELECT id, titulo, estado, medida, hora_medida, creada_at, detalle_json
                 FROM solicitudes_alerta
                 WHERE creada_at >= now() - make_interval(hours => %s)
                 ORDER BY id DESC LIMIT 8
@@ -547,7 +582,7 @@ def historial(horas=24):
                 (horas,),
             )
             ultimas_alertas = [
-                dict(zip(["id", "titulo", "estado", "medida", "hora_medida", "creada_at"], f))
+                dict(zip(["id", "titulo", "estado", "medida", "hora_medida", "creada_at", "detalle"], f))
                 for f in db.fetchall()
             ]
     return {
@@ -633,6 +668,18 @@ PANEL_HTML = r'''<!DOCTYPE html>
   .bar-fill { background:#2f6fbe; height:100%; border-radius:999px; }
   .motivo { border-left:4px solid #2f6fbe; background:#f7fafd; border-radius:0 10px 10px 0; padding:10px 12px; margin:8px 0; }
   .motivo b { font-size:13px; } .motivo p { margin:3px 0; font-size:13px; } .motivo small { color:#66788f; }
+  .pilares-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+  .pilar-card { border:1px solid #dce6f2; border-top:5px solid #2f6fbe; border-radius:14px; padding:14px; background:#fbfdff; }
+  .pilar-card.p2 { border-top-color:#7b5ea7; } .pilar-card.p3 { border-top-color:#e6a817; }
+  .pilar-card.p4 { border-top-color:#c2185b; } .pilar-card.p5 { border-top-color:#1b7a3d; }
+  .pilar-card h3 { margin:0 0 8px; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
+  .metric { background:#fff; border:1px solid #e3ebf5; border-radius:10px; padding:8px 10px; }
+  .metric .t { font-size:10px; color:#66788f; text-transform:uppercase; letter-spacing:.05em; }
+  .metric .v { font-size:16px; font-weight:700; }
+  .porque { font-size:13px; background:#eef4fc; border-radius:10px; padding:10px 12px; margin-top:8px; }
+  .porque b { color:#123c72; }
+  .umbral { font-size:11px; color:#66788f; margin-top:6px; }
   footer { text-align:center; color:#71839c; font-size:12px; margin-top:8px; }
   .err { background:#fdecec; color:#8e1616; border-radius:12px; padding:12px 16px; font-size:13px; }
 </style>
@@ -670,12 +717,14 @@ PANEL_HTML = r'''<!DOCTYPE html>
     <span class="live" id="liveTxt">Cargando…</span>
   </div>
   <div id="errBox"></div>
-  <section class="global" id="resumen">
-    <div style="font-size:12px; letter-spacing:.08em;">NIVEL GLOBAL EN VIVO</div>
-    <div class="n" id="globalNivel">—</div>
-    <div class="m" id="globalMotivo">Esperando datos del servidor…</div>
-  </section>
   <section class="kpis" id="kpis"></section>
+  <section class="card" id="resumen">
+    <h2>Resumen del semáforo — cómo se calcula el global</h2>
+    <p class="sub">El nivel global es <b>el pilar de mayor nivel</b> (máximo), no una suma: dos pilares en Amarilla siguen siendo <b>Amarilla global</b>. Para Roja, algún pilar debe estar en Roja.</p>
+    <p style="font-size:18px; margin:6px 0;">Nivel global ahora: <span id="globalNivel" class="chip">—</span></p>
+    <p id="globalMotivo" style="margin:4px 0 0; font-size:14px;">Esperando datos del servidor…</p>
+    <p class="sub" style="margin-top:8px;">Primero mira los KPI de lluvia de arriba (acumulado, intensidad y proyección). Abajo, cada pilar muestra qué mide, sus valores actuales y por qué está en ese nivel.</p>
+  </section>
   <section class="card" id="lluviaCard">
     <h2>Lluvia — acumulado 24 h (mm) y intensidad (mm/h)</h2>
     <p class="sub">Cada evaluación del Pilar 1 en la ventana. La proyección de 3 h se muestra en el detalle del motivo.</p>
@@ -683,9 +732,9 @@ PANEL_HTML = r'''<!DOCTYPE html>
     <canvas id="chartInt" width="1000" height="230"></canvas>
   </section>
   <section class="card" id="pilaresCard">
-    <h2>Motivo actual de cada pilar</h2>
-    <p class="sub">El pilar de mayor nivel manda en el global. Toca un pilar en la app para ver este mismo detalle.</p>
-    <div id="motivos"></div>
+    <h2>Detalle por pilar — qué mide y por qué está en ese nivel</h2>
+    <p class="sub">Cada tarjeta muestra los parámetros actuales del pilar, el motivo del motor y la regla aplicada. Es el mismo detalle que se ve al tocar un pilar en la app.</p>
+    <div id="motivos" class="pilares-grid"></div>
   </section>
   <section class="card">
     <h2>Conteo de niveles por pilar (ventana)</h2>
@@ -752,11 +801,73 @@ function diezmar(arr, clave, nivelClave){
   for(let i=0;i<arr.length;i+=paso){ const v=arr[i][clave]; out.push([arr[i].evaluated_at, v==null?0:Number(v), nivelClave?arr[i][nivelClave]:'']); }
   return out;
 }
+function metrica(t,v){ return '<div class="metric"><div class="t">'+esc(t)+'</div><div class="v">'+esc(v)+'</div></div>'; }
+function detallePilar(k,p){
+  const n = p.nivel;
+  const cls = k==='pilar2_protestas'?'p2':k==='pilar3_accidentes'?'p3':k==='pilar4_alertas_oficiales'?'p4':k==='pilar5_reportes'?'p5':'';
+  let mets='', porque='', umbral='';
+  if(k==='pilar1_lluvia'){
+    mets = metrica('Intensidad ahora', num(p.intensidad_mm_h)+' mm/h') + metrica('Acumulado 24 h', num(p.acum24_mm)+' mm')
+         + metrica('Proyección 3 h', num(p.proyeccion_3h_mm)+' mm') + metrica('Prob. máx. 3 h', num(p.proyeccion_prob_max,0)+'%');
+    if(n==='SIN_DATOS') porque='La última muestra meteorológica tiene más de 30 minutos: por seguridad no se afirma Verde.';
+    else if(p.intensidad_mm_h>=12) porque='Está en ROJA porque la intensidad ('+num(p.intensidad_mm_h)+' mm/h) supera el umbral de 12 mm/h.';
+    else if(p.acum24_mm>=40) porque='Está en ROJA porque el acumulado 24 h ('+num(p.acum24_mm)+' mm) supera 40 mm.';
+    else if(p.intensidad_mm_h>5) porque='Está en AMARILLA porque la intensidad ('+num(p.intensidad_mm_h)+' mm/h) supera 5 mm/h.';
+    else if(p.acum24_mm>=20) porque='Está en AMARILLA porque el acumulado 24 h ('+num(p.acum24_mm)+' mm) llegó a 20 mm, aunque ahora llueva poco ('+num(p.intensidad_mm_h)+' mm/h). La proyección suma '+num(p.proyeccion_3h_mm)+' mm en 3 h.';
+    else if(p.proyeccion_max_mm_h>5 || (p.proyeccion_3h_mm>=3 && p.proyeccion_prob_max>=70)) porque='Está en AMARILLA por precaución: el pronóstico de las próximas 3 h supera el umbral de proyección, aunque todavía no haya llovido esa cantidad.';
+    else porque='Está en VERDE porque ningún reloj superó su umbral: intensidad bajo 5 mm/h, acumulado bajo 20 mm y proyección débil en 3 h.';
+    umbral='Regla: Amarilla si intensidad >5 mm/h o acumulado ≥20 mm · Roja si ≥12 mm/h o ≥40 mm · Sin datos si la muestra supera 30 min.';
+  } else if(k==='pilar2_protestas'){
+    mets = metrica('Noticias recientes', String(p.noticias_recientes||0)) + metrica('Alumnos agrupados', String(p.reportes_agrupados||0))
+         + metrica('Confirmado por Operaciones', p.confirmacion_ops?'Sí':'No') + metrica('Ventana', '3 h');
+    if(n==='SIN_DATOS') porque='La fuente de noticias no responde hace más de 60 minutos: no se afirma Verde sin datos.';
+    else if(p.confirmacion_ops) porque='Está en ROJA porque Operaciones confirmó el corte en terreno.';
+    else if(p.noticias_recientes>=1 && p.reportes_agrupados>=3) porque='Está en ROJA por señal corroborada: noticia reciente más al menos 3 alumnos reportando lo mismo.';
+    else if(p.noticias_recientes>=1) porque='Está en AMARILLA porque hay una señal creíble: una noticia reciente en un lugar crítico.';
+    else if(p.reportes_agrupados>=3) porque='Está en AMARILLA porque al menos 3 alumnos distintos reportaron el mismo incidente.';
+    else porque='Está en VERDE porque no hay señales recientes en lugares críticos: sin noticias de protesta ni grupos de alumnos en la ventana de 3 horas.';
+    umbral='Regla: Amarilla con 1 señal · Roja con noticia + reportes agrupados u Operaciones · Sin datos si la fuente supera 60 min.';
+  } else if(k==='pilar3_accidentes'){
+    mets = metrica('Noticias recientes', String(p.noticias_recientes||0)) + metrica('Medios distintos', String(p.medios_distintos||0))
+         + metrica('Alumnos agrupados', String(p.reportes_agrupados||0)) + metrica('Confirmado por Operaciones', p.confirmacion_ops?'Sí':'No');
+    if(n==='SIN_DATOS') porque='La fuente de noticias no responde hace más de 60 minutos: no se afirma Verde sin datos.';
+    else if(p.confirmacion_ops) porque='Está en ROJA porque Operaciones confirmó pista cortada o congestión extrema.';
+    else if(p.medios_distintos>=2) porque='Está en ROJA porque dos medios distintos publicaron el mismo accidente.';
+    else if(p.noticias_recientes>=1 && p.reportes_agrupados>=3) porque='Está en ROJA por señal corroborada: noticia reciente más reportes agrupados de alumnos.';
+    else if(p.noticias_recientes>=1) porque='Está en AMARILLA porque hay una señal: una noticia reciente de accidente en eje crítico.';
+    else if(p.reportes_agrupados>=3) porque='Está en AMARILLA porque al menos 3 alumnos reportaron el mismo accidente.';
+    else porque='Está en VERDE porque no hay accidentes recientes en ejes críticos dentro de la ventana de 3 horas.';
+    umbral='Regla: Amarilla con 1 señal · Roja con 2 medios, noticia + reportes u Operaciones · Sin datos si la fuente supera 60 min.';
+  } else if(k==='pilar4_alertas_oficiales'){
+    mets = metrica('SENAPRED', p.senapred_nivel||'Sin alerta') + metrica('GDACS relevantes', String(p.gdacs_relevantes||0))
+         + metrica('Corte confirmado', p.corte_confirmado?'Sí':'No') + metrica('Fuente hace', num(p.edad_fuente_min,0)+' min');
+    if(n==='SIN_DATOS') porque='La fuente oficial no se actualiza hace más de 120 minutos: no se afirma Verde sin datos.';
+    else if(p.senapred_nivel==='ROJA') porque='Está en ROJA porque SENAPRED tiene Alerta Roja comunal vigente: es directa, sin corroborar.';
+    else if(p.senapred_nivel==='AMARILLA') porque='Está en AMARILLA porque SENAPRED tiene Alerta Amarilla comunal vigente.';
+    else if(p.gdacs_relevantes>=1) porque='Está en AMARILLA porque GDACS marca un evento relevante en Chile.';
+    else if(p.corte_confirmado) porque='Está en AMARILLA porque hay un corte masivo confirmado en el sector.';
+    else porque='Está en VERDE porque ninguna autoridad oficial tiene alerta vigente relevante para la sede.';
+    umbral='Regla: SENAPRED manda directo · GDACS/corte confirmado = Amarilla · Rige hasta que la autoridad la levanta.';
+  } else {
+    mets = metrica('Verificados vigentes', String(p.verificados_vigentes||0)) + metrica('Agrupados máx.', String(p.agrupados_max||0))
+         + metrica('Umbral verificado', '≥5 votos') + metrica('Ventana', '3 h');
+    if(n==='SIN_DATOS') porque='La API de reportes no reporta actividad hace más de 60 minutos.';
+    else if(p.verificados_vigentes>=1) porque='Está en ROJA porque hay al menos un reporte verificado por la comunidad (5 o más votos netos) dentro de 3 horas.';
+    else if(p.agrupados_max>=3) porque='Está en AMARILLA porque al menos 3 alumnos distintos reportaron el mismo incidente con foto válida.';
+    else porque='Está en VERDE porque no hay grupos de 3 o más alumnos ni reportes verificados vigentes.';
+    umbral='Regla: Amarilla con ≥3 alumnos agrupados · Roja con 1 verificado por la comunidad (≥5 votos) · Solo cuentan fotos validadas y anonimizadas.';
+  }
+  return '<div class="pilar-card '+cls+'"><h3>'+esc(CLAVES[k])+' '+chip(n)+'</h3>'
+    + '<div class="metrics">'+mets+'</div>'
+    + '<div class="porque"><b>Por qué está en '+esc(n)+':</b> '+esc(porque)+'</div>'
+    + '<p style="font-size:13px; margin:8px 0 2px;"><b>Motivo del motor:</b> '+esc(p.motivo)+'</p>'
+    + '<div class="umbral">'+esc(umbral)+'</div>'
+    + '<small style="color:#66788f">Actualizado: '+esc(fdate(p.evaluated_at))+'</small></div>';
+}
 function render(d){
   ULTIMO = d;
   const sema = d.semaforo || {}, g = sema.nivel_global || 'SIN_DATOS';
-  const gb = document.getElementById('resumen'); gb.style.background = COL[g]||'#546e7a';
-  document.getElementById('globalNivel').textContent = g;
+  const gn = document.getElementById('globalNivel'); gn.textContent = g; gn.className = 'chip ' + g;
   const pilares = sema.pilares || {};
   let manda='', mejor=-1;
   const orden = {ROJA:3, AMARILLA:2, SIN_DATOS:1, VERDE:0};
@@ -782,7 +893,7 @@ function render(d){
   barras(c2,W2,H2,diezmar(serie,'intensidad_mm_h','nivel'));
   document.getElementById('motivos').innerHTML = Object.keys(CLAVES).map(k=>{
     const p=pilares[k]; if(!p) return '';
-    return '<div class="motivo"><b>'+esc(CLAVES[k])+'</b> '+chip(p.nivel)+'<p>'+esc(p.motivo)+'</p><small>Actualizado: '+esc(fdate(p.evaluated_at))+'</small></div>';
+    return detallePilar(k,p);
   }).join('') || '<p>Sin datos.</p>';
   const niveles = d.niveles || {};
   let th = '<table><tr><th>Pilar</th><th>ROJA</th><th>AMARILLA</th><th>VERDE</th><th>SIN DATOS</th><th>Total</th></tr>';
@@ -796,8 +907,13 @@ function render(d){
   document.getElementById('repList').innerHTML = ultReps.length ? '<table><tr><th>#</th><th>Categoría</th><th>IA</th><th>Estado</th><th>Votos</th><th>Fecha</th></tr>' +
     ultReps.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.categoria)+'</td><td>'+esc(r.ia_estado||'—')+'</td><td>'+chip(r.estado)+'</td><td>'+esc(r.votos_confirmacion)+'</td><td>'+esc(fdate(r.fecha_creacion))+'</td></tr>').join('') + '</table>' : '';
   const ultA = alerts.ultimas || [];
-  document.getElementById('alertas').innerHTML = ultA.length ? '<table><tr><th>#</th><th>Título</th><th>Estado</th><th>Medida / hora</th><th>Creada</th></tr>' +
-    ultA.map(a=>'<tr><td>'+a.id+'</td><td>'+esc(a.titulo)+'</td><td>'+chip(a.estado)+'</td><td>'+esc((a.medida||'—') + (a.hora_medida? ' · '+a.hora_medida:''))+'</td><td>'+esc(fdate(a.creada_at))+'</td></tr>').join('') + '</table>' : '<p>Sin alertas en la ventana.</p>';
+  document.getElementById('alertas').innerHTML = ultA.length ? '<table><tr><th>#</th><th>Título</th><th>Estado</th><th>Medida / hora · parámetros al autorizar</th><th>Creada</th></tr>' +
+    ultA.map(a=>{
+      const pa = a.detalle && a.detalle.parametros_al_autorizar;
+      const cortos = {pilar1_lluvia:'P1 Lluvia', pilar2_protestas:'P2 Protestas', pilar3_accidentes:'P3 Accidentes', pilar4_alertas_oficiales:'P4 Oficiales', pilar5_reportes:'P5 Reportes'};
+      const snap = pa ? '<br><small>Parámetros al autorizar ('+esc(fdate(pa.generado_at))+'): Global '+esc(pa.nivel_global)+' · ' + Object.entries(pa.pilares||{}).map(([k,v])=>esc(cortos[k]||k)+' '+esc(v.nivel)).join(' · ') + '</small>' : '';
+      return '<tr><td>'+a.id+'</td><td>'+esc(a.titulo)+'</td><td>'+chip(a.estado)+'</td><td>'+esc((a.medida||'—') + (a.hora_medida? ' · '+a.hora_medida:'')) + snap + '</td><td>'+esc(fdate(a.creada_at))+'</td></tr>';
+    }).join('') + '</table>' : '<p>Sin alertas en la ventana.</p>';
 }
 async function cargar(){
   try {
