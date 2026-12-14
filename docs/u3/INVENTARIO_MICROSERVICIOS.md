@@ -1,48 +1,35 @@
 # INVENTARIO DE MICROSERVICIOS — ALERTA SEDE (TIHV43 · Unidad 3)
 
-> Foto real al **12-dic-2026**: código de referencia U2, despliegue en VPS
-> `trackvps`, app de usuario y pruebas. Todo versionado en este repositorio.
-> Kanban: issue #27 (Project #3). Producto de usuario definido con el docente:
-> **app Android (Kotlin, Android Studio)**. El scaffold React (`app/`) es
-> laboratorio/historia, no el entregable.
+> Foto real al **14-dic-2026**: sistema completo en VPS `trackvps`, app Android,
+> Worker IA, panel público y QA end-to-end ejecutado. Todo versionado en GitHub
+> (`alexispferrada-wq/alerta-sede`). Producto de usuario: **app Android (Kotlin)**.
+> El scaffold React/Node (`app/`, `src/`) es laboratorio/referencia U2, no entregable.
 
 ## Tabla resumen
 
-| MS | Función (diseño U2) | Código referencia en repo | En VPS hoy | App usuario | Pruebas U2 | Estado |
-|---|---|---|---|---|---|---|
-| **MS-01 Auth/RBAC** | Login institucional, roles y permisos, JWT, FaceID Botón 2 | `src/security/secureCoding.mjs` (roles, `authorizeRBAC`, tokens, AES-256-GCM) | ❌ Nada desplegado | ❌ Android pendiente | PU-02/05/06, PS-01/02 ✅ | 🟡 Referencia probada, no conectada |
-| **MS-02 Ingesta** | Capturar 5 pilares, evaluar umbrales, generar prealerta | `ingestExternalRiskSignal` (clima/Metro/SENAPRED) | ✅ **Capturador clima + motor Pilar 1** (`capturas`, `evaluaciones_pilar1`) | ❌ Pendiente (recibe datos vía API futura) | PU-01, PI-01 ✅ + motor Python probado (8 casos) | 🟢 **Parcial avanzado** (solo Pilar 1) |
-| **MS-03 Doble Botón** | Botón 1 Operaciones → Botón 2 Vicerrector (4-Eyes + auditoría) | `executeButton1/2`, `enforceFourEyesRule`, cadena SHA-256 | ❌ Sin API ni tablas de alertas | ❌ Consolas Android pendientes | PI-02, PS-02 ✅ | 🟡 Referencia probada, no desplegada |
-| **MS-04 Push** | Difusión masiva < 2 s (FCM + Teams) | Simulación por lotes en `executeButton2…` (tokens falsos) | ❌ Sin FCM real | ❌ Android/FCM pendiente | PR-01 (simulado) ✅ | 🟡 **Solo simulado** — declarar limitación |
-| **MS-05 Reportes** | Reporte con foto+GPS, feed, votación comunitaria | `createCollaborativeReport`, geocerca, strip EXIF, votos | ❌ Sin endpoint de subida ni storage | ❌ Android pendiente | PU-03/04, PI-03, PS-05 ✅ | 🟡 Referencia probada, no conectada |
+| MS | Función (diseño U2) | En VPS hoy | App usuario | Estado real |
+|---|---|---|---|---|
+| **MS-01 Auth/RBAC** | Login, roles, JWT, biometría B2 | ✅ API demo por rol (`@correoinacap.cl`, PBKDF2 + token HMAC, RBAC servidor). Sin SSO RUT INACAP | ✅ Login por rol + huella/PIN nativo en Botón 2 | 🟡 **Parcial**: demo declarado; falta SSO institucional |
+| **MS-02 Ingesta** | 5 pilares + semáforo | ✅ `capturador` (clima 5 min + proyección 3 h + motores P1–P5), `noticias` (RSS 15 min + latido), `oficiales` (GDACS/SENAPRED horario) | ✅ Semáforo + detalle por pilar + botón buscar <3 km (Admin) | 🟢 **Cumple** (Metro vía noticias/reportes, sin API directa) |
+| **MS-03 Doble Botón** | Botón 1 → Botón 2 (4-Eyes + auditoría) | ✅ API + tabla `solicitudes_alerta` (checklist, color, peso, medida/hora, snapshot, sello SHA-256) | ✅ Botón 1 checklist/color/evidencia; Botón 2 huella/PIN + medida/hora | 🟢 **Cumple núcleo**; hash-chain externa = etapa siguiente |
+| **MS-04 Push** | Difusión masiva <2 s (FCM + Teams) | ❌ Sin FCM real; Teams **descartado** en U3 | 🟡 Aviso inmediato en app + notificación local por rol (polling 30 s) | 🟡 **Parcial honesto**: aviso in-app sí; FCM a 4.302 = etapa siguiente |
+| **MS-05 Reportes** | Foto+GPS, feed, votación | ✅ Worker IA (hash, anti-pantalla, visión, DETR) → API difumina (Pillow) → VPS; voto API 1×persona | ✅ Alumno sube foto/GPS; staff ve feed/foto; **sin voto UI de alumno** | 🟡 **Parcial**: voto solo API; feed solo staff/panel |
 
-## Detalle por pieza transversal
+## Panel público y despliegue
 
-| Pieza | Hoy | Estado |
-|---|---|---|
-| **Base de datos** | `sql/schema_alerta_sede_postgresql.sql` (9 tablas U2) **no aplicado** en el VPS. En `alerta-pg` solo existen `capturas` + `evaluaciones_pilar1` | 🟡 Esquema listo, despliegue parcial |
-| **Tests** | `tests/run_all_tests.mjs` — **18/18** sobre módulos JS de referencia. El motor Python del VPS se probó ad-hoc (8 casos Pilar 1), aún sin suite formal | 🟡 Falta suite U3 formal |
-| **App usuario** | Scaffold React (`app/`, pantallas placeholder) — dirección cambió a **Android Kotlin** por instrucción del docente | 🔴 Rehacer en Android |
-| **Informe Word** | Secciones I–II + regla Pilar 1 y Pilar 2 en §5.1.1 | 🟡 En llenado por secciones |
-| **Documentación** | `docs/u3/` (rúbrica, despliegue VPS, Pilar 1, Pilar 2, este inventario) | 🟢 Al día y en GitHub |
+| Pieza | Estado |
+|---|---|
+| **API** `alertasede.tusitioya.cl` | ✅ Delgado (`api_semaforo.py`): semáforo, auth, reportes (foto verificada obligatoria, ≤9 km), votos, alertas, SENAPRED manual, búsqueda <3 km, historial |
+| **Panel** `parametros.tusitioya.cl` | ✅ HTML servido por la API: KPIs 24 h/7 d/30 d, gráficos de lluvia, detalle por pilar con regla, conteos, reportes y alertas con parámetros al autorizar + sello |
+| **Worker IA** | ✅ `alerta-sede-ia.workers.dev/verificar-foto`: hash KV anti-reuso, heurística anti-pantalla, visión (umbral 0,8), DETR |
+| **Base de datos** | ✅ PostgreSQL 16 operativo simplificado (12 tablas) + JSONB; esquema U2 completo versionado, no aplicado íntegro |
+| **Túnel/DNS** | ✅ Cloudflare Tunnel: `alertasede` y `parametros` → `127.0.0.1:8091` |
+| **Tests** | ✅ QA E2E real 13-14 dic (`docs/u3/evidencias/QA_E2E_2026-12-13.md`) + suite U2 de referencia 18/18. Suite formal U3 en CI = etapa siguiente |
 
-## Deudas técnicas detectadas (a resolver en implementación U3)
+## Deudas declaradas (etapa siguiente, en Word §7.1.1)
 
-1. **Claves demo por defecto** en `secureCoding.mjs` (fallback si no hay variables de entorno): deben pasar a configuración obligatoria por entorno, sin valores en código.
-2. **Semáforo U2 original incompleto:** el código JS solo mira lluvia/Metro/SENAPRED. La regla completa por pilar (Pilar 1 implementada; Pilar 2 decidida; Pilares 3–5 por definir) debe unificarse en el motor del servidor.
-3. **MS-04 sin FCM real:** requiere proyecto Firebase o declaración honesta de simulación (criterio 3.1.6.12).
-4. **Sin API pública:** hoy el VPS solo captura; Android necesitará endpoints (auth, semáforo, incidentes, reportes, botones) — aún no construidos.
-
-## Orden de implementación recomendado (a decidir)
-
-1. **MS-02 completo:** capturador de noticias (Pilar 2/4) + reglas Pilares 2–5 en el motor.
-2. **API + MS-01:** servicio Node en el VPS con login demo institucional y RBAC (sobre la lógica U2, sin claves demo).
-3. **MS-03/MS-05:** endpoints de doble botón y reportes (con subida de fotos y agrupación por incidente).
-4. **App Android:** consume API; MS-04 push real o simulado declarado.
-5. **Pruebas U3 formales** sobre lo desplegado (no solo sobre la referencia JS).
-
-## Criterios U3 cubiertos por este inventario
-
-- 3.1.3.6 Colaboración: Kanban Project #3 actualizado el mismo día de cada trabajo (issues #25, #26, #27…).
-- 3.1.4.8 Documentación: este archivo + `DOCUMENTACION_DESPLIEGUE_VPS.md` en el repo.
-- 3.1.6.12 Comparación: brechas referencia vs. despliegue real declaradas arriba, sin maquillaje.
+1. FCM masivo real + segmentación por jornada/horario del Vicerrector.
+2. SSO INACAP (RUT) y rol Docente; biometría institucional.
+3. Feed + voto del alumno en la app (hoy voto solo API).
+4. Auditoría con cadena de hash externa (RFC 3161); hoy sello SHA-256 por resolución en BD.
+5. iOS, Redis/WebSocket/SMS del diseño U2.
