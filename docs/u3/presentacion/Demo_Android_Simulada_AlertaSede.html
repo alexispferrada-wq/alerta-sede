@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Android Simulada — Alerta Sede (respaldo)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",Arial,sans-serif;background:#0f1e33;color:#eef3f9;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 12px 40px}
+  h1{font-size:1.3rem;margin-bottom:4px;text-align:center}
+  .badge{background:#8a7d2a;color:#fff;border-radius:999px;padding:4px 14px;font-size:.82rem;font-weight:800;margin-bottom:6px}
+  .sub{color:#a9bfd8;max-width:560px;text-align:center;line-height:1.5;margin-bottom:16px;font-size:.95rem}
+  .phone{width:min(390px,94vw);height:min(760px,86vh);background:#0b1220;border:10px solid #222;border-radius:44px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.55);display:flex;flex-direction:column}
+  .status{background:#000;color:#fff;font-size:.78rem;display:flex;justify-content:space-between;padding:7px 16px 5px}
+  .screen{flex:1;display:none;flex-direction:column;overflow:hidden;background:#f4f6f9;color:#16233a}
+  .screen.active{display:flex}
+  .appbar{background:#111;color:#fff;padding:14px 16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+  .appbar .tag{font-size:.65rem;background:#d91e2a;border-radius:6px;padding:3px 8px}
+  .body{padding:16px;overflow-y:auto;flex:1}
+  .body img.shot{width:100%;border-radius:10px;display:block}
+  .btn{display:block;width:100%;border:none;border-radius:12px;padding:14px;font-size:1rem;font-weight:800;cursor:pointer;margin-top:12px}
+  .btn-red{background:#d91e2a;color:#fff}
+  .btn-blue{background:#1b6ca8;color:#fff}
+  .btn-green{background:#178a4c;color:#fff}
+  .btn-gray{background:#dbe4ef;color:#33506e}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .chip{display:inline-block;border-radius:999px;padding:3px 11px;font-size:.78rem;font-weight:800;color:#fff;background:#2e9e5b}
+  .chip.ama{background:#d9a400}.chip.roja{background:#d91e2a}.chip.sin{background:#7a8797}
+  .row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #d7e1ec;border-radius:12px;padding:12px 14px;margin-bottom:9px}
+  .row small{color:#66788d;display:block;margin-top:2px}
+  .bigchip{font-size:1.05rem;padding:8px 20px;border-radius:999px}
+  .check{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #d7e1ec;border-radius:12px;padding:12px 14px;margin-bottom:9px;line-height:1.45}
+  .check input{width:20px;height:20px;margin-top:2px;accent-color:#178a4c}
+  .field{width:100%;border:1.5px solid #c3d2e2;border-radius:10px;padding:12px;font-size:1rem;margin-bottom:10px;background:#fff;color:#16233a}
+  .sensor{font-size:4.2rem;text-align:center;margin:16px 0 4px}
+  .center{text-align:center}
+  .okbig{font-size:3.4rem;text-align:center;margin-top:22px}
+  .hintbar{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+  .hintbar button{background:#2f7de1;color:#fff;border:none;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer;font-size:.98rem}
+  .hintbar button.ghost{background:transparent;border:1.5px solid #35527a;color:#9fc3f5}
+  #steplabel{font-weight:800;color:#cfe2f7}
+  .verif{background:#e9f7ee;border:1px solid #2e9e5b;border-radius:12px;padding:12px 14px;line-height:1.6;margin-top:10px;display:none}
+  .verif.show{display:block}
+  a{color:#7db3f2}
+</style>
+</head>
+<body>
+<span class="badge">⚠️ SIMULACIÓN DE RESPALDO — el Plan A es tu teléfono real con la app instalada</span>
+<h1>Demo Android · Alerta Sede</h1>
+<p class="sub">Flujo clickeable: <b>Alumno reporta → Admin eleva (Botón 1) → Vicerrector autoriza (Botón 2)</b>. Las pantallas del alumno usan capturas reales de la app; las de staff son una simulación fiel a la app real.</p>
+
+<div class="phone">
+  <div class="status"><span>11:09</span><span>📶 📡 🔋</span></div>
+
+  <!-- S0 inicio -->
+  <div class="screen active" data-label="Inicio demo">
+    <div class="appbar"><span>🚨 ALERTA SEDE</span><span class="tag">DEMO</span></div>
+    <div class="body center">
+      <div style="font-size:3rem;margin-top:14px">📱</div>
+      <h2 style="margin:8px 0 10px">Flujo de demostración</h2>
+      <p style="line-height:1.55;color:#43597a">Vas a ver el mismo recorrido que hace la app real en el teléfono:<br><b>Alumno → Admin → Vicerrector</b></p>
+      <button class="btn btn-red" onclick="go(1)">▶ Iniciar como ALUMNO</button>
+      <p style="margin-top:16px;font-size:.85rem;color:#66788d">¿Saltar directo? Usa los botones de abajo del teléfono: Admin (paso 3) · Vicerrector (paso 5).</p>
+      <p style="margin-top:10px"><a href="https://parametros.tusitioya.cl" target="_blank">🌐 Ver panel real en vivo</a></p>
+    </div>
+  </div>
+
+  <!-- S1 home alumno (captura real) -->
+  <div class="screen" data-label="Alumno: inicio APP INACAP">
+    <div class="appbar"><span>APP INACAP (emulada)</span><span class="tag">ALUMNO</span></div>
+    <div class="body">
+      <img class="shot" src="file:///Users/alexisferrada/alerta-sede/docs/u3/evidencias/fig_app_alumno_home.png" alt="Inicio real de la app del alumno">
+      <button class="btn btn-red" onclick="go(2)">🚨 Tocar: Alerta Incidencia</button>
+    </div>
+  </div>
+
+  <!-- S2 reporte (captura real) -->
+  <div class="screen" data-label="Alumno: reportar incidencia">
+    <div class="appbar"><span>← Alertar incidencia</span><span class="tag">ALUMNO</span></div>
+    <div class="body">
+      <img class="shot" src="file:///Users/alexisferrada/alerta-sede/docs/u3/evidencias/fig_app_reporte.png" alt="Pantalla real de reporte">
+      <button class="btn btn-blue" id="btn-simfoto" onclick="simularFoto()">📸 Simular: tomar foto con cámara</button>
+      <div class="verif" id="verif">
+        ✅ Foto tomada con cámara (sin galería)<br>
+        ✅ GPS registrado · distancia a sede ≤ 9 km<br>
+        ✅ Verificación IA: imagen nueva, no pantalla, coincide con la categoría<br>
+        ✅ EXIF eliminado · rostros y patentes difuminados
+      </div>
+      <button class="btn btn-green" id="btn-enviar" onclick="go(3)" disabled>Enviar reporte (demo)</button>
+    </div>
+  </div>
+
+  <!-- S3 admin semaforo -->
+  <div class="screen" data-label="Admin: semáforo 5 pilares">
+    <div class="appbar"><span>Consola de Sede</span><span class="tag">ADMIN · BOTÓN 1</span></div>
+    <div class="body">
+      <p style="color:#66788d;font-size:.85rem;margin-bottom:8px">Sesión simulada: <b>admin@correoinacap.cl</b> · El alumno ya envió su reporte 📥🔔</p>
+      <div class="row"><div><b>Nivel global</b><small>El peor pilar manda (máximo)</small></div><span class="chip bigchip">VERDE</span></div>
+      <div class="row"><div><b>1 · Lluvia</b><small>0,0 mm/h · acum. 24 h 0,0 mm</small></div><span class="chip">VERDE</span></div>
+      <div class="row"><div><b>2 · Protestas</b><small>Sin señales en hitos críticos</small></div><span class="chip">VERDE</span></div>
+      <div class="row"><div><b>3 · Accidentes</b><small>Sin accidentes recientes</small></div><span class="chip">VERDE</span></div>
+      <div class="row"><div><b>4 · Oficiales</b><small>GDACS/SENAPRED sin alerta vigente</small></div><span class="chip">VERDE</span></div>
+      <div class="row"><div><b>5 · Reportes alumnos</b><small>1 reporte nuevo verificado por IA (Barricada · Pajaritos)</small></div><span class="chip ama">REVISAR</span></div>
+      <button class="btn btn-blue" onclick="go(4)">Revisar evidencia y elevar (Botón 1) →</button>
+    </div>
+  </div>
+
+  <!-- S4 boton 1 -->
+  <div class="screen" data-label="Admin: checklist Botón 1">
+    <div class="appbar"><span>← Determinar y elevar</span><span class="tag">BOTÓN 1</span></div>
+    <div class="body">
+      <h3 style="margin-bottom:10px">Checklist obligatorio</h3>
+      <label class="check"><input type="checkbox" class="ck" onchange="updEleva()"> <span>Revisé el semáforo y el detalle de los 5 pilares</span></label>
+      <label class="check"><input type="checkbox" class="ck" onchange="updEleva()"> <span>Revisé la foto anonimizada y su verificación IA (Pajaritos)</span></label>
+      <label class="check"><input type="checkbox" class="ck" onchange="updEleva()"> <span>Revisé fuentes oficiales (GDACS/SENAPRED) sin alerta vigente</span></label>
+      <div class="row"><div><b>Color sugerido</b><small>Según el peor pilar al momento</small></div><span class="chip">VERDE</span></div>
+      <button class="btn btn-blue" id="btn-eleva" onclick="go(5)" disabled>⚡ Determinar y elevar a Vicerrectoría</button>
+      <p style="font-size:.82rem;color:#66788d;margin-top:8px">Sin checklist completo, el servidor rechaza (422). El Botón 1 <b>no</b> avisa a la comunidad: solo eleva.</p>
+    </div>
+  </div>
+
+  <!-- S5 vicerrector -->
+  <div class="screen" data-label="Vicerrector: Botón 2">
+    <div class="appbar"><span>Modo Dirección</span><span class="tag">VICERRECTOR · BOTÓN 2</span></div>
+    <div class="body">
+      <div class="row"><div><b>Solicitud del Admin</b><small>Checklist completo · evidencia: foto verificada Pajaritos · color VERDE</small></div><span class="chip">PENDIENTE</span></div>
+      <label style="font-weight:700;display:block;margin:8px 0 5px">Medida final</label>
+      <textarea class="field" id="medida" rows="2">Mantener clases presenciales; monitoreo reforzado por barricada sector Pajaritos</textarea>
+      <label style="font-weight:700;display:block;margin:0 0 5px">Hora de vigencia</label>
+      <input class="field" id="hora" value="08:00" inputmode="numeric">
+      <button class="btn btn-green" id="btn-huella" onclick="simularHuella()">🖐️ Autorizar con huella/PIN (simulado)</button>
+      <p style="font-size:.82rem;color:#66788d;margin-top:8px">En la app real se abre el BiometricPrompt nativo de Android. No es FaceID institucional.</p>
+    </div>
+  </div>
+
+  <!-- S6 autorizada -->
+  <div class="screen" data-label="Autorizada + sello">
+    <div class="appbar"><span>Resolución</span><span class="tag">BOTÓN 2 ✓</span></div>
+    <div class="body center">
+      <div class="okbig">✅</div>
+      <h2 style="margin:8px 0">AUTORIZADA</h2>
+      <p style="line-height:1.6;color:#43597a" id="resumen"></p>
+      <div class="verif show" style="text-align:left">🔒 Sello SHA-256 (demo)<br>📸 Snapshot de parámetros guardado<br>🧾 Auditoría: actor · instante · IP · estado</div>
+      <p style="font-size:.85rem;color:#66788d;margin-top:12px;line-height:1.5">En el sistema real hoy la autorización <b>registra el estado y avisa dentro de la app</b>. La difusión FCM masiva a la comunidad es etapa siguiente (§7.1.1).</p>
+      <button class="btn btn-blue" onclick="go(0)">↺ Repetir demo</button>
+      <p style="margin-top:12px"><a href="https://parametros.tusitioya.cl" target="_blank">🌐 Abrir panel real en vivo</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="hintbar">
+  <span id="steplabel"></span>
+</div>
+<div class="hintbar">
+  <button class="ghost" onclick="step(-1)">← Atrás</button>
+  <button onclick="step(1)">Siguiente →</button>
+  <button class="ghost" onclick="go(0)">↺ Reiniciar</button>
+</div>
+<p class="sub" style="margin-top:14px">Si este emulador falla, usa las capturas Figuras B3/B4 del Anexo B de tu informe.</p>
+
+<script>
+  const screens=[...document.querySelectorAll(".screen")]; let cur=0;
+  function go(i){cur=Math.max(0,Math.min(screens.length-1,i));screens.forEach((s,j)=>s.classList.toggle("active",j===cur));document.getElementById("steplabel").textContent="Paso "+(cur+1)+"/"+screens.length+": "+screens[cur].dataset.label;}
+  function step(d){go(cur+d);}
+  function simularFoto(){
+    document.getElementById("btn-simfoto").disabled=true;
+    document.getElementById("btn-simfoto").textContent="📸 Tomando foto…";
+    setTimeout(()=>{document.getElementById("verif").classList.add("show");document.getElementById("btn-enviar").disabled=false;document.getElementById("btn-simfoto").textContent="✅ Foto verificada por IA";},900);
+  }
+  function updEleva(){document.getElementById("btn-eleva").disabled=![...document.querySelectorAll(".ck")].every(c=>c.checked);}
+  function simularHuella(){
+    const b=document.getElementById("btn-huella"); b.disabled=true; b.textContent="🖐️ Verificando huella…";
+    setTimeout(()=>{
+      const m=document.getElementById("medida").value.trim(), h=document.getElementById("hora").value.trim();
+      document.getElementById("resumen").innerHTML="Medida: <b>"+m+"</b><br>Hora: <b>"+h+"</b><br>Autorizada por Vicerrectoría (demo).";
+      b.disabled=false; b.textContent="🖐️ Autorizar con huella/PIN (simulado)";
+      go(6);
+    },1000);
+  }
+  go(0);
+</script>
+</body>
+</html>
