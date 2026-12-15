@@ -1,5 +1,21 @@
 # Alerta Sede · Proyecto Integrado (TIHV43)
 
+> **✅ Entrega vigente — Evaluación Sumativa 03 (Unidad 3: implementación)**
+> Estudiante: Alexis Ferrada Pérez (G08) · Docente Evaluador: Manuel Esteban Rojas Villarroel · Entrega: 15 de diciembre de 2026
+>
+> **Cómo revisar en 5 minutos:**
+> 1. Informe final: [`docs/u3/INFORME_FINAL_SUMATIVA_03_Alerta_Sede.docx`](docs/u3/INFORME_FINAL_SUMATIVA_03_Alerta_Sede.docx) — la Sección 7.1.1 compara lo obtenido vs. lo esperado y declara las brechas.
+> 2. Sistema en vivo: panel público <https://parametros.tusitioya.cl> · API <https://alertasede.tusitioya.cl>
+> 3. Evidencia QA: [`docs/u3/evidencias/QA_E2E_2026-12-13.md`](docs/u3/evidencias/QA_E2E_2026-12-13.md) · Inventario de microservicios MS-01 a MS-05: [`docs/u3/INVENTARIO_MICROSERVICIOS.md`](docs/u3/INVENTARIO_MICROSERVICIOS.md)
+> 4. Despliegue reproducible: `infra/vps/docker-compose.yml` + [`docs/u3/DOCUMENTACION_DESPLIEGUE_VPS.md`](docs/u3/DOCUMENTACION_DESPLIEGUE_VPS.md)
+> 5. Tablero Kanban (27/27 en Terminado): <https://github.com/users/alexispferrada-wq/projects/3>
+>
+> **Tags de cierre:** `u1-u2-sellado` · `u3-cierre-diseno-backend` · `u3-qa-diseno-ux` · `u3-bio-aviso`
+>
+> **Brechas declaradas (Sección 7.1.1 del informe):** difusión FCM masiva a dispositivos, SSO institucional INACAP y botón de voto comunitario en la app del alumno **no están construidos**; la autorización hoy registra el estado y avisa dentro de la app.
+>
+> *El contenido histórico de la Unidad 1 más abajo se conserva como trazabilidad del proyecto.*
+
 **Institución:** INACAP Sede Maipú  
 **Área Académica:** Tecnologías de Información y Ciberseguridad  
 **Carreras:** Analista Programador · Ingeniería en Informática · Ingeniería en Ciberseguridad  
