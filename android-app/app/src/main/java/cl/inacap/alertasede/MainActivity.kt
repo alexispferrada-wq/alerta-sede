@@ -549,7 +549,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var reporteSelId by remember { mutableStateOf<Int?>(null) }
     var medidaAlerta by remember { mutableStateOf("") }
     var horaAlerta by remember { mutableStateOf("") }
-    var colorAlerta by remember { mutableStateOf("ROJA") }
+    var colorAlerta by remember { mutableStateOf("AMARILLA") }
     var pilarSel by remember { mutableStateOf<String?>(null) }
     var buscandoNoticias by remember { mutableStateOf(false) }
     var pendientesPrev by remember { mutableStateOf<Int?>(null) }
@@ -1234,6 +1234,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Elevar alerta (Botón 1)") }
+            Text("Para habilitar el botón: marca las 3 revisiones, escribe título y motivo, y elige el reporte de origen.", fontSize = 11.sp, color = Color.Gray)
             if (rojaSinPesoAlto) {
                 Text("ROJA requiere evidencia de peso ALTO (reporte verificado con ≥5 votos). Elige otro reporte o usa AMARILLA.", fontSize = 12.sp, color = Color(0xFFC62828))
             }

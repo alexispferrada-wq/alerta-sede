@@ -54,7 +54,7 @@
   3. Elige categoría (ej. barricada/protesta), saca foto **con la cámara** (nunca galería).
   4. Muestra GPS y los criterios visibles. Enviar bloqueado sin foto verificada.
   5. Envía. Di: «fue a la API, lo verificó la IA y se anonimiza antes de guardarse».
-  6. Cierra sesión → entra como Admin → muestra semáforo + checklist → **Botón 1**.
+  6. Cierra sesión → entra como Admin → pestaña **Alertas** → deja **AMARILLA ✓** (ROJA solo con peso ALTO) → escribe título y motivo → marca las **3 revisiones** (semáforo, reportes, oficiales) → toca el **reporte de origen** (abajo dice su peso ALTO/MEDIO/BAJO) → recién ahí se habilita **«Elevar alerta (Botón 1)»**.
   7. Cierra sesión → entra como Vicerrector → medida + hora → **Botón 2** con huella/PIN.
   8. **Emulación de la notificación:** aparece la tarjeta «🔔 AlertaSede · ahora» marcada EMULACIÓN LOCAL y la notificación queda en la bandeja del teléfono (baja la barra para mostrarla). Di: «Así llegaría el push a la comunidad; el envío masivo FCM es la etapa siguiente». Si no hay solicitud pendiente, toca **«📲 Probar emulación de notificación (ejemplo)»**.
 - **DIGO al partir:** «Ahora van a verlo en vivo en mi teléfono: así sube un alumno un reporte real, con foto de cámara, GPS e IA.»
