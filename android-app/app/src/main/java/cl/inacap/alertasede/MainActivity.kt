@@ -142,6 +142,8 @@ fun notificar(ctx: Context, titulo: String, texto: String, idNotif: Int) {
             .setContentText(texto)
             .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setAutoCancel(true)
             .setContentIntent(pi)
             .build()
@@ -534,6 +536,8 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var alertas by remember { mutableStateOf<List<Solicitud>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var aviso by remember { mutableStateOf<String?>(null) }
+    var pushSimTitulo by remember { mutableStateOf<String?>(null) }
+    var pushSimTexto by remember { mutableStateOf<String?>(null) }
     var categoria by remember { mutableStateOf("BARRICADA_PROTESTA") }
     var zona by remember { mutableStateOf("PAJARITOS") }
     var descripcion by remember { mutableStateOf("") }
@@ -846,6 +850,19 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
         // Avisos visibles para TODOS los roles (incluido el estudiante)
         if (error != null) Text(error!!, color = Color(0xFFC62828))
         if (aviso != null) Text(aviso!!, color = Color(0xFF1B7A3D))
+        if (pushSimTitulo != null) {
+            Spacer(Modifier.height(8.dp))
+            Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF1FB))) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text("🔔 AlertaSede · ahora", fontSize = 12.sp, color = Color.Gray)
+                    Text(pushSimTitulo!!, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(pushSimTexto ?: "", fontSize = 13.sp)
+                    Text("EMULACIÓN LOCAL en este teléfono: así llegaría el push. El envío masivo FCM a la comunidad es la etapa siguiente (Sección 7.1.1).", fontSize = 11.sp, color = Color(0xFF8D6E00))
+                    OutlinedButton(onClick = { pushSimTitulo = null; pushSimTexto = null }) { Text("Cerrar simulación") }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
 
         // ---------- Estudiantes: inicio tipo APP INACAP; solo funciona Alerta Incidencia ----------
         if (u.rol == "ESTUDIANTE" && !pantallaReporte) {
@@ -1205,7 +1222,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                 peticion("/api/alertas", cuerpo, u.token)
                             }
                             aviso = "Alerta elevada ($colorAlerta, evidencia $pesoSeleccionado). Esperando autorización del Vicerrector."
-                            notificar(contexto, "Solicitud enviada al Vicerrector", "Alerta elevada ($colorAlerta). Esperando autorización.", 1004)
+                            pushSimTitulo = "Solicitud enviada al Vicerrector"
+                            pushSimTexto = "Alerta elevada ($colorAlerta, evidencia $pesoSeleccionado). Esperando autorización. [Emulación local]"
+                            notificar(contexto, pushSimTitulo!!, pushSimTexto!!, 1004)
                             tituloAlerta = ""
                             mensajeAlerta = ""
                             revSemaforo = false; revReportes = false; revOficiales = false; reporteSelId = null
@@ -1262,6 +1281,13 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
             }
         }
         if ((u.rol == "ADMIN_SEDE" || u.rol == "VICERRECTOR") && pestana == 2) {
+            OutlinedButton(onClick = {
+                pushSimTitulo = "🚨 ALERTA SEDE · EMULACIÓN (ejemplo)"
+                pushSimTexto = "Clases presenciales suspendidas desde las 17:00. [Demostración: esto NO es una alerta real ni un envío masivo.]"
+                notificar(contexto, pushSimTitulo!!, pushSimTexto!!, 1009)
+            }, modifier = Modifier.fillMaxWidth()) { Text("📲 Probar emulación de notificación (ejemplo)") }
+        }
+        if ((u.rol == "ADMIN_SEDE" || u.rol == "VICERRECTOR") && pestana == 2) {
             for (a in alertas.sortedWith(compareBy<Solicitud> { it.estado != "PENDIENTE_VICERRECTOR" }.thenByDescending { it.id })) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp)) {
@@ -1298,8 +1324,11 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                                         .put("hora_medida", horaAlerta)
                                                         .toString(), u.token)
                                             }
-                                            aviso = "Alerta #${a.id} AUTORIZADA — ${medidaAlerta}" + if (!medidaAlerta.contains(horaAlerta)) " desde las $horaAlerta." else "."
-                                            notificar(contexto, "Alerta autorizada", "Alerta #${a.id}: $medidaAlerta", 1003)
+                                            val textoAutorizada = "Alerta #${a.id} AUTORIZADA — ${medidaAlerta}" + if (!medidaAlerta.contains(horaAlerta)) " desde las $horaAlerta." else "."
+                                            aviso = textoAutorizada
+                                            pushSimTitulo = "🚨 ALERTA SEDE · AUTORIZADA"
+                                            pushSimTexto = "$textoAutorizada [Emulación local: el push masivo FCM a la comunidad es la etapa siguiente.]"
+                                            notificar(contexto, pushSimTitulo!!, pushSimTexto!!, 1003)
                                             medidaAlerta = ""; horaAlerta = ""
                                             cargarTodo()
                                         } catch (e: Exception) { error = "No se pudo autorizar: ${e.message}" }
