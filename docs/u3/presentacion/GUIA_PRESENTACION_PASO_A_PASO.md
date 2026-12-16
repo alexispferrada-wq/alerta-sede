@@ -46,6 +46,7 @@
 ### L8 · Doble Botón (1 min)
 - **HAGO:** Nada.
 - **DIGO:** «Nadie suspende solo. El checklist evita el sello de goma: obliga a mirar la evidencia antes de elevar.»
+- Si pregunta qué ve el Vicerrector: la tarjeta le muestra color y peso del Admin, la **foto anonimizada de origen** y le exige **su propio checklist de 3 casillas** (pilar, foto, oficiales) antes de autorizar.
 
 ### L9 · DEMOSTRACIÓN EN VIVO (2 min) ⭐
 - **HAGO (guion clic a clic, Plan A — teléfono real):**
@@ -55,7 +56,7 @@
   4. Muestra GPS y los criterios visibles. Enviar bloqueado sin foto verificada.
   5. Envía. Di: «fue a la API, lo verificó la IA y se anonimiza antes de guardarse».
   6. Cierra sesión → entra como Admin → pestaña **Alertas** → deja **AMARILLA ✓** (ROJA solo con peso ALTO) → escribe título y motivo → marca las **3 revisiones** (semáforo, reportes, oficiales) → toca el **reporte de origen** (abajo dice su peso ALTO/MEDIO/BAJO) → recién ahí se habilita **«Elevar alerta (Botón 1)»**.
-  7. Cierra sesión → entra como Vicerrector → medida + hora → **Botón 2** con huella/PIN.
+  7. Cierra sesión → entra como Vicerrector → pestaña **Solicitudes (1)** → en la tarjeta revisa lo que mandó el Admin: **color + peso**, la **foto de origen** (anonimizada) y su checklist ✓ → marcas **tu revisión** (pilar, foto y oficiales) → escribes medida + hora → **Botón 2** con huella/PIN.
   8. **Emulación de la notificación:** aparece la tarjeta «🔔 AlertaSede · ahora» marcada EMULACIÓN LOCAL y la notificación queda en la bandeja del teléfono (baja la barra para mostrarla). Di: «Así llegaría el push a la comunidad; el envío masivo FCM es la etapa siguiente». Si no hay solicitud pendiente, toca **«📲 Probar emulación de notificación (ejemplo)»**.
 - **DIGO al partir:** «Ahora van a verlo en vivo en mi teléfono: así sube un alumno un reporte real, con foto de cámara, GPS e IA.»
 - **Plan B (si el teléfono falla):** demo HTML `Demo_Android_Simulada_AlertaSede.html`, mismo guion con clics. Sin drama: «Sigo con la demo clicable, mismo flujo.»

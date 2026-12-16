@@ -109,7 +109,7 @@ data class Reporte(
 )
 data class Solicitud(
     val id: Int, val titulo: String, val estado: String, val creadoPor: String,
-    val detalleResumen: String = "", val medida: String = "", val horaMedida: String = ""
+    val detalleResumen: String = "", val medida: String = "", val horaMedida: String = "", val colorSugerido: String = "", val pesoEvidencia: String = "", val reporteOrigenId: Int = 0
 )
 
 fun colorNivel(nivel: String): Color = when (nivel) {
@@ -316,7 +316,10 @@ suspend fun cargarAlertas(): List<Solicitud> = withContext(Dispatchers.IO) {
             a.getInt("id"), a.getString("titulo"), a.getString("estado"),
             a.getString("creado_por"), resumen,
             if (a.isNull("medida")) "" else a.optString("medida", ""),
-            if (a.isNull("hora_medida")) "" else a.optString("hora_medida", "")
+            if (a.isNull("hora_medida")) "" else a.optString("hora_medida", ""),
+            det?.optString("color_sugerido", "") ?: "",
+            det?.optString("peso_evidencia", "") ?: "",
+            det?.optInt("reporte_origen_id", 0) ?: 0
         )
     }
 }
@@ -546,6 +549,9 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
     var revSemaforo by remember { mutableStateOf(false) }
     var revReportes by remember { mutableStateOf(false) }
     var revOficiales by remember { mutableStateOf(false) }
+    var revVicePilar by remember { mutableStateOf(false) }
+    var revViceFoto by remember { mutableStateOf(false) }
+    var revViceOficiales by remember { mutableStateOf(false) }
     var reporteSelId by remember { mutableStateOf<Int?>(null) }
     var medidaAlerta by remember { mutableStateOf("") }
     var horaAlerta by remember { mutableStateOf("") }
@@ -1297,6 +1303,16 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                         if (a.detalleResumen.isNotEmpty()) {
                             Text(a.detalleResumen, fontSize = 12.sp, color = Color(0xFF2F6FBE))
                         }
+                        if (a.colorSugerido.isNotEmpty()) {
+                            Text("Color enviado por Admin: ${a.colorSugerido} · Peso evidencia: ${a.pesoEvidencia.ifEmpty { "—" }}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colorNivel(a.colorSugerido))
+                        }
+                        if (a.reporteOrigenId > 0) {
+                            val repOrigen = (reportes + historial).distinctBy { it.id }.firstOrNull { it.id == a.reporteOrigenId }
+                            if (repOrigen != null) {
+                                Text("Foto/evidencia de origen #${repOrigen.id}: ${repOrigen.categoria} · ${repOrigen.zona} · ${repOrigen.autor} · IA ${repOrigen.ia} · votos ${repOrigen.votos}", fontSize = 12.sp, color = Color.Gray)
+                                FotoReporte(repOrigen.id)
+                            }
+                        }
                         if (a.medida.isNotEmpty()) {
                             // Evita duplicar la hora si la medida ya la trae escrita.
                             val anexar = a.horaMedida.isNotEmpty() && !a.medida.contains(a.horaMedida)
@@ -1304,6 +1320,23 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                         }
                         if (u.rol == "VICERRECTOR" && a.estado == "PENDIENTE_VICERRECTOR") {
                             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1))) {
+                                    Column(modifier = Modifier.padding(12.dp)) {
+                                        Text("Tu revisión antes de autorizar (segundo par de ojos):", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Checkbox(checked = revVicePilar, onCheckedChange = { revVicePilar = it })
+                                            Text("Revisé el pilar y el color enviado por el Admin", fontSize = 13.sp)
+                                        }
+                                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Checkbox(checked = revViceFoto, onCheckedChange = { revViceFoto = it })
+                                            Text("Revisé la foto del reporte de origen", fontSize = 13.sp)
+                                        }
+                                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Checkbox(checked = revViceOficiales, onCheckedChange = { revViceOficiales = it })
+                                            Text("Revisé oficiales y motivo del Admin", fontSize = 13.sp)
+                                        }
+                                    }
+                                }
                                 OutlinedTextField(
                                     value = medidaAlerta, onValueChange = { medidaAlerta = it },
                                     label = { Text("Medida final (ej: Clases presenciales suspendidas desde las 17:00)") },
@@ -1331,6 +1364,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                             pushSimTexto = "$textoAutorizada [Emulación local: el push masivo FCM a la comunidad es la etapa siguiente.]"
                                             notificar(contexto, pushSimTitulo!!, pushSimTexto!!, 1003)
                                             medidaAlerta = ""; horaAlerta = ""
+                                            revVicePilar = false; revViceFoto = false; revViceOficiales = false
                                             cargarTodo()
                                         } catch (e: Exception) { error = "No se pudo autorizar: ${e.message}" }
                                     }
@@ -1338,7 +1372,7 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                 Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(
                                         modifier = Modifier.fillMaxWidth().height(54.dp),
-                                        enabled = medidaAlerta.isNotBlank() && horaAlerta.isNotBlank(),
+                                        enabled = medidaAlerta.isNotBlank() && horaAlerta.isNotBlank() && revVicePilar && revViceFoto && revViceOficiales,
                                         onClick = {
                                             val act = contexto as? Activity
                                             if (act == null) {
@@ -1393,12 +1427,13 @@ fun PantallaSemaforo(modifier: Modifier = Modifier) {
                                                             JSONObject().put("aprobar", false).toString(), u.token)
                                                     }
                                                     aviso = "Alerta #${a.id} RECHAZADA."
+                                                    revVicePilar = false; revViceFoto = false; revViceOficiales = false
                                                     cargarTodo()
                                                 } catch (e: Exception) { error = "No se pudo rechazar: ${e.message}" }
                                             }
                                         }
                                     ) { Text("Rechazar solicitud", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-                                    Text("Al autorizar: se pide tu huella/PIN, queda el sello SHA-256 y se avisa de inmediato en la app del Admin. El envío masivo FCM a toda la comunidad es etapa siguiente.", fontSize = 11.sp, color = Color.Gray)
+                                    Text("Primero marca tu revisión (pilar, foto y oficiales). Al autorizar: se pide tu huella/PIN, queda el sello SHA-256 y se avisa de inmediato en la app del Admin. El envío masivo FCM a toda la comunidad es etapa siguiente.", fontSize = 11.sp, color = Color.Gray)
                                 }
                             }
                         }
