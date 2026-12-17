@@ -734,6 +734,78 @@ def historial(horas=24):
     }
 
 
+RECURSOS_HTML = r'''<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerta Sede · Recursos de presentación</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0f172a;color:#e5edf5}
+  header{background:linear-gradient(90deg,#111 0 34%,#5a5a5a 34% 43%,#c8102e 43% 52%,#fff 52%);color:#fff;padding:14px 18px}
+  header b{font-size:1.15rem}
+  main{max-width:880px;margin:0 auto;padding:22px 18px 44px}
+  h1{font-size:1.5rem;margin:.2em 0 .4em}
+  .sub{color:#9fb2c8;margin-bottom:20px}
+  .card{background:#1c2b3d;border:1px solid #35527a;border-radius:14px;padding:16px;margin:14px 0}
+  .card h2{margin:.1em 0 .3em;font-size:1.05rem}
+  .card p{color:#b9cbdd;margin:.2em 0 .7em;line-height:1.45}
+  a.btn{display:inline-block;background:#c8102e;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:12px 18px;margin:2px 6px 2px 0}
+  a.btn.alt{background:#24507f}
+  a.btn.gh{background:#334155}
+  code{background:#0b1220;padding:2px 7px;border-radius:6px}
+  .ok{color:#4ade80;font-weight:700}
+  footer{max-width:880px;margin:0 auto;padding:0 18px 28px;color:#7d93ab;font-size:.86rem}
+</style>
+</head>
+<body>
+<header><b>INACAP · TIHV43 · Proyecto Integrado — Alerta Sede</b></header>
+<main>
+  <h1>🚨 Presentar hoy — Plan C online</h1>
+  <p class="sub">Esta página es tu respaldo online: abre la presentación sin disco ni proyector.</p>
+
+  <div class="card">
+    <h2>🎬 Presentación (14 láminas)</h2>
+    <p>Abrir en el navegador del PC de la sala o en tu teléfono. Es la versión web de respaldo; la oficial es el PPTX.</p>
+    <a class="btn" href="https://alexispferrada-wq.github.io/alerta-sede/presentacion/" target="_blank" rel="noopener">Abrir presentación web</a>
+    <a class="btn alt" href="https://raw.githubusercontent.com/alexispferrada-wq/alerta-sede/main/docs/u3/presentacion/Presentacion_ProyectoIntegrado_AlertaSede.pptx" target="_blank" rel="noopener">Bajar PPTX</a>
+  </div>
+
+  <div class="card">
+    <h2>📊 Sistema en vivo</h2>
+    <p>Panel con los 5 pilares actualizados cada 5 minutos y la API pública del semáforo.</p>
+    <a class="btn" href="https://parametros.tusitioya.cl" target="_blank" rel="noopener">Panel en vivo</a>
+    <a class="btn alt" href="https://alertasede.tusitioya.cl/api/semaforo" target="_blank" rel="noopener">API /api/semaforo</a>
+  </div>
+
+  <div class="card">
+    <h2>📱 App Android — respaldo en pantalla</h2>
+    <p>Demo clicable del flujo por roles (alumno → Admin → Vicerrector), por si el teléfono no se ve bien en el proyector.</p>
+    <a class="btn" href="https://alexispferrada-wq.github.io/alerta-sede/demo/" target="_blank" rel="noopener">Abrir demo Android simulada</a>
+  </div>
+
+  <div class="card">
+    <h2>🐙 Código, evidencia y examen</h2>
+    <p>Repositorio público con código, QA, guía de exposición y examen de entrenamiento.</p>
+    <a class="btn gh" href="https://github.com/alexispferrada-wq/alerta-sede" target="_blank" rel="noopener">GitHub — alerta-sede</a>
+    <a class="btn gh" href="https://github.com/users/alexispferrada-wq/projects/3" target="_blank" rel="noopener">Kanban del proyecto</a>
+  </div>
+
+  <div class="card">
+    <h2>✅ Estado del servidor <span class="ok">(verificado al cargar)</span></h2>
+    <p id="estado">Consultando la API…</p>
+  </div>
+</main>
+<footer>Alerta Sede · Alexis Ferrada Pérez (G08) · INACAP Sede Maipú · Los datos “en vivo” salen de la misma API que usa la app.</footer>
+<script>
+fetch("https://alertasede.tusitioya.cl/api/semaforo",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  document.getElementById("estado").innerHTML="API OK · Nivel global: <b>"+d.nivel_global+"</b> · Generado: "+d.generado_at;
+}).catch(e=>{document.getElementById("estado").textContent="API: sin respuesta ("+e+"). Revisa la conexión.";});
+</script>
+</body>
+</html>
+'''
+
 PANEL_HTML = r'''<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1098,6 +1170,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if ruta == "/panel" or (ruta == "/" and host.lower().startswith("parametros")):
                 self._html(200, PANEL_HTML)
+            elif ruta == "/" and host.lower().startswith("recursos"):
+                self._html(200, RECURSOS_HTML)
             elif ruta in ("/health", "/"):
                 self._json(200, {"ok": True, "servicio": "api-semaforo"})
             elif ruta == "/api/historial":

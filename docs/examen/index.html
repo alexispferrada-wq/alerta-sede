@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Alerta Sede U3 — 70 preguntas (incl. preguntas de profesor)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #0f1e33; color: #eef3f9; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 24px 14px 48px; }
+  .card { width: min(820px, 100%); background: #16283f; border: 1px solid #2b4563; border-radius: 16px; padding: 28px 26px 30px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+  h1 { font-size: 1.55rem; margin-bottom: 8px; }
+  h2 { font-size: 1.25rem; margin-bottom: 10px; }
+  p.sub { color: #a9bfd8; line-height: 1.55; margin-bottom: 14px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
+  .pill { background: #1e3552; border: 1px solid #35527a; border-radius: 999px; padding: 7px 14px; font-size: .9rem; }
+  button { cursor: pointer; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; padding: 13px 22px; transition: transform .08s, background .15s; }
+  button:active { transform: scale(.97); }
+  .primary { background: #2f7de1; color: #fff; width: 100%; }
+  .primary:hover { background: #3b8bfa; }
+  .ghost { background: transparent; color: #9fc3f5; border: 1px solid #35527a; padding: 9px 16px; font-size: .92rem; }
+  .ghost:hover { background: #1e3552; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .counter { font-weight: 700; color: #cfe2f7; }
+  .timer { font-weight: 800; font-size: 1.15rem; color: #7ee2a8; min-width: 76px; text-align: right; }
+  .timer.low { color: #ff8a7a; }
+  .barwrap { height: 10px; background: #0e1a2b; border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+  .bar { height: 100%; background: #39c172; width: 100%; transition: width .2s linear, background .2s; }
+  .bar.low { background: #e5533d; }
+  .progress { height: 7px; background: #0e1a2b; border-radius: 5px; overflow: hidden; margin-bottom: 20px; }
+  .progress > div { height: 100%; background: #2f7de1; width: 0%; transition: width .3s; }
+  .question { font-size: 1.22rem; line-height: 1.5; margin-bottom: 18px; font-weight: 600; }
+  .opts { display: grid; gap: 11px; margin-bottom: 16px; }
+  .opt { text-align: left; background: #1d3350; color: #eef3f9; border: 2px solid #35527a; padding: 14px 16px; font-weight: 500; line-height: 1.45; }
+  .opt:hover:not(:disabled) { background: #263f63; border-color: #4a6ea3; }
+  .opt:disabled { cursor: default; opacity: .92; }
+  .opt.correct { background: #14532d; border-color: #2fae62; }
+  .opt.wrong { background: #5b2118; border-color: #e5533d; }
+  .opt .key { display: inline-block; background: #2f7de1; color: #fff; border-radius: 6px; padding: 1px 8px; margin-right: 9px; font-weight: 800; }
+  .hintbox { display: none; background: #2b2a12; border: 1px solid #8a7d2a; color: #f3e7b8; border-radius: 10px; padding: 12px 15px; line-height: 1.5; margin-bottom: 14px; }
+  .hintbox.show { display: block; }
+  .feedback { display: none; border-radius: 10px; padding: 14px 16px; line-height: 1.55; margin-bottom: 16px; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #123d24; border: 1px solid #2fae62; }
+  .feedback.bad { background: #46201a; border: 1px solid #e5533d; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hidden { display: none !important; }
+  .scorebig { font-size: 2.6rem; font-weight: 800; margin: 6px 0 2px; }
+  .band { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; }
+  .review { text-align: left; margin-top: 8px; }
+  .review h3 { margin: 18px 0 10px; }
+  .ritem { background: #1d3350; border-left: 4px solid #e5533d; border-radius: 8px; padding: 12px 15px; margin-bottom: 10px; line-height: 1.5; }
+  .ritem b.q { display: block; margin-bottom: 5px; }
+  .ritem .ok { color: #7ee2a8; } .ritem .bad { color: #ff9d8a; }
+  .small { font-size: .88rem; color: #8fa8c4; }
+</style>
+</head>
+<body>
+<div class="card">
+  <!-- INICIO -->
+  <div id="screen-start">
+    <h1>🚨 Examen Alerta Sede — Unidad 3</h1>
+    <p class="sub">70 preguntas de exposición oral (50 base + 20 típicas del profesor, marcadas al final), con alternativas y pista por pregunta. Una pregunta a la vez: al responder ves la explicación al tiro.</p>
+    <div class="meta">
+      <span class="pill">📝 70 preguntas A–D</span>
+      <span class="pill">⏱️ 30 segundos por pregunta</span>
+      <span class="pill">🏁 Máximo: 25 minutos</span>
+      <span class="pill">💡 Pistas disponibles (sin bajar tu puntaje)</span>
+    </div>
+    <p class="sub">Temas: problema y roles · arquitectura y contenedores · los 5 pilares y umbrales · Doble Botón · foto/GPS/IA · seguridad · brechas honestas (FCM, SSO, voto) · evidencia QA y panel.</p>
+    <button class="primary" id="btn-start">Empezar examen</button>
+    <p class="small" style="margin-top:12px">Tip: en el teclado también sirven las teclas 1–4 o A–D para responder.</p>
+  </div>
+
+  <!-- EXAMEN -->
+  <div id="screen-exam" class="hidden">
+    <div class="topbar">
+      <span class="counter" id="counter">Pregunta 1 / 70</span>
+      <button class="ghost" id="btn-hint">💡 Ver pista</button>
+      <span class="timer" id="timer">0:30</span>
+    </div>
+    <div class="barwrap"><div class="bar" id="timerbar"></div></div>
+    <div class="progress"><div id="progbar"></div></div>
+    <div class="question" id="question"></div>
+    <div class="opts" id="options"></div>
+    <div class="hintbox" id="hintbox"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="primary hidden" id="btn-next">Siguiente pregunta →</button>
+  </div>
+
+  <!-- RESULTADO -->
+  <div id="screen-result" class="hidden">
+    <h2>Resultado del examen</h2>
+    <div class="scorebig" id="final-score">0/70</div>
+    <div class="band" id="final-band"></div>
+    <p class="sub" id="final-msg"></p>
+    <div class="stats">
+      <span class="pill" id="st-pct"></span>
+      <span class="pill" id="st-time"></span>
+      <span class="pill" id="st-hints"></span>
+      <span class="pill" id="st-timeouts"></span>
+    </div>
+    <div class="review" id="review"></div>
+    <button class="primary" id="btn-restart" style="margin-top:18px">↺ Repetir examen</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+{q:"¿Cuál es el problema central que resuelve Alerta Sede?",options:["La sede no tiene conexión a internet","La comunidad se entera tarde de contingencias y suspensión cuando ya salió de su casa","Faltan salas de clases en Maipú","La app de INACAP no muestra las notas"],answer:1,hint:"Piensa en el diagnóstico de los 5 Porqués: el aviso llega cuando ya van en tránsito.",why:"El flujo manual de Operaciones demora 45–60 minutos; para cuando se avisa, gran parte de la comunidad ya salió hacia la sede."},
+{q:"¿Cuántas personas componen el grupo objetivo modelado?",options:["4.302 personas (4.120 alumnos + 182 docentes)","1.200 personas","28 sedes completas","430 personas"],answer:0,hint:"Es la cifra de población usada en todo el proyecto.",why:"La caracterización de la Unidad 1 fijó 4.120 estudiantes y 182 docentes de Sede Maipú: 4.302 usuarios."},
+{q:"¿Cuál es el objetivo general REAL de la implementación U3?",options:["Crear solo una app del clima","Reemplazar los servidores productivos de INACAP","Sistema multi-riesgo con flujo de Doble Control para anticipar contingencias perimetrales y comunicar determinaciones institucionales","Enviar push FCM masivo ya operativo a todos"],answer:2,hint:"El sistema constata y el humano decide: nunca suspende solo.",why:"U3 entrega monitoreo de 5 pilares + semáforo + Doble Botón con registro auditable. La difusión masiva FCM quedó declarada como etapa siguiente (§7.1.1)."},
+{q:"¿Qué significa que Alerta Sede sea un sistema «multi-riesgo»?",options:["Que monitorea varios factores/pilares del entorno en conjunto para decidir","Que tiene un solo sensor de lluvia muy avanzado","Que funciona en muchas sedes a la vez","Que envía muchas notificaciones"],answer:0,hint:"No es un solo dato: son frentes distintos que se cruzan.",why:"Lluvia, protestas, accidentes, autoridades y reportes de alumnos alimentan un semáforo único con reglas explícitas por pilar."},
+{q:"¿Qué puede hacer el estudiante (alumno) en la app?",options:["Ver el semáforo operativo y decidir la suspensión","Votar en un feed público de incidentes","Autorizar la alerta final","Solo reportar incidencias subiendo foto de cámara con GPS"],answer:3,hint:"El alumno informa; no gobierna. Ni ve el semáforo interno.",why:"Su único acceso funcional es «Alerta Incidencia». No ve semáforo ni decide: el Admin revisa y el Vicerrector autoriza."},
+{q:"¿Qué hace el Administrador de Sede (Botón 1)?",options:["Solo sube fotos de alumnos","Revisa semáforo, reportes y oficiales; completa checklist y ELEVA la solicitud","Despacha solo la alerta a toda la comunidad","Captura el clima cada 5 minutos"],answer:1,hint:"Determina y eleva. No despacha solo: ese es el principio de cuatro ojos.",why:"El Botón 1 registra solicitud PENDIENTE con checklist, color sugerido y evidencia por peso, exigiendo medida y hora al Vicerrector."},
+{q:"¿Qué hace el Vicerrector de Sede (Botón 2)?",options:["Crea los reportes de alumnos","Configura los umbrales en la API","Revisa la solicitud, define medida final y hora, y autoriza o rechaza","Monitorea las noticias RSS"],answer:2,hint:"Es la autoridad final del flujo, con confirmación biométrica del equipo.",why:"Confirma con huella/rostro/PIN nativo (BiometricPrompt), guarda snapshot de parámetros y sello SHA-256. Puede rechazar."},
+{q:"¿Qué significa «Doble Control» en una frase?",options:["Doble contraseña al entrar","La misma persona firma dos veces","El Admin manda solo si quiere","Dos roles distintos actúan en secuencia; si uno rechaza, no se difunde"],answer:3,hint:"Four-Eyes: ninguna suspensión se despacha unilateralmente.",why:"Admin determina y eleva; Vicerrector autoriza. Son personas y roles distintos, con auditoría de cada paso."},
+{q:"¿Cuál es el entregable tecnológico REAL de la Unidad 3?",options:["React/Node en producción","Android (Kotlin) + API Python/PostgreSQL en Docker/VPS","PWA TypeScript en Cloudflare Workers","App iOS en Swift"],answer:1,hint:"React/Node quedó como laboratorio de la U2. El producto de usuario es móvil Android.",why:"El scaffold React/Node de U2 es código de referencia de laboratorio. U3 desplegó app Android, API, capturadores, Worker IA y panel."},
+{q:"¿Qué hace el contenedor `alerta-pg`?",options:["Envía notificaciones push","Captura noticias RSS","Base PostgreSQL 16 interna, sin puertos públicos, con volumen persistente","Sirve el panel web"],answer:2,hint:"PG = PostgreSQL. Solo lo alcanzan los contenedores de la misma red.",why:"Guarda tablas operativas e historial. No se expone a Internet: solo la API llega vía red interna y túnel."},
+{q:"¿Qué hace `alerta-capturador`?",options:["Captura clima (5 min) y ejecuta los motores de los 5 pilares","Valida el login de usuarios","Difumina las fotos con Pillow","Sirve el HTML del panel"],answer:0,hint:"Es el cerebro del semáforo, separado de quienes solo capturan datos.",why:"Persiste muestras JSONB y graba cada evaluación P1–P5 en el historial auditable."},
+{q:"¿Qué hace `alerta-noticias`?",options:["Consulta GDACS/SENAPRED","Almacena las fotos de reportes","Autentica por rol","Consulta RSS cada 15 min y actualiza el latido de la fuente (fuentes_estado)"],answer:3,hint:"El latido evita confundir «0 noticias» con «fuente caída».",why:"Sin latido, el sistema mostraba «Sin datos» falsos cuando simplemente no había novedades."},
+{q:"¿Qué hace `alerta-oficiales`?",options:["Captura la lluvia","Consulta GDACS/SENAPRED cada hora (+ingreso manual validado de Operaciones)","Registra los votos","Calcula el GPS"],answer:1,hint:"Es el pilar de la autoridad oficial, sin corroboración de redes.",why:"Alimenta el Pilar 4: evento oficial vigente rige hasta que la autoridad lo levanta."},
+{q:"¿Qué hace `alerta-api`?",options:["Captura el clima de Open-Meteo","Crea contenedores Docker","Login por rol, reportes con foto, votos por API, alertas Doble Botón, semáforo e historial/panel","Verifica fotos con visión IA"],answer:2,hint:"Es la cara pública del sistema (127.0.0.1:8091 vía túnel). La verificación IA es el Worker.",why:"Expone la API que usan la app Android y el panel público de parámetros."},
+{q:"¿Qué hace Docker Compose en este proyecto?",options:["Levanta y conecta los 5 contenedores definidos en docker-compose.yml","Es un lenguaje de programación","Reemplaza a PostgreSQL","Envía push a los celulares"],answer:0,hint:"Docker empaqueta; Compose orquesta el conjunto reproducible.",why:"La definición versionada permite recrear el despliegue en el VPS de forma idempotente."},
+{q:"¿Qué es Cloudflare Tunnel aquí?",options:["El motor de la base de datos","El servicio de push masivo","La app Android","El túnel que expone la API interna por dominio público seguro (alertasede/parametros.tusitioya.cl)"],answer:3,hint:"No confundir con el Worker de IA: el túnel solo publica, no verifica fotos.",why:"Internet → Tunnel → 127.0.0.1:8091. PostgreSQL queda sin puerto público detrás."},
+{q:"¿Qué hace el Worker IA de Cloudflare?",options:["Difumina rostros con Pillow en el VPS","Verifica cada foto: hash anti-reuso, detección anti-pantalla y coherencia con lo declarado","Captura el clima cada 5 min","Autoriza el Botón 2"],answer:1,hint:"Verificar ≠ difuminar. El difuminado lo hace la API en el VPS.",why:"Si la verificación no queda APROBADA, la API rechaza el reporte (422) aunque la foto exista."},
+{q:"¿Dónde viven los datos: PostgreSQL vs archivos?",options:["Las fotos crudas siempre van en la BD","Todo viene en JSON y nada se guarda","PostgreSQL guarda tablas operativas + JSONB; las fotos anonimizadas viven en el volumen del VPS y la BD guarda sus metadatos","Nada vive en PostgreSQL"],answer:2,hint:"La BD es el cerebro; el disco del VPS guarda la evidencia ya anonimizada.",why:"Se sirve solo la versión difuminada en GET /api/reportes/{id}/imagen."},
+{q:"¿Cuáles son HOY los cinco pilares?",options:["Clima, Waze, Metro, Push y Fotos","Usuarios, GPS, API, Docker y Panel","Temperatura, viento, humedad, presión y nieve","Lluvia, Protestas, Accidentes, Autoridades/oficiales y Reportes de la comunidad"],answer:3,hint:"U2 los definía por fuente (Waze/Metro); U3 los redefinió por evento corroborable.",why:"El transporte/Metro quedó absorbido como señal dentro de protestas/accidentes/noticias, no como pilar propio."},
+{q:"Pilar 1 (Lluvia): ¿qué miden AHORA y HOY?",options:["Temperatura actual y promedio del mes","AHORA = intensidad (mm/h); HOY = acumulado últimas 24 h (mm)","Solo el pronóstico de 3 h","Solo cantidad de reportes"],answer:1,hint:"Son los «dos relojes» del Pilar 1, más la proyección como tercer reloj.",why:"El pilar toma el peor nivel entre ambos relojes. La proyección solo sube Verde→Amarilla."},
+{q:"Pilar 1 en AMARILLA si:",options:["Intensidad >5 mm/h o acumulado 24 h ≥20 mm","Intensidad >20 mm/h o acumulado ≥5 mm","Solo si hay reportes de alumnos","Solo si SENAPRED lo dice"],answer:0,hint:"Umbral operativo de la HDU-02: sobre 5 mm/h colapsa el colector de Pajaritos.",why:"Con acumulado real verificado el 13-dic: 20,8 mm ≥20 mm ⇒ Amarilla."},
+{q:"Pilar 1 en ROJA si:",options:["Intensidad >5 mm/h o acumulado ≥20 mm","Basta una noticia de lluvia","Intensidad ≥12 mm/h o acumulado 24 h ≥40 mm","La proyección de 3 h supera 5 mm/h"],answer:2,hint:"Es el doble del umbral amarillo en intensidad.",why:"La proyección jamás declara Roja sola: solo precaución Amarilla."},
+{q:"¿Puede la proyección de próximas 3 h declarar ROJA por sí sola?",options:["Sí, siempre","Sí, si supera 12 mm/h","Sí, solo con lluvia actual","No: solo puede subir Verde a Amarilla por precaución"],answer:3,hint:"Pronóstico no es medición: se informa, pero no condena.",why:"Si se esperan >5 mm/h en una hora o ≥3 mm en 3 h con probabilidad ≥70%, sube a Amarilla aunque aún no llueva así."},
+{q:"¿Qué significa «Sin datos» en un pilar?",options:["Que no hay contingencia: es Verde","Que la fuente venció su tiempo máximo sin respuesta válida; nunca Verde por defecto","Que la API está apagada siempre","Que no hay reportes de alumnos"],answer:1,hint:"Es un estado de seguridad: ante la duda, no afirmes «todo normal».",why:"Lluvia >30 min, noticias >60 min, oficiales >120 min (y P5 por heartbeat >60 min) ⇒ Sin datos/En espera, nunca Verde inventado."},
+{q:"¿Cómo se corrigió el falso «Sin datos» de noticias?",options:["Con latido/heartbeat: «0 novedades» no es «fuente caída»","Borrando las noticias antiguas","Subiendo los umbrales de lluvia","Apagando el Pilar 2"],answer:0,hint:"Google News respondía cada 15 min aunque no hubiera titular nuevo.",why:"fuentes_estado registra la última respuesta exitosa de cada fuente; el pilar usa esa antigüedad real."},
+{q:"Pilar 2 (Protestas) llega a AMARILLA con:",options:["Un rumor sin fuente","Lluvia fuerte","Noticia reciente creíble (≤2 h, con lugar y evento) o ≥3 alumnos agrupados","Un solo voto"],answer:2,hint:"Es señal corroborada por evento, no un sensor: no hay API gratuita de manifestaciones.",why:"Ventana de 3 h en hitos críticos: Pajaritos, Metro Bueras y Plaza de Maipú."},
+{q:"Pilar 2 llega a ROJA cuando:",options:["Hay una foto sin GPS","La noticia tiene más de 2 h","Ninguna confirmación existe","Noticia + reportes agrupados, o corte confirmado por Operaciones en terreno"],answer:3,hint:"Roja exige corroboración independiente o validación humana en terreno.",why:"Una sola señal creíble deja el pilar en Amarilla (prealerta), nunca en Roja automática por RSS."},
+{q:"Pilar 3 (Accidentes) puede llegar a ROJA por:",options:["Un titular sin lugar ni hora","Dos medios con el mismo accidente, noticia + reportes agrupados, o confirmación de Operaciones","Una captura de pantalla","Que esté lloviendo"],answer:1,hint:"Igual que P2: dos fuentes independientes del mismo evento.",why:"La separación P2/P3 se hace por la consulta de origen para no contar dos veces el mismo titular."},
+{q:"Pilar 4 (Oficiales): una Alerta Roja SENAPRED…",options:["Activa ROJA directa, sin corroboración (es la autoridad competente)","Necesita además 3 reportes de alumnos","Solo se muestra en el panel, sin nivel","Requiere lluvia previa"],answer:0,hint:"A diferencia de P2/P3, aquí manda la autoridad, no la corroboración.",why:"Rige hasta que la propia autoridad la levanta, no por vencimiento horario."},
+{q:"Pilar 4 llega a AMARILLA, por ejemplo, con:",options:["Un evento GDACS irrelevante al otro lado del mundo","Votos de la comunidad","Alerta Amarilla SENAPRED, evento GDACS relevante para la RM, o corte masivo confirmado en el sector","Una foto de pantalla"],answer:2,hint:"GDACS sin clave reemplazó a ReliefWeb (exigía clave aprobada).",why:"También cuenta el corte de suministro (Enel/SMAPA) confirmado por Operaciones."},
+{q:"Un reporte del Pilar 5 SOLO cuenta si:",options:["Tiene descripción escrita","Es una foto bajada de internet","Tiene GPS aunque sea de galería antigua","Foto de cámara verificada por IA (APROBADA), GPS válido ≤9 km y anonimización aplicada"],answer:3,hint:"Sin anonimizar o sin IA aprobada, el reporte no suma a ningún grupo.",why:"La API rechaza 422 sin foto, sin verificación IA aprobada, por reuso/pantalla o por distancia >9 km."},
+{q:"Pilar 5: AMARILLA y ROJA se distinguen así:",options:["Amarilla: 1 reporte. Roja: 1 voto","Amarilla: ≥3 alumnos distintos misma categoría/zona ≤3 h. Roja: reporte verificado con ≥5 votos netos por API","Amarilla: 10 reportes sin verificar. Roja: lo decide el Admin solo","Amarilla y Roja dependen solo de la lluvia"],answer:1,hint:"Agrupar evidencias independientes no es lo mismo que votar popularidad.",why:"El voto existe por API (un voto por persona, el autor no vota lo suyo), pero sin botón en la app del alumno."},
+{q:"El nivel GLOBAL del semáforo se calcula como:",options:["Suma de los cinco pilares","Promedio de los cinco niveles","Máximo entre los cinco pilares","El valor del último pilar capturado"],answer:2,hint:"No es votación ni promedio: manda el peor pilar.",why:"Dos pilares en Amarilla siguen siendo Amarilla global; basta un Roja para global Roja."},
+{q:"Si un pilar está ROJO y los otros cuatro VERDES, el global es:",options:["ROJO","VERDE (predominan los verdes)","AMARILLO","SIN DATOS"],answer:0,hint:"Por la regla del máximo, un solo rojo tiñe todo el sistema.",why:"Por eso el semáforo genera prealerta inmediata al Botón 1, sin esperar consenso de pilares."},
+{q:"¿Qué hace el botón «noticias <3 km» del Admin?",options:["Calcula una geocerca GPS exacta sobre el RSS","Envía push a la comunidad","Vota los reportes","Refresca ahora las noticias por hitos críticos (Pajaritos, Metro Bueras, Vespucio, Camino a Melipilla) y actualiza el latido"],answer:3,hint:"El RSS no trae coordenadas: el filtro es por hitos mencionados, no por GPS exacto.",why:"Es un rescate manual bajo demanda del Administrador (probado 8/8 consultas), no una búsqueda autónoma."},
+{q:"Un reporte se RECHAZA (422) si:",options:["La descripción es corta","Es captura de pantalla/reutilizada, no tiene IA aprobada o está a más de 9 km","Todavía no tiene votos","El alumno no ve el semáforo"],answer:1,hint:"La QA real rechazó foto de pantalla, imagen sin evidencia y reporte a 94,7 km.",why:"El servidor valida, no solo la app: por API directa tampoco pasa sin foto ni sin verificación aprobada."},
+{q:"¿Cuál es la distancia máxima real de un reporte en U3?",options:["1,5 km (diseño U1/U2)","3 km exactos por GPS","9 km","94,7 km"],answer:2,hint:"1,5 km fue el diseño inicial; en U3 se ajustó y quedó declarado en §7.1.1.",why:"94,7 km fue la distancia de la prueba rechazada (Valparaíso), no el límite."},
+{q:"El voto comunitario HOY, en la app del alumno:",options:["Tiene botón visible y feed público","El alumno con su voto decide la suspensión","No existe en ninguna parte del sistema","No tiene botón en la app: el canal es directo alumno→Admin; el voto vive solo por API como antecedente interno"],answer:3,hint:"Se retiró el voto público por diseño: corroboran ≥3 alumnos agrupados + validación del Admin, no la popularidad.",why:"Así se evita ruido, rumor y presión social, con la misma cautela anti-pánico de ocultar el semáforo al alumno."},
+{q:"Lo que el Botón 1 NO hace:",options:["Exigir checklist","Revisar semáforo, reportes y oficiales","Elegir color sugerido y evidencia por peso","Despachar directo el aviso a los 4.302 celulares"],answer:3,hint:"Determinar y elevar ≠ difundir. Difundir sin segundo control está prohibido por diseño.",why:"La solicitud queda PENDIENTE_VICERRECTOR hasta la autorización con medida y hora."},
+{q:"El Botón 2 (Vicerrector) exige:",options:["Un clic sin registro","Medida final + hora escrita + confirmación huella/PIN del equipo, guardando snapshot y sello SHA-256","FaceID institucional ya integrado con INACAP","Canalización por Teams"],answer:1,hint:"Biometría nativa de Android (BiometricPrompt), no FaceID institucional.",why:"Cada resolución guarda actor, instante, estado, medida/hora, IP y parámetros del momento."},
+{q:"La difusión FCM masiva a la comunidad HOY:",options:["Está operativa en menos de 2 segundos","Fue probada con los 4.302 dispositivos","No está construida: hay aviso inmediato in-app del equipo y registro AUTORIZADA; FCM masivo es etapa siguiente","Llega por SMS"],answer:2,hint:"No declares en la exposición lo que la Sección 7.1.1 declara como brecha.",why:"OE4 (<2 s, >99,5%) fue meta U1/U2. En U3 no hay proyecto Firebase institucional ni envío masivo real."},
+{q:"El SSO institucional INACAP (RUT) HOY:",options:["No está integrado: login demo por rol con PBKDF2 + token HMAC, sin rol Docente","Autentica con RUT real contra INACAP","Usa FaceID institucional","Usa la cuenta Teams"],answer:0,hint:"RBAC por rol verificado en servidor para escrituras: eso sí existe. La identidad institucional, no.",why:"Sin SSO no se segmentan aún los 4.302 usuarios reales de la sede."},
+{q:"¿Qué afirmación es HONESTA para decir en la exposición?",options:["«Enviamos push a los 4.302 en <2 segundos»","«El SSO con RUT ya está listo»","«El FaceID institucional ya opera»","«El núcleo multi-riesgo y el Doble Botón operan en vivo; FCM, SSO y voto en UI quedan declarados como etapa siguiente»"],answer:3,hint:"El profesor Rojas premia declarar brechas, no esconderlas.",why:"Coherencia informe = producto construido, con comparación obtenido vs esperado en §7.1.1."},
+{q:"Con login de alumno, la app muestra:",options:["El semáforo operativo completo","El inicio estilo APP INACAP con el acceso funcional «Alerta Incidencia» (sin semáforo de staff)","El panel de Operaciones","Los dos botones de gobernanza"],answer:1,hint:"El semáforo vive en las vistas Admin/Vicerrector y en el panel público.",why:"Decisión anti-pánico heredada de U2 e implementada en U3."},
+{q:"El panel público (parametros.tusitioya.cl) muestra:",options:["Solo el código fuente","Fotos crudas sin anonimizar","Nivel global, motivo y regla de cada pilar, gráficos de lluvia, conteos y reportes/alertas históricas","Las contraseñas demo"],answer:2,hint:"Es la evidencia viva para el evaluador: datos reales del VPS, actualizado cada ciclo.",why:"Sirve KPIs 24h/7d/30d y el detalle que ve cada rol al tocar un pilar en la app."},
+{q:"La QA E2E real (13–14 dic) incluyó rechazar:",options:["Un login correcto","Una foto de cámara válida","El flujo completo Admin→Vicerrector","Foto de pantalla, imagen sin evidencia y reporte a 94,7 km (422 por superar 9 km)"],answer:3,hint:"18 pruebas documentadas en QA_E2E_2026-12-13.md, ejecutadas sobre el despliegue real.",why:"También probó voto duplicado bloqueado, autor impedido de votar lo suyo y limpieza final a cero datos de prueba."},
+{q:"El scaffold React/Node de la U2 en la U3 es:",options:["El entregable final","El lenguaje de la API del VPS","Solo laboratorio/referencia de diseño, no parte del entregable","El reemplazo de la app Android"],answer:0,hint:"Si te preguntan por React: laboratorio U2. Entregable U3: Android + Python.",why:"Quedó preservado y probado en el repo como referencia, declarado explícitamente en el informe."},
+{q:"Muse Ember 1.1 (OpenCode) en este proyecto es:",options:["El autor del proyecto","Una herramienta de ingeniería aumentada supervisada: el autor y responsable es Alexis, quien desplegó, probó en teléfono y aprobó cada commit","El reemplazo de las pruebas en terreno","Un detalle que no se declara"],answer:1,hint:"Declarado desde la U1 y en §1.2, §5.3.4 y Anexo C del informe U3.",why:"Generación/apoyo de código supervisado por el estudiante; la autoría y la verificación en terreno siguen siendo suyas."},
+{q:"El tratamiento correcto de una foto de reporte (Ley 21.719) es:",options:["Publicarla cruda con EXIF completo","Guardar el GPS exacto de la casa del alumno","Eliminar EXIF y difuminar rostros y patentes antes de publicar; solo se sirve la versión anonimizada","Solo comprimirla a WebP"],answer:2,hint:"El rostro es dato biométrico sensible: sin anonimizar, el reporte ni siquiera suma al Pilar 5.",why:"El Worker verifica y la API difumina con Pillow; el motor exige anonimización + IA aprobada para contar."},
+{q:"Frase de cierre HONESTA del proyecto:",options:["«Cumplimos el 100% de la U1, incluido el push masivo»","«Solo faltan detalles menores»","«El SSO y FCM ya están operativos»","«El núcleo multi-riesgo y el Doble Botón operan en vivo con datos reales; FCM masivo, SSO y voto en la interfaz quedan como etapa siguiente declarada»"],answer:3,hint:"Cierra con lo probado y con la brecha nombrada: eso es profesional.",why:"Es la comparación obtenido vs esperado de §7.1.1, respaldada por panel, API, QA y repo público."},
+{q:"Orden correcto del proyecto U1 → U2 → U3:",options:["U3 diseñó, U1 construyó, U2 diagnosticó","U1 diagnosticó (5 porqués, encuesta), U2 diseñó (4+1, puntaje, prototipo), U3 construyó y probó la app Android y el VPS","Todo se hizo solo en la U3","U1 implementó Android y U3 solo encuestó"],answer:1,hint:"Primero entender, luego diseñar, luego construir. Frase para decir: Di: «U1 diagnosticó, U2 diseñó, U3 construyó y probó». Esa es la trazabilidad del proyecto.",why:"Di: «U1 diagnosticó, U2 diseñó, U3 construyó y probó». Esa es la trazabilidad del proyecto."},
+{q:"El «92% se enteró tarde» de la Lámina 2 viene de:",options:["Una medición del panel en la U3","Un dato de Google News","La encuesta de levantamiento de la Unidad 1 (diagnóstico)","Lo inventé para la presentación"],answer:2,hint:"Es del diagnóstico, antes de escribir código. Frase para decir: Di en simple: «En la encuesta U1, la gran mayoría supo de la suspensión ya en tránsito. Por eso el problema es avisar antes».",why:"Di en simple: «En la encuesta U1, la gran mayoría supo de la suspensión ya en tránsito. Por eso el problema es avisar antes»."},
+{q:"El profesor pregunta: «En U1 prometiste aviso en menos de 2 segundos a 4.302 personas, ¿dónde está?»",options:["Fue meta del diseño U1/U2: sin proyecto Firebase institucional no lo declaro cumplido; hoy hay aviso in-app y registro, y FCM masivo es etapa siguiente","Está operativo y llegó a los 4.302 teléfonos","Llegó por SMS a toda la sede","Está en la app, solo que escondido"],answer:0,hint:"Nunca declares construido lo que la Sección 7.1.1 declara brecha. Frase para decir: Di: «Esa era la meta. En U3 no lo declaro cumplido: requiere homologación institucional con SSO y FCM».",why:"Di: «Esa era la meta. En U3 no lo declaro cumplido: requiere homologación institucional con SSO y FCM»."},
+{q:"¿Por qué la U2 tenía puntaje ponderado (≥60 pts) y la U3 usa el máximo sin puntaje?",options:["El puntaje ponderado quedó igual en el código","Lo cambié en silencio sin declararlo","El peso lo decide el Vicerrector a mano","Ajuste declarado al implementar: cada pilar decide con su regla y el global es el máximo (1 rojo basta, 2 amarillas no suman)"],answer:3,hint:"Lámina 6: sin puntos, manda el peor pilar. Frase para decir: Di: «Antes se sumaban puntos. Ahora no: el semáforo grande copia al peor pilar chiquito».",why:"Di: «Antes se sumaban puntos. Ahora no: el semáforo grande copia al peor pilar chiquito»."},
+{q:"¿Qué pasó con el pilar de Transporte/Metro que diseñaste en la U2?",options:["Integré la API oficial del Metro en vivo","No hay API directa de Metro/RED: el transporte se constata por corroboración (RSS por hitos + reportes GPS + confirmación de Operaciones) dentro de protestas y accidentes","Lo borré sin explicarlo en el informe","El Metro manda su estado por correo"],answer:1,hint:"Busca «transporte» en la Sección 7.1.1: ajuste justificado. Frase para decir: Di: «No tengo API directa de Metro. Lo constato con noticias, reportes de alumnos y confirmación de Operaciones».",why:"Di: «No tengo API directa de Metro. Lo constato con noticias, reportes de alumnos y confirmación de Operaciones»."},
+{q:"En diseño la cercanía del reporte era ~1,5 km y en U3 aceptas GPS hasta 9 km. ¿Por qué?",options:["Es un error: el sistema no tiene límite","9 km es la distancia de cierre del Metro","El 1,5 km fue estimación del diseño; la regla implementada y probada en U3 es GPS ≤ 9 km, ajuste declarado en la Sección 7.1.1","El GPS siempre miente y da igual"],answer:2,hint:"La frase clave es «ajustes posteriores informados». Frase para decir: Di: «1,5 km era el diseño. La regla real y probada hoy es hasta 9 km».",why:"Di: «1,5 km era el diseño. La regla real y probada hoy es hasta 9 km»."},
+{q:"En la U2 hablas de JWT institucional y FaceID. ¿Quedó tal cual en la U3?",options:["Sí, el SSO INACAP con RUT ya está operativo","No tal cual: login demo por rol con PBKDF2 y tokens HMAC, roles validados en el servidor y huella/PIN nativo; SSO institucional y FaceID institucional son etapa siguiente","No hay ninguna seguridad en la U3","La clave viaja en la URL pública"],answer:1,hint:"Lo real de U3 es demo por rol, no institucional. Frase para decir: Di: «El diseño U2 era la meta institucional. Lo real U3 es login demo PBKDF2/HMAC con RBAC en el servidor».",why:"Di: «El diseño U2 era la meta institucional. Lo real U3 es login demo PBKDF2/HMAC con RBAC en el servidor»."},
+{q:"¿Qué impide que una misma persona eleve y autorice sola una alerta?",options:["Solo el límite de 9 km del GPS","El Worker de IA revisa a la persona","Nada lo impide: basta confianza entre colegas","Roles distintos validados en el servidor (Admin Botón 1 ≠ Vicerrector Botón 2) más huella/PIN en el Botón 2"],answer:3,hint:"Doble Botón = cuatro ojos. Frase para decir: Di: «Nadie suspende solo: uno eleva con checklist y otro, de rol distinto, autoriza con huella o PIN».",why:"Di: «Nadie suspende solo: uno eleva con checklist y otro, de rol distinto, autoriza con huella o PIN»."},
+{q:"Si el Vicerrector RECHAZA el Botón 2, ¿qué pasa?",options:["La solicitud queda RECHAZADA con su sello SHA-256 y NO hay difusión (y si no responde, queda pendiente, sin timeout automático en esta etapa)","La alerta se difunde igual a la comunidad","La solicitud se borra sin dejar registro","El Admin puede saltarse el Botón 2"],answer:0,hint:"El rechazo también queda registrado. Frase para decir: Di: «Si el segundo botón rechaza, no hay difusión: queda el registro auditable de la solicitud».",why:"Di: «Si el segundo botón rechaza, no hay difusión: queda el registro auditable de la solicitud»."},
+{q:"Justo en tu exposición cae la fuente de lluvia. ¿Qué debe mostrar el sistema?",options:["Se apaga el teléfono","El panel muestra lo mismo pero en verde siempre","P1 pasa a SIN DATOS / EN ESPERA al vencer los 30 min: nunca afirma Verde sin datos","La app del alumno muestra el semáforo rojo"],answer:2,hint:"Sin datos nunca es Verde. Frase para decir: Di: «Si la fuente vence, el pilar dice sin datos y no inventa un verde».",why:"Di: «Si la fuente vence, el pilar dice sin datos y no inventa un verde»."},
+{q:"¿Cómo sabes que la IA rechaza fotos falsas y no solo las acepta?",options:["Solo lo creo porque es IA","Nadie probó casos falsos","La IA nunca se equivoca, por eso acepta todo","El QA real lo probó: la foto de pantalla y la imagen sin evidencia fueron rechazadas; además hay hash anti-reuso y coherencia con lo declarado"],answer:3,hint:"QA del 13–14 de diciembre: casos borde reales. Frase para decir: Di: «Lo probamos con foto de pantalla y foto sin evidencia: ambas fueron rechazadas antes de publicar».",why:"Di: «Lo probamos con foto de pantalla y foto sin evidencia: ambas fueron rechazadas antes de publicar»."},
+{q:"¿Por qué el alumno no ve el semáforo operativo ni vota en la app?",options:["Porque la app tiene un error y se olvidó","Decisión anti-pánico del diseño: canal directo y privado alumno→Admin; la corroboración viene de ≥3 alumnos agrupados + validación de Admin/Operaciones, y el voto queda solo como antecedente por API","Porque el alumno no necesita reportar nunca","Porque el semáforo es secreto de Estado"],answer:1,hint:"Evitar pánico y rumor: misma cautela que ocultar el semáforo. Frase para decir: Di: «El alumno reporta en privado con foto. Sin semáforo ni feed en su vista evitamos pánico y rumor».",why:"Di: «El alumno reporta en privado con foto. Sin semáforo ni feed en su vista evitamos pánico y rumor»."},
+{q:"¿Por qué el entregable final es Android/Kotlin y no la web React de la U2?",options:["Android/Kotlin es el entregable U3: la app usa cámara, GPS y biometría nativa; el React de la U2 quedó como laboratorio de diseño","React era imposible de mostrar","La web no necesita cámara, GPS ni biometría","Android se eligió por el color del icono"],answer:0,hint:"React U2 = lab. Android U3 = entregable. Frase para decir: Di: «La U2 dejó el diseño y un laboratorio React; la U3 entregó la app Android real en el teléfono».",why:"Di: «La U2 dejó el diseño y un laboratorio React; la U3 entregó la app Android real en el teléfono»."},
+{q:"¿Tu base de datos es relacional o no relacional?",options:["Sin base de datos: todo en memoria","Solo archivos JSON sueltos","PostgreSQL relacional (tablas, reglas, FK) con el payload crudo de las APIs guardado en JSONB","Una planilla Excel compartida por el equipo"],answer:2,hint:"PostgreSQL 16 manda; JSONB guarda lo crudo. Frase para decir: Di: «PostgreSQL es la base; el JSONB guarda tal cual lo que llegó de cada API externa».",why:"Di: «PostgreSQL es la base; el JSONB guarda tal cual lo que llegó de cada API externa»."},
+{q:"¿Cómo reproduzco tu despliegue en otro servidor sin tu notebook?",options:["Solo abriendo mi sesión iniciada","Con capturas de pantalla del panel","Con Docker Compose (5 servicios) + túnel: el código y el instructivo están en el repo público de GitHub","No se puede: solo vive en mi teléfono"],answer:2,hint:"La palabra clave: docker-compose.yml en el repo. Frase para decir: Di: «Se levanta con Docker Compose desde el repo público, sin depender de mi notebook».",why:"Di: «Se levanta con Docker Compose desde el repo público, sin depender de mi notebook»."},
+{q:"¿Tienes una suite automatizada formal corriendo en CI sobre el VPS?",options:["Sí, CI corre 100% en verde cada commit","Honesto: no como suite CI formal del VPS; la evidencia es el QA E2E documentado (Anexo B) más las pruebas de la U2 en el repo, y CI queda como recomendación siguiente","Sí, pero está escondida en el teléfono","No existen pruebas de ningún tipo"],answer:1,hint:"La brecha se declara, no se adorna. Frase para decir: Di: «No declaro CI formal en el VPS. Lo probado es QA E2E documentado; publicar la suite en CI es la recomendación».",why:"Di: «No declaro CI formal en el VPS. Lo probado es QA E2E documentado; publicar la suite en CI es la recomendación»."},
+{q:"Tu prueba «300/300» ¿qué midió exactamente?",options:["Lectura: 300 solicitudes concurrentes a /api/semaforo, 100% HTTP 200, p95 ≈ 0,73 s (la carga de escritura no fue probada)","Escritura masiva de reportes falsos","El envío push a 4.302 dispositivos","300 horas de batería del teléfono"],answer:0,hint:"Solo lectura (GET semáforo) fue cargada. Frase para decir: Di: «Cargué solo lectura del semáforo: 300/300 respondió 200. La escritura no la cargué y lo declaro».",why:"Di: «Cargué solo lectura del semáforo: 300/300 respondió 200. La escritura no la cargué y lo declaro»."},
+{q:"Eres un solo estudiante (G08). ¿Cómo acreditas trabajo colaborativo y el uso de IA?",options:["No hay colaboración posible, es mi palabra","Trabajé con un equipo de 10 personas oculto","La acreditación es trazable: roles por fase declarados en el informe, Kanban 27/27 con evidencia por commit en GitHub y Muse Ember declarado como asistente, verificado por mí en vivo","La IA hizo todo el proyecto y yo solo presenté"],answer:2,hint:"Unipersonal honesto + Kanban + IA declarada. Frase para decir: Di: «Soy G08 solo y lo acredito con Kanban, commits y roles por fase. La IA asistió; cada componente se verificó en vivo».",why:"Di: «Soy G08 solo y lo acredito con Kanban, commits y roles por fase. La IA asistió; cada componente se verificó en vivo»."},
+{q:"En U1 estimaste 168 HH → 108 HH con apoyo de IA. ¿Ese fue el costo real de dinero?",options:["El proyecto costó cero porque no se hizo nada","Eso fue solo el formato, sin números","Sí, pagué exactamente $960.000 de ese ahorro","Fue una estimación de planificación de la U1 (ahorro −35,7% en horas); en esta etapa académica las licencias cloud fueron $0 y no se ejecutó un presupuesto completo"],answer:3,hint:"Horas estimadas ≠ factura pagada. Frase para decir: Di: «Las 108 HH fueron estimación de planificación U1, no un gasto real ejecutado».",why:"Di: «Las 108 HH fueron estimación de planificación U1, no un gasto real ejecutado»."},
+{q:"Si tuvieras una etapa siguiente, ¿qué va primero y por qué?",options:["Primero cambiar los colores de la app","Primero la homologación institucional: SSO INACAP + FCM masivo, porque sin identidad ni mensajería institucional no hay difusión real; después voto/feed del alumno, iOS, hash externo y CI","Primero comprar más teléfonos","Nada: el sistema ya está completo al 100%"],answer:1,hint:"Orden de la recomendación de la Sección 7.1.1. Frase para decir: Di: «Primero SSO y FCM con homologación institucional; después feed/voto del alumno, iOS y CI».",why:"Di: «Primero SSO y FCM con homologación institucional; después feed/voto del alumno, iOS y CI»."},
+];
+
+const TIME_PER_Q = 30;
+let idx = 0, answers = [], hintsUsed = new Set(), timeouts = 0;
+let timerId = null, endAt = 0, examStart = 0, locked = false;
+
+const $ = id => document.getElementById(id);
+const LETTERS = ["A","B","C","D"];
+
+function startExam(){
+  idx = 0; answers = []; hintsUsed = new Set(); timeouts = 0;
+  examStart = Date.now();
+  $("screen-start").classList.add("hidden");
+  $("screen-result").classList.add("hidden");
+  $("screen-exam").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion(){
+  locked = false;
+  clearInterval(timerId);
+  const q = QUESTIONS[idx];
+  $("counter").textContent = "Pregunta " + (idx+1) + " / " + QUESTIONS.length;
+  $("progbar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  $("question").textContent = q.q;
+  const box = $("options"); box.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = '<span class="key">' + LETTERS[i] + '</span>' + opt;
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const hb = $("hintbox"); hb.classList.remove("show"); hb.textContent = "💡 Pista: " + q.hint;
+  const fb = $("feedback"); fb.className = "feedback"; fb.innerHTML = "";
+  $("btn-next").classList.add("hidden");
+  endAt = Date.now() + TIME_PER_Q * 1000;
+  tick();
+  timerId = setInterval(tick, 200);
+}
+
+function tick(){
+  const left = Math.max(0, Math.ceil((endAt - Date.now())/1000));
+  const t = $("timer");
+  t.textContent = "0:" + String(left).padStart(2,"0");
+  t.classList.toggle("low", left <= 10);
+  const bar = $("timerbar");
+  bar.style.width = (left / TIME_PER_Q * 100) + "%";
+  bar.classList.toggle("low", left <= 10);
+  if (left <= 0 && !locked) choose(-1);
+}
+
+function choose(i){
+  if (locked) return;
+  locked = true;
+  clearInterval(timerId);
+  const q = QUESTIONS[idx];
+  const isTimeout = (i === -1);
+  if (isTimeout) timeouts++;
+  const correct = (i === q.answer);
+  answers[idx] = { chosen: i, correct: correct, timeout: isTimeout };
+  [...$("options").children].forEach((b, j) => {
+    b.disabled = true;
+    if (j === q.answer) b.classList.add("correct");
+    else if (j === i) b.classList.add("wrong");
+  });
+  const fb = $("feedback");
+  fb.className = "feedback show " + (correct ? "ok" : "bad");
+  const title = isTimeout ? "⏱️ Tiempo agotado (30 s)." :
+    correct ? "✅ Correcta." : "❌ Incorrecta. Elegiste " + LETTERS[i] + " y la correcta es " + LETTERS[q.answer] + ".";
+  fb.innerHTML = "<b>" + title + "</b><br>" + q.why;
+  $("btn-next").textContent = idx === QUESTIONS.length - 1 ? "Ver mi nota →" : "Siguiente pregunta →";
+  $("btn-next").classList.remove("hidden");
+  $("btn-next").focus();
+}
+
+function next(){
+  idx++;
+  if (idx >= QUESTIONS.length) finish();
+  else showQuestion();
+}
+
+function finish(){
+  clearInterval(timerId);
+  $("screen-exam").classList.add("hidden");
+  $("screen-result").classList.remove("hidden");
+  const score = answers.filter(a => a && a.correct).length;
+  const pct = Math.round(score / QUESTIONS.length * 100);
+  $("final-score").textContent = score + "/" + QUESTIONS.length;
+  let band, msg;
+  if (pct >= 90) { band = "🏆 Nivel exposición sólida"; msg = "Dominas el proyecto y sus brechas. Así, con honestidad y evidencia, sí se defiende."; }
+  else if (pct >= 80) { band = "✅ Listo para la exposición"; msg = "Buen dominio. Repasa abajo solo las que fallaste y quedas parejo."; }
+  else if (pct >= 64) { band = "🟡 En preparación — a repasar"; msg = "La base está. Refuerza los bloques con más errores de la lista de abajo antes de seguir."; }
+  else { band = "🔴 A repasar los conceptos base"; msg = "No te rindas: lee la explicación de cada error, repite el examen y mide cuánto subes."; }
+  $("final-band").textContent = band;
+  $("final-msg").textContent = msg;
+  const mins = Math.floor((Date.now() - examStart)/60000);
+  const secs = Math.floor(((Date.now() - examStart)/1000) % 60);
+  $("st-pct").textContent = "Puntaje: " + pct + "%";
+  $("st-time").textContent = "⏱️ Tiempo usado: " + mins + " min " + secs + " s (máx. 25:00)";
+  $("st-hints").textContent = "💡 Pistas usadas: " + hintsUsed.size + "/" + QUESTIONS.length;
+  $("st-timeouts").textContent = "⏱️ Sin responder por tiempo: " + timeouts;
+
+  const wrong = [];
+  answers.forEach((a, i) => { if (!a || !a.correct) wrong.push(i); });
+  const rev = $("review");
+  if (!wrong.length) {
+    rev.innerHTML = "<h3>🎉 Sin errores. Revisión completa aprobada.</h3>";
+  } else {
+    rev.innerHTML = "<h3>Repaso de tus errores (" + wrong.length + ")</h3>";
+    wrong.forEach(i => {
+      const q = QUESTIONS[i], a = answers[i] || {chosen:-1};
+      const div = document.createElement("div");
+      div.className = "ritem";
+      div.innerHTML = "<b class='q'>" + (i+1) + ". " + q.q + "</b>" +
+        "<span class='bad'>Tu respuesta: " + (a.chosen < 0 ? "(sin responder — se acabaron los 30 s)" : LETTERS[a.chosen] + ". " + q.options[a.chosen]) + "</span><br>" +
+        "<span class='ok'>Correcta: " + LETTERS[q.answer] + ". " + q.options[q.answer] + "</span><br>" +
+        "<span>" + q.why + "</span>" +
+        (hintsUsed.has(i) ? "<br><span class='small'>💡 Usaste la pista en esta pregunta.</span>" : "");
+      rev.appendChild(div);
+    });
+  }
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+$("btn-start").onclick = startExam;
+$("btn-next").onclick = next;
+$("btn-restart").onclick = startExam;
+$("btn-hint").onclick = () => {
+  $("hintbox").classList.toggle("show");
+  hintsUsed.add(idx);
+};
+document.addEventListener("keydown", e => {
+  if ($("screen-exam").classList.contains("hidden") || locked) return;
+  const map = {"1":0,"2":1,"3":2,"4":3,"a":0,"b":1,"c":2,"d":3,"A":0,"B":1,"C":2,"D":3};
+  const k = e.key;
+  if (k in map) choose(map[k]);
+});
+</script>
+</body>
+</html>
