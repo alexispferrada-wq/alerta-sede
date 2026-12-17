@@ -54,7 +54,7 @@ Si la demo falla: recorta L10–L11 a 30 seg cada una (capturas) y sigue con Pla
 
 ### L9 · DEMOSTRACIÓN EN VIVO (2 min) ⭐
 
-> **PPT NUEVO (DIBUJOS):** L3 tiene los 5 pilares en 1 sola lámina visual (5 tarjetas). L4: el grande copia al peor. L5: flecha 1 señal → amarilla → confirmar → roja. L7 y L8 también con dibujos de flujo. Mira las tarjetas, no leas la tabla vieja.
+> **PPT NUEVO (DIBUJOS):** L3 tiene los 5 pilares en 1 sola lámina visual (5 tarjetas con DIBUJOS grandes: nube con lluvia, gente protestando con pancarta, choque con fuego, edificio autoridad con sello y vecino con celular+pin GPS). L4: el grande copia al peor. L5: flecha 1 señal → amarilla → confirmar → roja. L7 y L8 también con dibujos de flujo. Mira las tarjetas, no leas la tabla vieja.
 - **HAGO (guion clic a clic, Plan A — teléfono real):**
   1. Abre AlertaSede → login alumno (ya viene precargado demo).
   2. Toca **«Alerta Incidencia»**.
