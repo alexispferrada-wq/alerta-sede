@@ -1,4 +1,4 @@
-# GUÍA PASO A PASO — Exposición oral Alerta Sede (14 láminas, ~10 min)
+# GUÍA PASO A PASO — Exposición oral Alerta Sede (14 láminas, 15 min)
 
 > Léelo así: en cada lámina solo hay **HAGO** (qué tocas) y **DIGO** (tu frase exacta).
 > Tus mismas frases ya están en las **notas del orador** del PPTX (Vista del presentador).
@@ -8,6 +8,10 @@
 2. Teléfono desbloqueado, app AlertaSede cerrada, batería cargada.
 3. Dos pestañas listas en el navegador: panel `parametros.tusitioya.cl` y la demo HTML.
 4. Agua a mano. Respira. No te disculpes por nada: lo que falta está declarado.
+
+## REPARTO DE LOS 15 MINUTOS
+L1 0:30 · L2 1:00 · L3 1:00 · L4 1:00 · L5 1:30 · L6 1:00 · L7 1:00 · L8 1:00 · **L9 demo 3:00** · L10 0:30 · L11 0:45 · L12 1:00 (incluye verificación Docker) · L13 0:45 · L14 0:15 = **15:00**.
+Si la demo falla: recorta L10–L11 a 30 seg cada una (capturas) y sigue con Plan B/C sin detenerte.
 
 ## LÁMINA POR LÁMINA
 
@@ -71,7 +75,7 @@
 - **DIGO:** «El mismo teléfono recorre los tres roles: el alumno reporta, el administrador eleva con checklist y el vicerrector autoriza con medida y hora. Si el segundo botón rechaza, no hay difusión.»
 
 ### L12 · Evidencia viva (30 seg)
-- **HAGO:** Muestra el panel en el navegador si puedes (1 clic). Datos de hoy, no capturas.
+- **HAGO:** Señala la franja `docker ps` abajo a la izquierda: «Verificado hoy en el VPS: los 5 servicios alerta-* están Up hace 3–4 días y alerta-pg healthy». Después muestra el panel en el navegador si puedes (1 clic). Datos de hoy, no capturas.
 - **DIGO:** «Pueden abrir el panel ahora mismo desde su celular: son datos reales del servidor, no capturas.»
 
 ### L13 · Brechas honestas (45 seg) — NO te saltes esta lámina
